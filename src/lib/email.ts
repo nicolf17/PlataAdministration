@@ -127,7 +127,10 @@ export async function sendVerificationEmail(
         }),
         signal: AbortSignal.timeout(10_000),
       });
-      if (!res.ok) return { ok: false, message: "No pudimos enviar el correo. Prueba de nuevo." };
+      if (!res.ok) {
+        console.error(`[email] Resend rechazó el envío: ${res.status} ${await res.text()}`);
+        return { ok: false, message: "No pudimos enviar el correo. Prueba de nuevo." };
+      }
       return { ok: true };
     }
 
@@ -148,9 +151,13 @@ export async function sendVerificationEmail(
       }),
       signal: AbortSignal.timeout(10_000),
     });
-    if (!res.ok) return { ok: false, message: "No pudimos enviar el correo. Prueba de nuevo." };
+    if (!res.ok) {
+        console.error(`[email] Brevo rechazó el envío: ${res.status} ${await res.text()}`);
+        return { ok: false, message: "No pudimos enviar el correo. Prueba de nuevo." };
+      }
     return { ok: true };
-  } catch {
+  } catch (error) {
+    console.error("[email] no se pudo contactar al proveedor:", error);
     return { ok: false, message: "No pudimos enviar el correo. Revisa tu conexión y prueba de nuevo." };
   }
 }
