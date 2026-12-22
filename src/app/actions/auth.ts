@@ -192,9 +192,9 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
 
   const user = await prisma.user.findUnique({ where: { email } });
   // Responder siempre igual para evitar enumeración por timing (email existe o no).
-  if (!user) return { ok: false, message: "Email o contraseña inválidos." };
+  if (!user) return { ok: false, message: "Correo o contraseña incorrectos." };
   const ok = verifyPassword(password, user.passwordHash);
-  if (!ok) return { ok: false, message: "Email o contraseña inválidos." };
+  if (!ok) return { ok: false, message: "Correo o contraseña incorrectos." };
   if (!user.emailVerifiedAt) {
     return { ok: false, message: "Confirma tu cuenta con el código que te enviamos por correo." };
   }
