@@ -21,7 +21,7 @@ export default async function AccountsPage() {
   return (
     <>
       <PageHeader
-        title="Métodos de pago"
+        title="Cuentas y tarjetas"
         description="Efectivo automático, cuentas de ahorro y tarjetas de crédito. Solo los que usas."
       />
 

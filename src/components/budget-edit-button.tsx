@@ -20,7 +20,7 @@ export function BudgetEditButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="font-semibold text-info underline-offset-2 hover:underline"
+        className="btn btn-ghost min-h-11 px-3 text-xs text-info"
       >
         Editar
       </button>

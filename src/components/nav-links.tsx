@@ -15,7 +15,7 @@ const ITEMS = [
   { href: "/", label: "Panel", Icon: IconDashboard },
   { href: "/movimientos", label: "Movimientos", Icon: IconTransactions },
   { href: "/presupuestos", label: "Presupuesto", Icon: IconTarget },
-  { href: "/cuentas", label: "Métodos", Icon: IconWallet },
+  { href: "/cuentas", label: "Cuentas", Icon: IconWallet },
   { href: "/categorias", label: "Categorías", Icon: IconTag },
 ];
 
