@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 
 import { upsertBudget } from "@/app/actions/budgets";
 import { type ActionState } from "@/lib/action-utils";
@@ -18,23 +17,30 @@ type BudgetFormProps = {
   month: string;
   categories: Array<{ id: string; name: string; parentId: string | null; type?: string }>;
   initial?: BudgetInitial;
+  /** Al editar en ventana: se llama al guardar o cancelar. */
+  onDone?: () => void;
 };
 
 export function BudgetForm({
   month,
   categories,
   initial,
+  onDone,
 }: BudgetFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(
     upsertBudget,
     null,
   );
 
+  useEffect(() => {
+    if (state?.ok) onDone?.();
+  }, [state, onDone]);
+
   return (
     <form
-      id="presupuesto-form"
+      id={initial ? undefined : "presupuesto-form"}
       action={formAction}
-      className="card grid scroll-mt-20 gap-3 p-4 sm:grid-cols-[1fr_180px_auto] sm:items-end"
+      className={initial ? "grid gap-3 p-2" : "card grid scroll-mt-20 gap-3 p-4 sm:grid-cols-[1fr_180px_auto] sm:items-end"}
     >
       <input type="hidden" name="month" value={month} />
       {initial ? (
@@ -103,12 +109,9 @@ export function BudgetForm({
               : "Guardar límite"}
         </button>
         {initial ? (
-          <Link
-            href={`/presupuestos?mes=${month}`}
-            className="btn btn-ghost w-full sm:w-auto"
-          >
+          <button type="button" onClick={onDone} className="btn btn-ghost w-full sm:w-auto">
             Cancelar
-          </Link>
+          </button>
         ) : null}
       </div>
 

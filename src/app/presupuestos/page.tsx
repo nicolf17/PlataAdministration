@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { connection } from "next/server";
 
+import { BudgetEditButton } from "@/components/budget-edit-button";
 import { BudgetForm } from "@/components/budget-form";
 import { MonthPicker } from "@/components/month-picker";
 import { PageHeader } from "@/components/page-header";
@@ -15,16 +15,12 @@ export const instant = false;
 export default async function BudgetsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ mes?: string; editar?: string }>;
+  searchParams: Promise<{ mes?: string }>;
 }) {
   const params = await searchParams;
   await connection();
   const month = isValidMonthKey(params.mes) ? params.mes : currentMonthKey();
   const data = await getBudgetPageData(month);
-  const editing = params.editar
-    ? data.budgets.find((budget) => budget.id === params.editar)
-    : undefined;
-
   const totalLimit = data.budgets.reduce((sum, b) => sum + b.limitMinor, 0);
   const totalSpent = data.budgets.reduce((sum, b) => sum + b.spentMinor, 0);
   const budgeted = new Set(data.budgets.map((b) => b.categoryId));
@@ -71,25 +67,8 @@ export default async function BudgetsPage({
       </div>
 
       <div className="mt-4">
-        {editing ? (
-          <h2 className="mb-2 text-sm font-semibold">
-            Editar límite de {editing.categoryName}
-          </h2>
-        ) : null}
-        <BudgetForm
-          month={month}
-          categories={data.categories}
-          initial={
-            editing
-              ? {
-                  id: editing.id,
-                  categoryId: editing.categoryId,
-                  categoryName: editing.categoryName,
-                  limitMinor: editing.limitMinor,
-                }
-              : undefined
-          }
-        />
+        <h2 className="mb-2 text-sm font-semibold">Nuevo límite</h2>
+        <BudgetForm month={month} categories={data.categories} />
       </div>
 
       <section className="mt-4">
@@ -143,12 +122,15 @@ export default async function BudgetsPage({
                           ? `${formatMoney(Math.abs(remaining))} de más`
                           : `${formatMoney(remaining)} libres`}
                       </span>
-                      <Link
-                        href={`/presupuestos?mes=${month}&editar=${budget.id}#presupuesto-form`}
-                        className="font-semibold text-info underline-offset-2 hover:text-info/80 hover:underline"
-                      >
-                        Editar
-                      </Link>
+                      <BudgetEditButton
+                        month={month}
+                        budget={{
+                          id: budget.id,
+                          categoryId: budget.categoryId,
+                          categoryName: budget.categoryName,
+                          limitMinor: budget.limitMinor,
+                        }}
+                      />
                     </span>
                   </div>
                 </article>

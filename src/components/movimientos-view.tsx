@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { deleteTransaction } from "@/app/actions/transactions";
 import { MonthPicker } from "@/components/month-picker";
 import { PageHeader } from "@/components/page-header";
+import { Modal } from "@/components/modal";
 import { TransactionForm } from "@/components/transaction-form";
 import { TransactionList } from "@/components/transaction-list";
 import { formatMoney } from "@/lib/money";
@@ -90,7 +92,8 @@ export function MovimientosView({
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
-  const showForm = formOpen || Boolean(editing);
+  const router = useRouter();
+  const showForm = formOpen;
 
   const handleDelete = async (id: string) => {
     const removed = transactions.find((row) => row.id === id) ?? null;
@@ -135,27 +138,38 @@ export function MovimientosView({
         <MonthPicker month={month} basePath="/movimientos" />
       </PageHeader>
 
-      {editing ? null : (
-        <button
+      <button
           type="button"
           className="btn btn-primary w-full sm:w-auto"
           aria-expanded={showForm}
           onClick={() => setFormOpen((open) => !open)}
         >
           {showForm ? "Cerrar formulario" : "Nuevo movimiento"}
-        </button>
-      )}
-      <div className={showForm ? "mt-3" : "hidden"}>
+      </button>
+      {editing ? (
+        <Modal label="Editar movimiento" onClose={() => router.replace(`/movimientos?mes=${month}`)}>
+          <TransactionForm
+            key={editing.id}
+            accounts={accounts}
+            cards={cards}
+            categories={categories}
+            today={today}
+            editing={editing}
+            onSaved={handleSaved}
+          />
+        </Modal>
+      ) : null}
+      <div className={showForm && !editing ? "mt-3" : "hidden"}>
+      {editing ? null : (
       <TransactionForm
-        key={editing?.id ?? "nuevo"}
         accounts={accounts}
         cards={cards}
         categories={categories}
         today={today}
         initialType={initialType}
-        editing={editing}
         onSaved={handleSaved}
       />
+      )}
       </div>
 
       <div className="mt-4 grid grid-cols-3 gap-3">

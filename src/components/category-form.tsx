@@ -4,13 +4,9 @@ import { useActionState, useEffect, useRef, useState } from "react";
 
 import { createCategory } from "@/app/actions/categories";
 import { type ActionState } from "@/lib/action-utils";
+import { TypeToggle } from "@/components/type-toggle";
 
 type CategoryType = "EXPENSE" | "INCOME";
-
-const TYPES: Array<{ value: CategoryType; label: string }> = [
-  { value: "EXPENSE", label: "Gasto" },
-  { value: "INCOME", label: "Ingreso" },
-];
 
 export function CategoryForm() {
   const [type, setType] = useState<CategoryType>("EXPENSE");
@@ -32,30 +28,16 @@ export function CategoryForm() {
     >
       <input type="hidden" name="type" value={type} />
 
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold">Nueva categoría</h2>
-        <div className="flex rounded-lg border border-line bg-[#0a1119] p-0.5">
-          {TYPES.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              onClick={() => setType(option.value)}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                type === option.value
-                  ? "bg-surface-2 text-foreground"
-                  : "text-muted hover:text-foreground"
-              }`}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+      <h2 className="mb-2 text-sm font-semibold">Nueva categoría</h2>
+      <p className="label">¿Es de gasto o de ingreso?</p>
+      <div className="mb-3">
+        <TypeToggle<CategoryType> options={["EXPENSE", "INCOME"]} value={type} onChange={setType} />
       </div>
 
       <div className="flex flex-col gap-2 sm:flex-row">
         <input
           name="name"
-          placeholder="Ej: Mascotas, Salud, Café…"
+          placeholder={type === "EXPENSE" ? "Ej: Mascotas, Salud, Café…" : "Ej: Salario, Ventas, Intereses…"}
           maxLength={30}
           className="input flex-1"
           required
@@ -65,7 +47,7 @@ export function CategoryForm() {
           className="btn btn-primary w-full sm:w-auto"
           disabled={pending}
         >
-          {pending ? "Creando…" : "Agregar"}
+          {pending ? "Creando…" : type === "EXPENSE" ? "Agregar gasto" : "Agregar ingreso"}
         </button>
       </div>
 

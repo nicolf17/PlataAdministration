@@ -6,6 +6,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 
 import { createTransaction, updateTransaction } from "@/app/actions/transactions";
 import { type ActionState } from "@/lib/action-utils";
+import { TypeToggle } from "@/components/type-toggle";
 import { AmountInput } from "@/components/amount-input";
 import { IconPlus } from "@/components/icons";
 import { formatAmountInput, parseAmountToMinor } from "@/lib/money";
@@ -34,12 +35,6 @@ type MovementEdit = {
 };
 
 type TxType = "EXPENSE" | "INCOME" | "TRANSFER";
-
-const TYPES: Array<{ value: TxType; label: string }> = [
-  { value: "EXPENSE", label: "Gasto" },
-  { value: "INCOME", label: "Ingreso" },
-  { value: "TRANSFER", label: "Transferir" },
-];
 
 export function TransactionForm({
   accounts,
@@ -162,22 +157,11 @@ export function TransactionForm({
         <span className="text-xs text-muted">Se guarda al instante</span>
       </div>
 
-      <div className="grid grid-cols-3 gap-1 rounded-xl border border-line bg-[#0a1119] p-1">
-        {TYPES.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            onClick={() => changeType(option.value)}
-            className={`rounded-lg py-2 text-[12px] font-medium transition-colors ${
-              type === option.value
-                ? "bg-surface-2 text-foreground shadow-sm"
-                : "text-muted hover:text-foreground"
-            }`}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
+      <TypeToggle<TxType>
+        options={["EXPENSE", "INCOME", "TRANSFER"]}
+        value={type}
+        onChange={changeType}
+      />
 
       <div className="mt-3">
         <label className="label" htmlFor="amount">
@@ -339,7 +323,11 @@ export function TransactionForm({
             ? "Guardando…"
             : editing
               ? "Guardar cambios"
-              : "Agregar movimiento"}
+              : type === "EXPENSE"
+                ? "Guardar gasto"
+                : type === "INCOME"
+                  ? "Guardar ingreso"
+                  : "Guardar transferencia"}
         </button>
 
         <p className="mt-2 text-xs leading-relaxed text-muted">
@@ -363,7 +351,7 @@ export function TransactionForm({
         ) : null}
 
         {editing ? (
-          <Link href="/movimientos" className="btn mt-2 w-full sm:w-auto">
+          <Link href="/movimientos" className="btn btn-ghost mt-2 w-full sm:w-auto">
             Cancelar
           </Link>
         ) : null}
