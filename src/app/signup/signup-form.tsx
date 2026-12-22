@@ -29,7 +29,6 @@ export function SignupForm() {
   const [lastAction, setLastAction] = useState<Step>("signup");
   // Cambia en cada envío: la alerta repite la animación aunque el mensaje se repita.
   const [attempt, setAttempt] = useState(0);
-  // Estado para alternar visibilidad de la contraseña
   const router = useRouter();
 
   const email = verifyState?.email ?? signupState?.email ?? resendState?.email ?? "";
