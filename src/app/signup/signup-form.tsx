@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useLayoutEffect, useState } from "react";
 
 import { resendSignupCode, signup, verifySignup } from "@/app/actions/auth";
 import { type ActionState } from "@/lib/action-utils";
@@ -30,6 +30,9 @@ export function SignupForm() {
   // Cambia en cada envío: la alerta repite la animación aunque el mensaje se repita.
   const [attempt, setAttempt] = useState(0);
   const router = useRouter();
+  // Next conserva la pantalla al navegar: al salir, la alerta vieja se descarta.
+  const [stale, setStale] = useState(false);
+  useLayoutEffect(() => () => setStale(true), []);
 
   const email = verifyState?.email ?? signupState?.email ?? resendState?.email ?? "";
   const showVerify =
@@ -51,13 +54,14 @@ export function SignupForm() {
 
   const pending = signupPending || verifyPending || resendPending;
   const toast: { message: string; tone: ToastTone } | null =
-    pending || !activeState
+    stale || pending || !activeState
       ? null
       : { message: activeState.message, tone: activeState.ok ? "success" : "error" };
 
   const devCode = activeState?.devCode ?? null;
 
   function handleSubmit(step: Step) {
+    setStale(false);
     setLastAction(step);
     setAttempt((n) => n + 1);
   }
