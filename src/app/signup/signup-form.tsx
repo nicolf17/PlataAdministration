@@ -6,6 +6,7 @@ import { useActionState, useEffect, useState } from "react";
 
 import { resendSignupCode, signup, verifySignup } from "@/app/actions/auth";
 import { type ActionState } from "@/lib/action-utils";
+import { PasswordInput } from "@/components/password-input";
 import { Toast, type ToastTone } from "@/components/toast";
 
 type Step = "signup" | "verify" | "resend";
@@ -29,7 +30,6 @@ export function SignupForm() {
   // Cambia en cada envío: la alerta repite la animación aunque el mensaje se repita.
   const [attempt, setAttempt] = useState(0);
   // Estado para alternar visibilidad de la contraseña
-  const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
 
   const email = verifyState?.email ?? signupState?.email ?? resendState?.email ?? "";
@@ -95,31 +95,11 @@ export function SignupForm() {
               </label>
               <input id="email" name="email" type="email" autoComplete="email" required className="input" />
             </div>
-            <div className="relative">
+            <div>
               <label className="label" htmlFor="password">
                 Contraseña
               </label>
-              <div className="absolute right-2 top-1/2 -translate-y-1/2">
-                <button
-                  id="toggle-password"
-                  onClick={() => setShowPassword((show) => !show)}
-                  type="button"
-                  aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-                  className="btn btn-ghost text-[12px] px-2 py-1 rounded-md hover:bg-surface-2"
-                >
-                  {showPassword ? 'Ocultar' : 'Mostrar'}
-                </button>
-              </div>
-              <input
-                id="password"
-                name="password"
-                type={showPassword ? "text" : "password"}
-                autoComplete="new-password"
-                minLength={6}
-                required
-                className="input"
-                aria-describedby="toggle-password"
-              />
+              <PasswordInput autoComplete="new-password" minLength={6} />
               <p className="mt-1 text-xs text-muted">Mínimo 6 caracteres.</p>
             </div>
 
