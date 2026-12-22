@@ -33,9 +33,11 @@ function escapeHtml(value: string): string {
 
 /** "Plata <no-reply@x.com>" -> { name, email } */
 function parseFrom(raw: string): { name: string; email: string } {
-  const match = raw.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
-  if (match) return { name: match[1] || "Plata", email: match[2] };
-  return { name: "Plata", email: raw.trim() };
+  // Tolera comillas pegadas en el panel de variables: "Plata <x@y.com>".
+  const value = raw.trim().replace(/^["']+|["']+$/g, "");
+  const email = value.match(/[^\s<>"']+@[^\s<>"']+\.[^\s<>"']+/)?.[0] ?? "";
+  const name = value.includes("<") ? value.slice(0, value.indexOf("<")).trim() : "";
+  return { name: name || "Plata", email };
 }
 
 function renderText(name: string, code: string, minutes: number): string {
