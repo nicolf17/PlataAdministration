@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 
-import { deleteAccount, deleteCreditCard } from "@/app/actions";
+import { deleteAccount, deleteCreditCard } from "@/app/actions/accounts";
 import { AccountForm } from "@/components/account-form";
 import { CardForm } from "@/components/card-form";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
@@ -22,13 +22,13 @@ export default async function AccountsPage() {
     <>
       <PageHeader
         title="Métodos de pago"
-        description="Efectivo automático, cuentas de ahorro y tarjetas de crédito. Solo los que usás."
+        description="Efectivo automático, cuentas de ahorro y tarjetas de crédito. Solo los que usas."
       />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <section className="card overflow-hidden lg:col-span-1">
           <div className="border-b border-line/70 p-5">
-            <p className="text-[11px] uppercase tracking-wider text-muted">
+            <p className="text-xs uppercase tracking-wider text-muted">
               Patrimonio neto
             </p>
             <p
@@ -39,12 +39,12 @@ export default async function AccountsPage() {
               {formatMoney(netWorthMinor)}
             </p>
             <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
-              Lo que tenés en cuentas y efectivo, menos la deuda de tarjetas.
+              Lo que tienes en cuentas y efectivo, menos la deuda de tarjetas.
             </p>
           </div>
           <div className="grid grid-cols-2 divide-x divide-line/70">
             <div className="p-4">
-              <p className="text-[10px] uppercase tracking-wider text-muted">
+              <p className="text-xs uppercase tracking-wider text-muted">
                 En cuentas
               </p>
               <p className="mt-1 text-lg font-semibold tabular-nums text-accent">
@@ -52,7 +52,7 @@ export default async function AccountsPage() {
               </p>
             </div>
             <div className="p-4">
-              <p className="text-[10px] uppercase tracking-wider text-muted">
+              <p className="text-xs uppercase tracking-wider text-muted">
                 Deuda tarjetas
               </p>
               <p className="mt-1 text-lg font-semibold tabular-nums text-danger">
@@ -85,7 +85,7 @@ export default async function AccountsPage() {
 
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-line/70 bg-surface-2/50 p-3.5">
-              <p className="text-[10px] uppercase tracking-wider text-muted">
+              <p className="text-xs uppercase tracking-wider text-muted">
                 Gastado en efectivo
               </p>
               <p className="mt-1 text-xl font-semibold tabular-nums text-danger">
@@ -93,7 +93,7 @@ export default async function AccountsPage() {
               </p>
             </div>
             <div className="rounded-xl border border-line/70 bg-surface-2/50 p-3.5">
-              <p className="text-[10px] uppercase tracking-wider text-muted">
+              <p className="text-xs uppercase tracking-wider text-muted">
                 Ingresado en efectivo
               </p>
               <p className="mt-1 text-xl font-semibold tabular-nums text-accent">
@@ -101,7 +101,7 @@ export default async function AccountsPage() {
               </p>
             </div>
             <div className="rounded-xl border border-line/70 bg-surface-2/50 p-3.5">
-              <p className="text-[10px] uppercase tracking-wider text-muted">
+              <p className="text-xs uppercase tracking-wider text-muted">
                 Balance en efectivo
               </p>
               <p
@@ -115,8 +115,8 @@ export default async function AccountsPage() {
           </div>
 
           <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
-            Cada movimiento que registrás como «Efectivo» cae acá. No se configura
-            y no tiene límite: sirve para ver cuánto y en qué gastás el efectivo.
+            Cada movimiento que registras como «Efectivo» cae acá. No se configura
+            y no tiene límite: sirve para ver cuánto y en qué gastas el efectivo.
           </p>
         </section>
       </div>
@@ -128,14 +128,14 @@ export default async function AccountsPage() {
               <IconWallet className="size-4.5 text-muted" />
               Débito / Ahorros
             </h2>
-            <span className="text-[11px] text-muted">
+            <span className="text-xs text-muted">
               {accounts.length} {accounts.length === 1 ? "cuenta" : "cuentas"}
             </span>
           </div>
 
           {accounts.length === 0 ? (
             <p className="mt-3 text-[12px] text-muted">
-              Todavía no cargaste una cuenta de ahorros. Usá el formulario de abajo.
+              Todavía no cargaste una cuenta de ahorros. Usa el formulario de abajo.
             </p>
           ) : (
             <ul className="mt-4 space-y-3">
@@ -167,7 +167,7 @@ export default async function AccountsPage() {
                         action={deleteAccount}
                         id={account.id}
                         label={account.name}
-                        description="Se quita de tus métodos de pago. Si tiene movimientos asociados no se puede borrar, así no perdés el historial."
+                        description="Se quita de tus métodos de pago. Si tiene movimientos asociados no se puede borrar, así no pierdes el historial."
                       />
                     </div>
                   </div>
@@ -183,7 +183,7 @@ export default async function AccountsPage() {
               <IconCreditCard className="size-4.5 text-muted" />
               Crédito
             </h2>
-            <span className="text-[11px] text-muted">
+            <span className="text-xs text-muted">
               {formatMoney(debtMinor)} de deuda
             </span>
           </div>
@@ -214,12 +214,12 @@ export default async function AccountsPage() {
                         action={deleteCreditCard}
                         id={card.id}
                         label={card.name}
-                        description="Se quita la tarjeta y su deuda deja de contar en tu patrimonio. Si tiene movimientos asociados no se puede borrar, así no perdés el historial."
+                        description="Se quita la tarjeta y su deuda deja de contar en tu patrimonio. Si tiene movimientos asociados no se puede borrar, así no pierdes el historial."
                       />
                     </div>
                   </div>
                   <div className="mt-3">
-                    <div className="mb-1.5 flex items-baseline justify-between gap-2 text-[11px] text-muted">
+                    <div className="mb-1.5 flex items-baseline justify-between gap-2 text-xs text-muted">
                       <span>
                         {formatMoney(card.debtMinor)} de {formatMoney(card.limitMinor)}
                       </span>
@@ -245,7 +245,7 @@ export default async function AccountsPage() {
         <CardForm />
       </div>
 
-      <p className="mt-3 text-[11px] leading-relaxed text-muted">
+      <p className="mt-3 text-xs leading-relaxed text-muted">
         El efectivo no se agrega como método: se elige directo en Movimientos y su
         panel se actualiza solo.
       </p>

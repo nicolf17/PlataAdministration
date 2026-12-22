@@ -2,7 +2,8 @@
 
 import { useActionState } from "react";
 
-import { createAccount, type ActionState } from "@/app/actions";
+import { createAccount } from "@/app/actions/accounts";
+import { type ActionState } from "@/lib/action-utils";
 import { AmountInput } from "@/components/amount-input";
 import { IconWallet } from "@/components/icons";
 
@@ -60,8 +61,8 @@ export function AccountForm() {
             placeholder="0"
             className="input tabular-nums"
           />
-          <p className="mt-1 text-[11px] leading-relaxed text-muted">
-            La plata que tenés hoy en esa cuenta. Si no la sabés, dejalo en cero.
+          <p className="mt-1 text-xs leading-relaxed text-muted">
+            La plata que tienes hoy en esa cuenta. Si no la sabes, dejalo en cero.
           </p>
         </div>
 
@@ -77,7 +78,7 @@ export function AccountForm() {
 
         {state ? (
           <p
-            className={`text-[11px] font-medium sm:col-span-2 ${
+            className={`text-xs font-medium sm:col-span-2 ${
               state.ok ? "text-accent" : "text-danger"
             }`}
           >

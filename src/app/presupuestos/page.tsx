@@ -37,7 +37,7 @@ export default async function BudgetsPage({
     <>
       <PageHeader
         title="Presupuestos"
-        description="Un límite por categoría. Si lo pasás, la recomendación te lo va a decir."
+        description="Un límite por categoría. Si lo pasas, la recomendación te lo va a decir."
       >
         <MonthPicker month={month} basePath="/presupuestos" />
       </PageHeader>
@@ -100,7 +100,7 @@ export default async function BudgetsPage({
         {data.budgets.length === 0 ? (
           <div className="card p-8 text-center">
             <p className="text-sm text-muted">
-              Todavía no hay presupuestos para este mes. Creá el primero arriba.
+              Todavía no hay presupuestos para este mes. Crea el primero arriba.
             </p>
           </div>
         ) : (
@@ -130,7 +130,7 @@ export default async function BudgetsPage({
 
                   <ProgressBar ratio={budget.ratio} color={budget.color} />
 
-                  <div className="mt-2 flex items-baseline justify-between text-[11px] text-muted">
+                  <div className="mt-2 flex items-baseline justify-between text-xs text-muted">
                     <span className="tabular-nums">
                       {formatMoney(budget.spentMinor)} de{" "}
                       {formatMoney(budget.limitMinor)}
@@ -165,7 +165,7 @@ export default async function BudgetsPage({
             {unbudgeted.map((slice) => (
               <span
                 key={slice.id}
-                className="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-[11px]"
+                className="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs"
               >
                 <span
                   className="size-2 rounded-full"

@@ -7,8 +7,7 @@
 //
 // El campo `sid` se guarda en la tabla Session para poder revocar sesiones.
 //
-// La comparación de firma usa crypto.timingSafeEqual (constant-time) contra
-// el valor guardado en BD, evitando ataques de firma incremental.
+// La firma se compara en tiempo constante.
 
 export const SESSION_COOKIE = "plata_session";
 export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 días desde el último uso
@@ -75,7 +74,10 @@ export async function verifySessionToken(
   const payload = token.slice(0, dot);
   const sig = token.slice(dot + 1);
   const expected = await hmac(payload);
-  if (expected !== sig) return null;
+  if (expected.length !== sig.length) return null;
+  let diff = 0;
+  for (let i = 0; i < sig.length; i++) diff |= expected.charCodeAt(i) ^ sig.charCodeAt(i);
+  if (diff !== 0) return null;
   try {
     const data = JSON.parse(fromBase64Url(payload)) as {
       userId?: string;

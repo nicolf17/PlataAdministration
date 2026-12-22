@@ -79,10 +79,10 @@ export function reset(key: string): void {
   limits.delete(key);
 }
 
-/** "Esperá 3 minutos" a partir de milisegundos. */
+/** "Espera 3 minutos" a partir de milisegundos. */
 export function waitMessage(retryAfterMs: number): string {
   const minutes = Math.max(1, Math.ceil(retryAfterMs / 60_000));
   return minutes === 1
-    ? "Demasiados intentos. Esperá 1 minuto y volvé a probar."
-    : `Demasiados intentos. Esperá ${minutes} minutos y volvé a probar.`;
+    ? "Demasiados intentos. Espera 1 minuto y vuelve a probar."
+    : `Demasiados intentos. Espera ${minutes} minutos y vuelve a probar.`;
 }

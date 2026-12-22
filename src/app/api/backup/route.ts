@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 
 import { getSessionUser } from "@/lib/auth";
-import { prisma } from "@/lib/db";
 import { dailyBackup, listBackups } from "@/lib/backup";
 import { consume } from "@/lib/rate-limit";
 
@@ -33,7 +32,7 @@ export async function POST() {
     const limit = consume(`backup:${user.id}`, 5, 60 * 60 * 1000);
     if (!limit.ok) {
       return NextResponse.json(
-        { ok: false, error: "Demasiados backups seguidos. Probá más tarde." },
+        { ok: false, error: "Demasiados backups seguidos. Prueba más tarde." },
         { status: 429, headers: { "Retry-After": String(Math.ceil(limit.retryAfterMs / 1000)) } },
       );
     }
@@ -48,7 +47,7 @@ export async function POST() {
 
     const { default: Database } = await import("better-sqlite3");
     const db = new Database(dbPath);
-    const result = await dailyBackup(db as never);
+    const result = await dailyBackup(db);
     db.close();
 
     if (result.ok) {

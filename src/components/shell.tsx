@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 
 import { getSessionUser } from "@/lib/auth";
 import { IconInfo } from "@/components/icons";
@@ -33,7 +33,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
 
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col px-3 pt-3 sm:px-4 sm:pt-5 md:px-8 md:pt-10">
           <div className="flex-1">{children}</div>
-          <p className="pb-5 pt-8 text-center text-[11px] tracking-wide text-muted/70">
+          <p className="pb-5 pt-8 text-center text-xs tracking-wide text-muted/70">
             by Nicolás López Forero
           </p>
         </div>
@@ -61,17 +61,18 @@ export async function Shell({ children }: { children: React.ReactNode }) {
             <IconInfo className="size-4" />
             Guía de uso
           </Link>
-          <div className="mb-2">
+          <Link href="/seguridad" className="mb-2 block rounded-lg hover:bg-surface-2">
             <p className="truncate text-[12px] font-semibold">{user.name}</p>
-            <p className="truncate text-[11px] text-muted">{user.email}</p>
-          </div>
-          <p className="mb-3 text-[11px] leading-relaxed text-muted">
+            <p className="truncate text-xs text-muted">{user.email}</p>
+            <p className="text-xs text-accent">Cambiar contraseña</p>
+          </Link>
+          <p className="mb-3 text-xs leading-relaxed text-muted">
             Tus datos en un servidor privado propio, en SQLite.
           </p>
           <UserMenu variant="full" />
         </div>
 
-        <p className="mt-3 px-1 text-[11px] tracking-wide text-muted/70">
+        <p className="mt-3 px-1 text-xs tracking-wide text-muted/70">
           by Nicolás López Forero
         </p>
       </aside>
@@ -94,7 +95,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
             href="/guia"
             aria-label="Guía de uso"
             title="Guía de uso"
-            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#243447] bg-[#0d141d] px-2.5 text-[11px] font-semibold text-foreground/80 transition-colors hover:border-[#2f4358] hover:bg-surface-2 hover:text-foreground"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#243447] bg-[#0d141d] px-2.5 text-xs font-semibold text-foreground/80 transition-colors hover:border-[#2f4358] hover:bg-surface-2 hover:text-foreground"
           >
             <IconInfo className="size-3.5" />
             Guía
@@ -107,7 +108,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
       <main className="flex-1 pb-28 md:pb-12">
         <div className="mx-auto w-full max-w-6xl px-3 pt-3 sm:px-4 sm:pt-5 md:px-8 md:pt-10">
           {children}
-          <p className="pb-1 pt-10 text-[11px] tracking-wide text-muted/70 md:hidden">
+          <p className="pb-1 pt-10 text-xs tracking-wide text-muted/70 md:hidden">
             by Nicolás López Forero
           </p>
         </div>

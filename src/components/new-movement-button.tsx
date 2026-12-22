@@ -14,7 +14,7 @@ export function NewMovementButton() {
   return (
     <Link
       href="/movimientos#nuevo"
-      className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1.5 text-[11px] font-bold text-[#04231b]"
+      className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1.5 text-xs font-bold text-[#04231b]"
     >
       <IconPlus className="size-3.5" />
       Nuevo

@@ -2,8 +2,8 @@
 
 import { useActionState } from "react";
 
-import { logout } from "@/app/actions";
-import type { ActionState } from "@/app/actions";
+import { logout } from "@/app/actions/auth";
+import { type ActionState } from "@/lib/action-utils";
 
 const ICON = (
   <svg

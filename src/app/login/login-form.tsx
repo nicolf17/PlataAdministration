@@ -3,77 +3,63 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 
-import { login } from "@/app/actions";
-import type { ActionState } from "@/app/actions";
+import { login } from "@/app/actions/auth";
+import { type ActionState } from "@/lib/action-utils";
+import { PasswordInput } from "@/components/password-input";
 import { Toast } from "@/components/toast";
 
 export function LoginForm({ loggedOut = false, registroExitoso = false }: { loggedOut?: boolean; registroExitoso?: boolean }) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(login, null);
   const [salida, setSalida] = useState(loggedOut);
-  // Cambia en cada envío: fuerza a la alerta a repetir la animación aunque el
-  // mensaje sea el mismo (por ejemplo, dos veces "Email o contraseña inválidos").
-  const [attempt, setAttempt] = useState(0);
-  // Estado para alternar visibilidad de la contraseña
-  const [showPassword, setShowPassword] = useState(false);
+  // El correo se conserva si la contraseña es incorrecta.
+  const [email, setEmail] = useState("");
 
   // El login exitoso no se queda acá: la action redirige al panel.
-  const toast = pending
-    ? null
-    : state && !state.ok
-      ? { message: state.message, tone: "error" as const }
-      : salida
-        ? { message: "Sesión cerrada.", tone: "success" as const }
-        : registroExitoso
-          ? { message: "¡Registro exitoso! Ya puedes iniciar sesión con el correo y la contraseña que acabas de crear", tone: "success" as const }
-          : null;
+  const toast = salida
+    ? { message: "Sesión cerrada.", tone: "success" as const }
+    : registroExitoso
+      ? { message: "¡Registro exitoso! Ya puedes iniciar sesión.", tone: "success" as const }
+      : null;
 
   return (
     <div className="mx-auto w-full max-w-md pt-10">
-      <Toast
-        key={`${attempt}:${toast?.message ?? "none"}`}
-        message={toast?.message ?? null}
-        tone={toast?.tone}
-        onClose={() => setSalida(false)}
-      />
+      <Toast message={toast?.message ?? null} tone={toast?.tone} onClose={() => setSalida(false)} />
 
       <h1 className="text-xl font-semibold tracking-tight">Bienvenido a plata</h1>
-      <p className="mt-1 text-sm text-muted">Iniciá sesión para ver tus finanzas.</p>
+      <p className="mt-1 text-sm text-muted">Inicia sesión para ver tus finanzas.</p>
 
       <form
         action={formAction}
-        onSubmit={() => setAttempt((n) => n + 1)}
+        onSubmit={() => setSalida(false)}
         className="card mt-6 space-y-4 p-4"
       >
         <div>
           <label className="label" htmlFor="email">
             Email
           </label>
-          <input id="email" name="email" type="email" autoComplete="email" required className="input" />
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            className="input"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
         </div>
-        <div className="relative">
+        <div>
           <label className="label" htmlFor="password">
             Contraseña
           </label>
-          <div className="absolute right-2 top-1/2 -translate-y-1/2">
-            <button
-              id="toggle-password"
-              type="button"
-              aria-label="Mostrar contraseña"
-              className="btn btn-ghost text-[12px] px-2 py-1 rounded-md hover:bg-surface-2"
-            >
-              {showPassword ? 'Ocultar' : 'Mostrar'}
-            </button>
-          </div>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            className="input"
-            aria-describedby="toggle-password"
-          />
+          <PasswordInput autoComplete="current-password" />
         </div>
+
+        {state && !state.ok && !pending ? (
+          <p role="alert" className="text-[13px] font-medium text-danger">
+            {state.message}
+          </p>
+        ) : null}
 
         <button type="submit" className="btn btn-primary w-full" disabled={pending}>
           {pending ? "Ingresando…" : "Ingresar"}
@@ -81,7 +67,7 @@ export function LoginForm({ loggedOut = false, registroExitoso = false }: { logg
       </form>
 
       <p className="mt-4 text-center text-[13px] text-muted">
-        ¿No tenés cuenta?{" "}
+        ¿No tienes cuenta?{" "}
         <Link href="/signup" className="font-semibold text-accent underline">
           Crear una
         </Link>

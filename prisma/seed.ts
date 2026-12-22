@@ -17,6 +17,8 @@
 
 import "dotenv/config";
 
+import { randomBytes, scryptSync } from "node:crypto";
+
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../src/generated/prisma/client";
 
@@ -45,21 +47,29 @@ function monthIn(monthOffset: number): string {
 }
 
 async function main() {
-  console.log("Limpiando datos anteriores...");
+  const email = "demo@plata.test";
+  const password = process.env.SEED_PASSWORD ?? randomBytes(9).toString("base64url");
+  const salt = randomBytes(16).toString("hex");
+  const passwordHash = `scrypt:${salt}:${scryptSync(password, salt, 64).toString("hex")}`;
 
-  await prisma.budget.deleteMany();
-  await prisma.transaction.deleteMany();
-  await prisma.category.deleteMany();
-  await prisma.creditCard.deleteMany();
-  await prisma.account.deleteMany();
+  // Solo se borra el usuario demo (y en cascada sus datos).
+  const previous = await prisma.user.findUnique({ where: { email } });
+  if (previous) {
+    await prisma.transaction.deleteMany({ where: { userId: previous.id } });
+    await prisma.user.delete({ where: { id: previous.id } });
+  }
+  const { id: userId } = await prisma.user.create({
+    data: { email, name: "Demo", passwordHash, emailVerifiedAt: new Date(), onboardingCompleted: true },
+  });
+  console.log(`Usuario demo: ${email} / ${password}`);
 
   console.log("Creando cuentas...");
 
   const cash = await prisma.account.create({
-    data: { name: "Efectivo", type: "CASH", initialBalanceMinor: 200_000 },
+    data: { userId, name: "Efectivo", type: "CASH", initialBalanceMinor: 200_000 },
   });
   const savings = await prisma.account.create({
-    data: {
+    data: { userId,
       name: "Cuenta de ahorros",
       type: "SAVINGS",
       initialBalanceMinor: 4_000_000,
@@ -69,7 +79,7 @@ async function main() {
   console.log("Creando tarjeta...");
 
   const card = await prisma.creditCard.create({
-    data: {
+    data: { userId,
       name: "Tarjeta de crédito",
       limitMinor: 5_000_000,
       closingDay: 25,
@@ -80,16 +90,16 @@ async function main() {
   console.log("Creando categorías...");
 
   const food = await prisma.category.create({
-    data: { name: "Alimentación", type: "EXPENSE", color: "#34d399" },
+    data: { userId, name: "Alimentación", type: "EXPENSE", color: "#34d399" },
   });
   const transport = await prisma.category.create({
-    data: { name: "Transporte", type: "EXPENSE", color: "#60a5fa" },
+    data: { userId, name: "Transporte", type: "EXPENSE", color: "#60a5fa" },
   });
   const home = await prisma.category.create({
-    data: { name: "Hogar", type: "EXPENSE", color: "#f59e0b" },
+    data: { userId, name: "Hogar", type: "EXPENSE", color: "#f59e0b" },
   });
   const salary = await prisma.category.create({
-    data: { name: "Salario", type: "INCOME", color: "#34d399" },
+    data: { userId, name: "Salario", type: "INCOME", color: "#34d399" },
   });
 
   console.log("Creando presupuestos del mes actual...");
@@ -103,7 +113,7 @@ async function main() {
 
   for (const [categoryId, limitMinor] of budgets) {
     await prisma.budget.create({
-      data: { categoryId, month: currentMonth, limitMinor },
+      data: { userId, categoryId, month: currentMonth, limitMinor },
     });
   }
 
@@ -271,7 +281,7 @@ async function main() {
   }
 
   await prisma.transaction.createMany({
-    data: txs.map((tx) => ({ ...tx, notes: null })),
+    data: txs.map((tx) => ({ ...tx, userId, notes: null })),
   });
 
   console.log(`Listo: ${txs.length} movimientos, 2 cuentas, 1 tarjeta, 4 categorías.`);

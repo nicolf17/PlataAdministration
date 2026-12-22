@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Plata — finanzas personales",
     short_name: "Plata",
     description:
-      "Llevá tus cuentas, ingresos, gastos y presupuestos. Recomendaciones explicables, sin planillas.",
+      "Lleva tus cuentas, ingresos, gastos y presupuestos. Recomendaciones explicables, sin planillas.",
     start_url: "/",
     scope: "/",
     display: "standalone",

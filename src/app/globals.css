@@ -94,7 +94,7 @@
   .label {
     display: block;
     margin-bottom: 0.35rem;
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     font-weight: 500;
     letter-spacing: 0.02em;
     color: var(--color-muted);
@@ -363,3 +363,8 @@
 }
 
 /* prefers-reduced-motion ya no anula el fondo animado del login (se quitó el override). */
+
+/* Edge dibuja su propio ojo en las contraseñas; usamos solo el nuestro. */
+input[type="password"]::-ms-reveal {
+  display: none;
+}

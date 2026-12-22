@@ -5,26 +5,18 @@ import { PageHeader } from "@/components/page-header";
 
 export const instant = false;
 
-const RECORRIDO = [
-  { href: "/", label: "Panel", text: "Resumen", Icon: null },
-  { href: "/movimientos", label: "Movimientos", text: "Gastos e ingresos", Icon: null },
-];
 
 const PREGUNTAS = [
-  { q: "¿Cómo registro mis ingresos mensuales?", a: "En el onboarding inicial ingresá tu ingreso mensual y frecuencia. Después podés agregarlo desde el panel principal en la sección de configuración." },
-  { q: "¿Cómo creo categorías de gastos?", a: "Seleccioná las categorías que aplican en el onboarding o añadí nuevas desde el menú «Categorías». Podés personalizar colores y tipos (ingreso/egreso)." },
-  { q: "¿Cómo agrego un método de pago?", a: "En el onboarding definí tu método principal (ahorro o tarjeta). Después podés agregar más cuentas o tarjetas desde la sección de métodos de pago." },
-  { q: "¿Cómo funcionan los límites de presupuesto?", a: "Asigná límites mensuales a cada categoría en el onboarding. Estos se pueden editar, agregar o borrar desde el panel de presupuestos en cualquier momento." },
-  { q: "¿Cómo veo mis movimientos y transacciones?", a: "Todos los movimientos aparecen en la sección «Movimientos». Podés filtrar por fecha, categoría o tipo (ingreso/egreso)." },
-  { q: "¿Cómo restablezco mi contraseña?", a: "Usá la opción «¿Olvidaste tu contraseña?» en la pantalla de ingreso y seguí las instrucciones por correo electrónico." },
-  { q: "¿Mis datos están seguros y privados?", a: "Sí. Tus datos están en tu cuenta personal y encriptados. La aplicación no comparte tu información con terceros." },
+  { q: "¿Cómo registro mis ingresos mensuales?", a: "En el onboarding inicial ingresa lo que ganaste este mes. Después regístralos en «Movimientos» como ingresos." },
+  { q: "¿Cómo creo categorías de gastos?", a: "Selecciona las categorías que aplican en el onboarding o añade nuevas desde el menú «Categorías». Puedes crearlas de gasto o de ingreso." },
+  { q: "¿Cómo agrego un método de pago?", a: "En el onboarding define tu método principal (ahorro o tarjeta). Después puedes agregar más cuentas o tarjetas desde la sección de métodos de pago." },
+  { q: "¿Cómo funcionan los límites de presupuesto?", a: "Asigna límites mensuales a cada categoría en el onboarding. Estos se pueden editar, agregar o borrar desde el panel de presupuestos en cualquier momento." },
+  { q: "¿Cómo veo mis movimientos y transacciones?", a: "Todos los movimientos aparecen en la sección «Movimientos». Puedes filtrar por fecha, categoría o tipo (ingreso/egreso)." },
+  { q: "¿Cómo cambio mi contraseña?", a: "Todavía no hay recuperación por correo. Con la sesión abierta puedes cambiarla en «Cambiar contraseña»." },
+  { q: "¿Mis datos están seguros y privados?", a: "Sí. Cada cuenta solo ve sus datos y la contraseña se guarda cifrada con hash. La aplicación no comparte tu información con terceros." },
 ];
 
-export default async function GuidePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ mes?: string }>;
-}) {
+export default async function GuidePage() {
   await connection();
   await requireUserId();
 
@@ -52,6 +44,7 @@ export default async function GuidePage({
           </div>
         ))}
       </section>
+      <Link href="/seguridad" className="btn mt-4">Cambiar contraseña</Link>
     </>
   );
 }

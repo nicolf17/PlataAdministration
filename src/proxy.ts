@@ -10,7 +10,7 @@ import {
 
 const PUBLIC_PATHS = ["/login", "/signup", "/api/health", "/manifest.webmanifest", "/sw.js", "/offline.html"];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const session = token ? await verifySessionToken(token) : null;
   const { pathname } = request.nextUrl;
@@ -25,7 +25,7 @@ export async function middleware(request: NextRequest) {
     url.pathname = "/login";
     response = NextResponse.redirect(url);
   } else if (session && !isPublic) {
-    // Sesión válida: renovación en Edge sin BD (Prisma)
+    // Sesión válida: renovación sin BD (Prisma)
     // La verificación real de onboardingCompleted se hará en el layout privado
     // (Server Component). Aquí solo renovamos la sesión.
     if (token && session && shouldRenewSession(session.exp)) {

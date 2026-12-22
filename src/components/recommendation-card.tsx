@@ -62,7 +62,7 @@ export function RecommendationCard({ item }: { item: Recommendation }) {
           {item.action && item.href ? (
             <Link
               href={item.href}
-              className={`mt-2 inline-flex items-center gap-1 text-[11px] font-semibold ${style.text} hover:underline`}
+              className={`mt-2 inline-flex items-center gap-1 text-xs font-semibold ${style.text} hover:underline`}
             >
               {item.action} <IconArrowUp className="size-3 rotate-45" />
             </Link>
@@ -83,7 +83,7 @@ export function RecommendationsPanel({
       <div className="mb-3 flex items-center gap-2">
         <IconSparkles className="size-4 text-accent" />
         <h2 className="text-sm font-semibold">Recomendaciones</h2>
-        <span className="ml-auto text-[11px] text-muted">
+        <span className="ml-auto text-xs text-muted">
           Reglas sobre tus últimos 4 meses
         </span>
       </div>

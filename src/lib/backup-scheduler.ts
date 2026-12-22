@@ -30,6 +30,9 @@ async function runBackup(): Promise<void> {
 }
 
 export function startDailyBackup(): void {
+  // Con Turso no hay archivo local que copiar.
+  if (process.env.TURSO_DATABASE_URL) return;
+
   if (started) return;
   started = true;
 

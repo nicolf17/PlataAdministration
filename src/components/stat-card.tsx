@@ -25,7 +25,7 @@ export function StatCard({
   return (
     <div className="card animate-rise p-3.5 sm:p-4">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] font-medium uppercase tracking-wider text-muted sm:text-[11px]">
+        <span className="text-xs font-medium uppercase tracking-wider text-muted sm:text-xs">
           {label}
         </span>
         {icon ? <span className="shrink-0 text-muted">{icon}</span> : null}
@@ -36,7 +36,7 @@ export function StatCard({
         {value}
       </p>
       {hint ? (
-        <p className="mt-1 text-[10px] leading-tight text-muted sm:text-[11px]">
+        <p className="mt-1 text-xs leading-tight text-muted sm:text-xs">
           {hint}
         </p>
       ) : null}

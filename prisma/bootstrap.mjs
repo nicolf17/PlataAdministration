@@ -23,23 +23,28 @@ const id = () => randomUUID();
 const now = new Date();
 const month = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
 
-// 1. Usuario base (la primera persona que usa la app en una instalación nueva).
-const userRow = db
-  .prepare('SELECT id FROM "User" WHERE email = ?')
-  .get("nicolaslopezforero17@gmail.com");
+// 1. Usuario base. Las credenciales llegan SOLO por variables de entorno.
+const email = process.env.BOOTSTRAP_EMAIL?.trim().toLowerCase();
+const password = process.env.BOOTSTRAP_PASSWORD;
+
+const userRow = email
+  ? db.prepare('SELECT id FROM "User" WHERE email = ?').get(email)
+  : db.prepare('SELECT id FROM "User" ORDER BY "createdAt" LIMIT 1').get();
 
 let userId = userRow ? userRow.id : null;
 
-if (userId) {
-  console.log("[bootstrap] usuario existente encontrado");
-} else {
-  const password = process.env.BOOTSTRAP_PASSWORD ?? "plata12345";
+if (!userId) {
+  if (!email || !password || password.length < 10) {
+    console.log("[bootstrap] sin BOOTSTRAP_EMAIL y BOOTSTRAP_PASSWORD (mínimo 10 caracteres): no se crea usuario");
+    db.close();
+    process.exit(0);
+  }
   const salt = randomBytes(16).toString("hex");
   const hash = scryptSync(password, salt, 64).toString("hex");
   userId = id();
   db.prepare(
-    'INSERT INTO "User" (id, email, "passwordHash", name, "emailVerifiedAt") VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)',
-  ).run(userId, "nicolaslopezforero17@gmail.com", `scrypt:${salt}:${hash}`, "Nicolas");
+    'INSERT INTO "User" (id, email, "passwordHash", name, "emailVerifiedAt", "onboardingCompleted") VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP, 1)',
+  ).run(userId, email, `scrypt:${salt}:${hash}`, email.split("@")[0]);
   console.log("[bootstrap] usuario base creado");
 }
 

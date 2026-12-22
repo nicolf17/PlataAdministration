@@ -33,9 +33,11 @@ function escapeHtml(value: string): string {
 
 /** "Plata <no-reply@x.com>" -> { name, email } */
 function parseFrom(raw: string): { name: string; email: string } {
-  const match = raw.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
-  if (match) return { name: match[1] || "Plata", email: match[2] };
-  return { name: "Plata", email: raw.trim() };
+  // Tolera comillas pegadas en el panel de variables: "Plata <x@y.com>".
+  const value = raw.trim().replace(/^["']+|["']+$/g, "");
+  const email = value.match(/[^\s<>"']+@[^\s<>"']+\.[^\s<>"']+/)?.[0] ?? "";
+  const name = value.includes("<") ? value.slice(0, value.indexOf("<")).trim() : "";
+  return { name: name || "Plata", email };
 }
 
 function renderText(name: string, code: string, minutes: number): string {
@@ -45,7 +47,7 @@ function renderText(name: string, code: string, minutes: number): string {
     `Tu código para confirmar la cuenta en Plata es: ${code}`,
     `Vence en ${minutes} minutos.`,
     "",
-    "Si no fuiste vos, ignorá este correo y no compartas el código con nadie.",
+    "Si no fuiste vos, ignora este correo y no compartas el código con nadie.",
   ].join("\n");
 }
 
@@ -57,7 +59,7 @@ function renderHtml(name: string, code: string, minutes: number): string {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px;">
       <tr><td>
         <p style="margin:0 0 4px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#64748b;">Plata</p>
-        <h1 style="margin:0 0 16px;font-size:19px;">Confirmá tu cuenta</h1>
+        <h1 style="margin:0 0 16px;font-size:19px;">Confirma tu cuenta</h1>
         <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#334155;">
           Hola ${safeName}, este es tu código para terminar el registro:
         </p>
@@ -66,7 +68,7 @@ function renderHtml(name: string, code: string, minutes: number): string {
           Vence en ${minutes} minutos.
         </p>
         <p style="margin:0;font-size:13px;line-height:1.6;color:#64748b;">
-          Si no fuiste vos, ignorá este correo y no compartas el código con nadie.
+          Si no fuiste vos, ignora este correo y no compartas el código con nadie.
         </p>
       </td></tr>
     </table>
@@ -91,7 +93,7 @@ export async function sendVerificationEmail(
     if (!allowed) {
       return {
         ok: false,
-        message: "El envío de correos no está configurado. Avisá al administrador.",
+        message: "El envío de correos no está configurado. Avisa al administrador.",
       };
     }
     console.log(`\n[email] Código para ${to}: ${code} (vence en ${minutes} min)\n`);
@@ -127,7 +129,10 @@ export async function sendVerificationEmail(
         }),
         signal: AbortSignal.timeout(10_000),
       });
-      if (!res.ok) return { ok: false, message: "No pudimos enviar el correo. Probá de nuevo." };
+      if (!res.ok) {
+        console.error(`[email] Resend rechazó el envío: ${res.status} ${await res.text()}`);
+        return { ok: false, message: "No pudimos enviar el correo. Prueba de nuevo." };
+      }
       return { ok: true };
     }
 
@@ -148,9 +153,13 @@ export async function sendVerificationEmail(
       }),
       signal: AbortSignal.timeout(10_000),
     });
-    if (!res.ok) return { ok: false, message: "No pudimos enviar el correo. Probá de nuevo." };
+    if (!res.ok) {
+        console.error(`[email] Brevo rechazó el envío: ${res.status} ${await res.text()}`);
+        return { ok: false, message: "No pudimos enviar el correo. Prueba de nuevo." };
+      }
     return { ok: true };
-  } catch {
-    return { ok: false, message: "No pudimos enviar el correo. Revisá tu conexión y probá de nuevo." };
+  } catch (error) {
+    console.error("[email] no se pudo contactar al proveedor:", error);
+    return { ok: false, message: "No pudimos enviar el correo. Revisa tu conexión y prueba de nuevo." };
   }
 }

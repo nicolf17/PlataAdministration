@@ -46,7 +46,7 @@ export function NavLinks({
               "flex items-center rounded-xl transition-colors",
               variant === "sidebar"
                 ? "gap-3 px-3 py-2.5 text-sm"
-                : "flex-col gap-0.5 px-0.5 py-2 text-[10px]",
+                : "flex-col gap-0.5 px-0.5 py-2 text-xs",
               active
                 ? "bg-accent-soft text-accent"
                 : "text-muted hover:bg-surface-2 hover:text-foreground",

@@ -1,15 +1,10 @@
+import { unstable_rethrow } from "next/navigation";
 import { NextResponse } from "next/server";
 
 import { getSessionUser } from "@/lib/auth";
 import { getTransactions } from "@/lib/queries";
+import { toMajor } from "@/lib/money";
 import { consume } from "@/lib/rate-limit";
-
-function formatMinor(minor: number): string {
-  return (minor / 100).toLocaleString("es-CO", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  });
-}
 
 /** Excel/LibreOffice ejecutan celdas que empiezan con = + - @. Se neutralizan. */
 function neutralize(value: string): string {
@@ -38,7 +33,7 @@ export async function GET(request: Request) {
     const limit = consume(`export:${user.id}`, 20, 60 * 60 * 1000);
     if (!limit.ok) {
       return NextResponse.json(
-        { error: "Demasiadas exportaciones seguidas. Probá más tarde." },
+        { error: "Demasiadas exportaciones seguidas. Prueba más tarde." },
         { status: 429, headers: { "Retry-After": String(Math.ceil(limit.retryAfterMs / 1000)) } },
       );
     }
@@ -67,7 +62,7 @@ export async function GET(request: Request) {
           csvField(tx.accountName ?? ""),
           csvField(tx.cardName ?? ""),
           csvField(tx.categoryName ?? ""),
-          csvField(formatMinor(tx.amountMinor)),
+          csvField(String(toMajor(tx.amountMinor))),
         ].join(","),
       );
     }
@@ -84,6 +79,7 @@ export async function GET(request: Request) {
       },
     });
   } catch (e) {
+    unstable_rethrow(e); // deja pasar las señales internas de Next
     console.error("Error exporting CSV:", e);
     return NextResponse.json({ error: "Error interno" }, { status: 500 });
   }
