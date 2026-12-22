@@ -2,7 +2,8 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 
-import { createCategory, type ActionState } from "@/app/actions";
+import { createCategory } from "@/app/actions/categories";
+import { type ActionState } from "@/lib/action-utils";
 
 type CategoryType = "EXPENSE" | "INCOME";
 
@@ -39,7 +40,7 @@ export function CategoryForm() {
               key={option.value}
               type="button"
               onClick={() => setType(option.value)}
-              className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                 type === option.value
                   ? "bg-surface-2 text-foreground"
                   : "text-muted hover:text-foreground"
@@ -70,7 +71,7 @@ export function CategoryForm() {
 
       {state ? (
         <p
-          className={`mt-2 text-[11px] font-medium ${
+          className={`mt-2 text-xs font-medium ${
             state.ok ? "text-accent" : "text-danger"
           }`}
         >

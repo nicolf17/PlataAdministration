@@ -82,7 +82,7 @@ export default async function DashboardPage({
         <StatCard
           label="Ingresos"
           value={formatMoney(data.incomeMinor)}
-          hint={`${data.txCount} movimientos este mes`}
+          hint={`${data.txCount} ${data.txCount === 1 ? "movimiento" : "movimientos"} este mes`}
           tone="positive"
           icon={<IconArrowDown className="size-4" />}
         />
@@ -122,7 +122,7 @@ export default async function DashboardPage({
               <h2 className="text-sm font-semibold">Últimos movimientos</h2>
               <Link
                 href={`/movimientos?mes=${month}`}
-                className="text-[11px] font-medium text-muted hover:text-foreground"
+                className="text-xs font-medium text-muted hover:text-foreground"
               >
                 {monthLabel(month)}
               </Link>
@@ -135,7 +135,7 @@ export default async function DashboardPage({
               <h2 className="text-sm font-semibold">Gastos por categoría</h2>
               <Link
                 href={`/movimientos?mes=${month}`}
-                className="text-[11px] font-medium text-muted hover:text-foreground"
+                className="text-xs font-medium text-muted hover:text-foreground"
               >
                 Ver movimientos
               </Link>
@@ -157,7 +157,7 @@ export default async function DashboardPage({
                         />
                         <span className="truncate">{category.name}</span>
                       </span>
-                      <span className="shrink-0 text-[11px] tabular-nums text-muted">
+                      <span className="shrink-0 text-xs tabular-nums text-muted">
                         {formatMoney(category.spentMinor)} ·{" "}
                         {formatPercent(category.share)}
                       </span>
@@ -182,7 +182,7 @@ export default async function DashboardPage({
               </h2>
               <Link
                 href="/cuentas"
-                className="text-[11px] font-medium text-muted hover:text-foreground"
+                className="text-xs font-medium text-muted hover:text-foreground"
               >
                 Gestionar
               </Link>
@@ -192,7 +192,7 @@ export default async function DashboardPage({
               <li className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate text-[13px] font-medium">Efectivo</p>
-                  <p className="text-[11px] text-muted">
+                  <p className="text-xs text-muted">
                     Automático · sin tope
                   </p>
                 </div>
@@ -215,7 +215,7 @@ export default async function DashboardPage({
                       {account.name}
                     </p>
                     {ACCOUNT_TYPE_LABEL[account.type] !== account.name ? (
-                      <p className="text-[11px] text-muted">
+                      <p className="text-xs text-muted">
                         {ACCOUNT_TYPE_LABEL[account.type]}
                       </p>
                     ) : null}
@@ -235,7 +235,7 @@ export default async function DashboardPage({
           <section className="card p-4">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-semibold">Tarjetas</h2>
-              <span className="text-[11px] text-muted">
+              <span className="text-xs text-muted">
                 {formatMoney(data.state.debtMinor)} de deuda
               </span>
             </div>
@@ -248,7 +248,7 @@ export default async function DashboardPage({
                   <li key={card.id}>
                     <div className="mb-1.5 flex items-baseline justify-between gap-2">
                       <span className="truncate text-[12px]">{card.name}</span>
-                      <span className="shrink-0 text-[11px] tabular-nums text-muted">
+                      <span className="shrink-0 text-xs tabular-nums text-muted">
                         {formatPercent(card.utilization)} del cupo
                       </span>
                     </div>
@@ -256,7 +256,7 @@ export default async function DashboardPage({
                       ratio={card.utilization}
                       color={card.utilization >= 0.8 ? "#f87171" : "#60a5fa"}
                     />
-                    <p className="mt-1 text-[10px] text-muted">
+                    <p className="mt-1 text-xs text-muted">
                       {formatMoney(card.debtMinor)} de{" "}
                       {formatMoney(card.limitMinor)}
                     </p>
@@ -274,7 +274,7 @@ export default async function DashboardPage({
               </h2>
               <Link
                 href={`/presupuestos?mes=${month}`}
-                className="text-[11px] font-semibold text-info hover:text-info/80"
+                className="text-xs font-semibold text-info hover:text-info/80"
               >
                 Editar
               </Link>
@@ -293,7 +293,7 @@ export default async function DashboardPage({
                         {budget.categoryName}
                       </span>
                       <span
-                        className={`shrink-0 text-[11px] tabular-nums ${
+                        className={`shrink-0 text-xs tabular-nums ${
                           budget.ratio > 1 ? "text-danger" : "text-muted"
                         }`}
                       >

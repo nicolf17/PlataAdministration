@@ -69,7 +69,7 @@ export function buildRecommendations(
       severity: "info",
       title: "Sin ingresos registrados este mes",
       detail:
-        "Registrá tu salario o entradas para que los indicadores y las recomendaciones tengan sentido.",
+        "Registra tu salario o entradas para que los indicadores y las recomendaciones tengan sentido.",
       action: "Registrar ingreso",
       href: `/movimientos?mes=${month}&tipo=INCOME#nuevo`,
     });
@@ -77,10 +77,10 @@ export function buildRecommendations(
     out.push({
       id: "negative-savings",
       severity: "danger",
-      title: "Estás gastando más de lo que ingresás",
+      title: "Estás gastando más de lo que ingresas",
       detail: `Este mes gastaste ${formatShort(
         Math.abs(savedMinor),
-      )} más de lo que entró. Revisá los gastos variables antes de que se convierta en deuda.`,
+      )} más de lo que entró. Revisa los gastos variables antes de que se convierta en deuda.`,
       action: "Ver movimientos",
       href: `/movimientos?mes=${month}`,
     });
@@ -102,7 +102,7 @@ export function buildRecommendations(
       title: "Buen ritmo de ahorro",
       detail: `Guardaste ${Math.round(
         savingsRate * 100,
-      )}% de tus ingresos este mes. Mantené el ritmo y automatizá la transferencia a ahorros.`,
+      )}% de tus ingresos este mes. Mantén el ritmo y automatiza la transferencia a ahorros.`,
     });
   }
 
@@ -227,7 +227,7 @@ export function buildRecommendations(
       severity: "success",
       title: "Todo en orden por ahora",
       detail:
-        "No detectamos desvíos ni presupuestos excedidos este mes. Seguí registrando movimientos para afinar las recomendaciones.",
+        "No detectamos desvíos ni presupuestos excedidos este mes. Sigue registrando movimientos para afinar las recomendaciones.",
     });
   }
 

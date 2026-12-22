@@ -8,7 +8,7 @@ function createPrismaClient() {
 
   if (!url) {
     throw new Error(
-      "Falta DATABASE_URL. Copiá .env.example a .env y volvé a intentar.",
+      "Falta DATABASE_URL. Copia .env.example a .env y vuelve a intentar.",
     );
   }
 

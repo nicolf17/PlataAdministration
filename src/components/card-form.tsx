@@ -2,7 +2,8 @@
 
 import { useActionState } from "react";
 
-import { createCreditCard, type ActionState } from "@/app/actions";
+import { createCreditCard } from "@/app/actions/accounts";
+import { type ActionState } from "@/lib/action-utils";
 import { AmountInput } from "@/components/amount-input";
 import { IconCreditCard } from "@/components/icons";
 
@@ -106,7 +107,7 @@ export function CardForm() {
 
         {state ? (
           <p
-            className={`text-[11px] font-medium sm:col-span-2 ${
+            className={`text-xs font-medium sm:col-span-2 ${
               state.ok ? "text-accent" : "text-danger"
             }`}
           >

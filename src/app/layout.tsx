@@ -23,7 +23,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Plata — finanzas personales",
   description:
-    "Llevá tus cuentas, ingresos, gastos y presupuestos. Recomendaciones explicables, sin planillas.",
+    "Lleva tus cuentas, ingresos, gastos y presupuestos. Recomendaciones explicables, sin planillas.",
   applicationName: "Plata",
   manifest: "/manifest.webmanifest",
   appleWebApp: {

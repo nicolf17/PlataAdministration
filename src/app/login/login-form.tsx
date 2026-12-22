@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 
-import { login } from "@/app/actions";
-import type { ActionState } from "@/app/actions";
+import { login } from "@/app/actions/auth";
+import { type ActionState } from "@/lib/action-utils";
 import { Toast } from "@/components/toast";
 
 export function LoginForm({ loggedOut = false, registroExitoso = false }: { loggedOut?: boolean; registroExitoso?: boolean }) {
@@ -37,7 +37,7 @@ export function LoginForm({ loggedOut = false, registroExitoso = false }: { logg
       />
 
       <h1 className="text-xl font-semibold tracking-tight">Bienvenido a plata</h1>
-      <p className="mt-1 text-sm text-muted">Iniciá sesión para ver tus finanzas.</p>
+      <p className="mt-1 text-sm text-muted">Inicia sesión para ver tus finanzas.</p>
 
       <form
         action={formAction}
@@ -57,8 +57,9 @@ export function LoginForm({ loggedOut = false, registroExitoso = false }: { logg
           <div className="absolute right-2 top-1/2 -translate-y-1/2">
             <button
               id="toggle-password"
+              onClick={() => setShowPassword((show) => !show)}
               type="button"
-              aria-label="Mostrar contraseña"
+              aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
               className="btn btn-ghost text-[12px] px-2 py-1 rounded-md hover:bg-surface-2"
             >
               {showPassword ? 'Ocultar' : 'Mostrar'}
@@ -67,7 +68,7 @@ export function LoginForm({ loggedOut = false, registroExitoso = false }: { logg
           <input
             id="password"
             name="password"
-            type="password"
+            type={showPassword ? "text" : "password"}
             autoComplete="current-password"
             required
             className="input"
@@ -81,7 +82,7 @@ export function LoginForm({ loggedOut = false, registroExitoso = false }: { logg
       </form>
 
       <p className="mt-4 text-center text-[13px] text-muted">
-        ¿No tenés cuenta?{" "}
+        ¿No tienes cuenta?{" "}
         <Link href="/signup" className="font-semibold text-accent underline">
           Crear una
         </Link>

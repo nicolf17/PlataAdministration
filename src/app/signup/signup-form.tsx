@@ -1,11 +1,11 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 
-import { resendSignupCode, signup, verifySignup } from "@/app/actions";
-import type { ActionState } from "@/app/actions";
+import { resendSignupCode, signup, verifySignup } from "@/app/actions/auth";
+import { type ActionState } from "@/lib/action-utils";
 import { Toast, type ToastTone } from "@/components/toast";
 
 type Step = "signup" | "verify" | "resend";
@@ -75,7 +75,7 @@ export function SignupForm() {
         <>
           <h1 className="text-xl font-semibold tracking-tight">Crear cuenta</h1>
           <p className="mt-1 text-sm text-muted">
-            Empezá a trackear tus finanzas. Te mandamos un código para confirmar tu correo.
+            Empieza a trackear tus finanzas. Te mandamos un código para confirmar tu correo.
           </p>
 
           <form
@@ -102,8 +102,9 @@ export function SignupForm() {
               <div className="absolute right-2 top-1/2 -translate-y-1/2">
                 <button
                   id="toggle-password"
+                  onClick={() => setShowPassword((show) => !show)}
                   type="button"
-                  aria-label="Mostrar contraseña"
+                  aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
                   className="btn btn-ghost text-[12px] px-2 py-1 rounded-md hover:bg-surface-2"
                 >
                   {showPassword ? 'Ocultar' : 'Mostrar'}
@@ -112,14 +113,14 @@ export function SignupForm() {
               <input
                 id="password"
                 name="password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
                 minLength={6}
                 required
                 className="input"
                 aria-describedby="toggle-password"
               />
-              <p className="mt-1 text-[11px] text-muted">Mínimo 6 caracteres.</p>
+              <p className="mt-1 text-xs text-muted">Mínimo 6 caracteres.</p>
             </div>
 
             <button type="submit" className="btn btn-primary w-full" disabled={signupPending}>
@@ -129,7 +130,7 @@ export function SignupForm() {
         </>
       ) : (
         <>
-          <h1 className="text-xl font-semibold tracking-tight">Confirmá tu correo</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Confirma tu correo</h1>
           <p className="mt-1 text-sm text-muted">
             Mandamos un código de 6 dígitos a{" "}
             <span className="font-medium text-foreground">{email}</span>. Vence en 10 minutos.
@@ -165,7 +166,7 @@ export function SignupForm() {
             </button>
 
             {devCode ? (
-              <p className="rounded-lg border border-line bg-surface-2 p-2 text-center text-[11px] text-muted">
+              <p className="rounded-lg border border-line bg-surface-2 p-2 text-center text-xs text-muted">
                 Modo desarrollo: el código es{" "}
                 <span className="font-mono text-foreground">{devCode}</span>
               </p>
@@ -182,9 +183,9 @@ export function SignupForm() {
       )}
 
       <p className="mt-4 text-center text-[13px] text-muted">
-        ¿Ya tenés cuenta?{" "}
+        ¿Ya tienes cuenta?{" "}
         <Link href="/login" className="font-semibold text-accent underline">
-          Ingresá
+          Ingresa
         </Link>
       </p>
     </div>

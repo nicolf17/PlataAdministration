@@ -19,7 +19,7 @@ export function MonthPicker({
   const today = !isCurrent ? (
     <Link
       href={basePath}
-      className="shrink-0 rounded-lg px-2 py-1 text-[11px] font-medium text-accent hover:bg-accent-soft"
+      className="shrink-0 rounded-lg px-2 py-1 text-xs font-medium text-accent hover:bg-accent-soft"
     >
       Hoy
     </Link>

@@ -92,7 +92,7 @@ self.addEventListener("fetch", (event) => {
           // Si el servidor devolvió 404/500, mostramos offline gracefully.
           const offline = await caches.match(OFFLINE);
           return offline || new Response("Error del servidor", { status: 500, statusText: "Error" });
-        } catch (err) {
+        } catch {
           // Errores de red reales (TypeError, network denied, etc.)
           // Devolvemos offline gracefully sin lanzar excepciones no capturadas.
           const offline = await caches.match(OFFLINE);

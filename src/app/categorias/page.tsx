@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 
-import { deleteCategory } from "@/app/actions";
+import { deleteCategory } from "@/app/actions/categories";
 import { CategoryForm } from "@/components/category-form";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { PageHeader } from "@/components/page-header";
@@ -19,7 +19,7 @@ export default async function CategoriesPage() {
     <>
       <PageHeader
         title="Categorías"
-        description="Solo las que usás. Podés crear y eliminar cuando quieras."
+        description="Solo las que usas. Puedes crear y eliminar cuando quieras."
       />
 
       <CategoryForm />
@@ -37,9 +37,9 @@ export default async function CategoriesPage() {
         />
       </div>
 
-      <p className="mt-4 px-1 text-[11px] leading-relaxed text-muted">
-        Si eliminás una categoría, sus movimientos no se borran: quedan como
-        &quot;sin categoría&quot; y podés reasignarlos más adelante.
+      <p className="mt-4 px-1 text-xs leading-relaxed text-muted">
+        Si eliminas una categoría, sus movimientos no se borran: quedan como
+        &quot;sin categoría&quot; y puedes reasignarlos más adelante.
       </p>
     </>
   );
@@ -62,7 +62,7 @@ function CategorySection({
     <section className="card overflow-hidden">
       <div className="flex items-center justify-between border-b border-line/70 px-4 py-3">
         <h2 className="text-sm font-semibold">{title}</h2>
-        <span className="text-[11px] text-muted">
+        <span className="text-xs text-muted">
           {items.length} {items.length === 1 ? "categoría" : "categorías"}
         </span>
       </div>
@@ -84,7 +84,7 @@ function CategorySection({
                 <p className="truncate text-[13px] font-medium">
                   {category.name}
                 </p>
-                <p className="text-[10px] text-muted">
+                <p className="text-xs text-muted">
                   {category._count.transactions}{" "}
                   {category._count.transactions === 1
                     ? "movimiento"
@@ -95,7 +95,7 @@ function CategorySection({
                 action={deleteCategory}
                 id={category.id}
                 label={category.name}
-                description="Los movimientos no se borran: quedan como «sin categoría» y podés reasignarlos cuando quieras."
+                description="Los movimientos no se borran: quedan como «sin categoría» y puedes reasignarlos cuando quieras."
               />
             </li>
           ))}

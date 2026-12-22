@@ -1,0 +1,115 @@
+import { requireUserId } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+import { monthRange, toInputDate } from "@/lib/dates";
+import type { TransactionRow, TransactionType } from "./types";
+
+export async function getTransactions(filters: { month: string; type?: TransactionType; categoryId?: string }) {
+  const { start, end } = monthRange(filters.month);
+  const userId = await requireUserId();
+  const txs = await prisma.transaction.findMany({
+    where: {
+      userId,
+      date: { gte: start, lt: end },
+      ...(filters.type ? { type: filters.type } : {}),
+      ...(filters.categoryId ? { categoryId: filters.categoryId } : {}),
+    },
+    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+    include: {
+      account: { select: { name: true } },
+      transferAccount: { select: { name: true } },
+      creditCard: { select: { name: true } },
+      category: { select: { name: true, color: true } },
+    },
+  });
+  return (txs.map((tx) => ({
+    id: tx.id,
+    date: tx.date,
+    type: tx.type,
+    amountMinor: tx.amountMinor,
+    description: tx.description,
+    notes: tx.notes,
+    accountName:
+      tx.account?.name ??
+      (tx.type !== "TRANSFER" && !tx.creditCardId ? "Efectivo" : null),
+    transferAccountName: tx.transferAccount?.name ?? null,
+    cardName: tx.creditCard?.name ?? null,
+    categoryName: tx.category?.name ?? null,
+    categoryColor: tx.category?.color ?? null,
+  })) as TransactionRow[]);
+}
+
+export async function getTransactionById(id: string) {
+  const userId = await requireUserId();
+  const tx = await prisma.transaction.findFirst({
+    where: { id, userId },
+    select: {
+      id: true,
+      type: true,
+      amountMinor: true,
+      description: true,
+      date: true,
+      notes: true,
+      categoryId: true,
+      accountId: true,
+      transferAccountId: true,
+      creditCardId: true,
+      account: { select: { type: true } },
+    },
+  });
+  if (!tx) return null;
+  return {
+    id: tx.id,
+    type: tx.type,
+    amountMinor: tx.amountMinor,
+    description: tx.description,
+    date: toInputDate(tx.date),
+    notes: tx.notes,
+    categoryId: tx.categoryId,
+    accountId: tx.accountId,
+    transferAccountId: tx.transferAccountId,
+    creditCardId: tx.creditCardId,
+    payer:
+      tx.type === "TRANSFER"
+        ? tx.accountId
+          ? `account:${tx.accountId}`
+          : ""
+        : tx.accountId && tx.account?.type !== "CASH"
+          ? `account:${tx.accountId}`
+          : tx.creditCardId
+            ? `card:${tx.creditCardId}`
+            : "cash",
+    destination:
+      tx.type === "TRANSFER"
+        ? tx.creditCardId
+          ? `card:${tx.creditCardId}`
+          : tx.transferAccountId
+            ? `account:${tx.transferAccountId}`
+            : ""
+        : "",
+  };
+}
+
+export async function getTransactionFormData() {
+  const userId = await requireUserId();
+  const [accounts, cards, categories] = await Promise.all([
+    prisma.account.findMany({
+      // El efectivo es nativo: no se elige como cuenta. Las cuentas de tipo
+      // CASH de versiones viejas se siguen leyendo como efectivo en los saldos.
+      where: { userId, archived: false, type: { not: "CASH" } },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, name: true, type: true },
+    }),
+    prisma.creditCard.findMany({
+      where: { userId, archived: false },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, name: true },
+    }),
+    prisma.category.findMany({
+      where: { userId },
+      orderBy: [{ type: "asc" }, { name: "asc" }],
+      select: { id: true, name: true, type: true, parentId: true, color: true },
+    }),
+  ]);
+  return { accounts, cards, categories };
+}
+

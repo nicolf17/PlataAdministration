@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useActionState } from "react";
 
-import { upsertBudget, type ActionState } from "@/app/actions";
+import { upsertBudget } from "@/app/actions/budgets";
+import { type ActionState } from "@/lib/action-utils";
 import { AmountInput } from "@/components/amount-input";
 
 type BudgetInitial = {
@@ -114,7 +115,7 @@ export function BudgetForm({
       {state ? (
         <p
           role="status"
-          className={`text-[11px] font-medium sm:col-span-3 ${
+          className={`text-xs font-medium sm:col-span-3 ${
             state.ok ? "text-accent" : "text-danger"
           }`}
         >

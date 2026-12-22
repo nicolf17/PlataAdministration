@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 
-import { createTransaction, updateTransaction, type ActionState } from "@/app/actions";
+import { createTransaction, updateTransaction } from "@/app/actions/transactions";
+import { type ActionState } from "@/lib/action-utils";
 import { AmountInput } from "@/components/amount-input";
 import { IconPlus } from "@/components/icons";
 import { formatAmountInput, parseAmountToMinor } from "@/lib/money";
@@ -129,12 +130,12 @@ export function TransactionForm({
           : (accounts.find((account) => `account:${account.id}` === payer)?.name ??
             null),
       transferAccountName: null,
-      cardName: payer.startsWith("card:") ? payer.slice(5) : null,
+      cardName: cards.find((card) => `card:${card.id}` === payer)?.name ?? null,
       categoryName: category?.name ?? null,
       categoryColor: category?.color ?? null,
     };
     onSaved?.(row, "create");
-  }, [state, router, editing, categories, today, onSaved]);
+  }, [state, router, editing, categories, accounts, cards, today, onSaved]);
 
   function changeType(next: TxType) {
     setType(next);
@@ -158,7 +159,7 @@ export function TransactionForm({
         <h2 className="text-sm font-semibold">
           {editing ? "Editar movimiento" : "Nuevo movimiento"}
         </h2>
-        <span className="text-[10px] text-muted">Se guarda al instante</span>
+        <span className="text-xs text-muted">Se guarda al instante</span>
       </div>
 
       <div className="grid grid-cols-3 gap-1 rounded-xl border border-line bg-[#0a1119] p-1">
@@ -341,9 +342,9 @@ export function TransactionForm({
               : "Agregar movimiento"}
         </button>
 
-        <p className="mt-2 text-[11px] leading-relaxed text-muted">
+        <p className="mt-2 text-xs leading-relaxed text-muted">
           {editing
-            ? "Guardá los cambios. El saldo se recalcula solo."
+            ? "Guarda los cambios. El saldo se recalcula solo."
             : type === "EXPENSE"
               ? "Efectivo se acumula aparte (sin tope). Con tarjeta queda como deuda."
               : type === "TRANSFER"
@@ -352,8 +353,8 @@ export function TransactionForm({
         </p>
 
         {visibleCategories.length === 0 && type !== "TRANSFER" ? (
-          <p className="mt-1 text-[11px] text-warning">
-            No tenés categorías de{" "}
+          <p className="mt-1 text-xs text-warning">
+            No tienes categorías de{" "}
             {type === "EXPENSE" ? "gasto" : "ingreso"}.{" "}
             <Link href="/categorias" className="underline">
               Crear una

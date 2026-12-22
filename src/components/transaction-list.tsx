@@ -62,7 +62,7 @@ export function TransactionList({
                 <span className="text-xs font-semibold capitalize text-foreground">
                   {weekdayLabel(new Date(`${key}T12:00:00.000Z`))}
                 </span>
-                <span className="text-[11px] text-muted">
+                <span className="text-xs text-muted">
                   {formatDayMonth(new Date(`${key}T12:00:00.000Z`))}
                 </span>
               </div>
@@ -96,7 +96,7 @@ export function TransactionList({
 
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[13px] font-medium">{row.description}</p>
-                      <p className="truncate text-[11px] text-muted">{meta(row)}</p>
+                      <p className="truncate text-xs text-muted">{meta(row)}</p>
                     </div>
 
                     <span
@@ -149,7 +149,7 @@ export function RecentList({ rows }: { rows: TransactionRow[] }) {
       <TransactionList rows={rows} showDelete={false} grouped={false} />
       <Link
         href="/movimientos"
-        className="block pt-2 text-center text-[11px] font-medium text-muted hover:text-foreground"
+        className="block pt-2 text-center text-xs font-medium text-muted hover:text-foreground"
       >
         Ver todos los movimientos
       </Link>

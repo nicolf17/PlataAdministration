@@ -2,7 +2,7 @@
 
 import { useActionState, useRef, useState } from "react";
 
-import type { ActionState } from "@/app/actions";
+import { type ActionState } from "@/lib/action-utils";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { IconTrash } from "@/components/icons";
 
@@ -48,7 +48,7 @@ export function ConfirmDeleteButton({
         </form>
 
         {state && !state.ok ? (
-          <p className="max-w-44 text-right text-[10px] leading-tight text-danger">
+          <p className="max-w-44 text-right text-xs leading-tight text-danger">
             {state.message}
           </p>
         ) : null}
