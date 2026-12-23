@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { DatabaseSync } from "node:sqlite";
 
 import { previousMonths } from "../src/lib/dates";
+import { goalProgress } from "../src/lib/goals";
 import { buildInsights, type InsightTx } from "../src/lib/insights";
 import { formatMoney, parseAmountToMinor, toMajor } from "../src/lib/money";
 import { buildRecommendations } from "../src/lib/recommendations";
@@ -92,4 +93,12 @@ test("reglas: ignora mayúsculas y tildes, y gana el texto más largo", () => {
   assert.equal(matchRule("Uber  Eats cena", rules)?.pattern, "uber eats");
   assert.equal(matchRule("Almacenes ÉXITO", rules)?.pattern, "exito");
   assert.equal(matchRule("Taxi", rules), null);
+});
+
+test("metas: aporte mensual, cumplida y vencida", () => {
+  const goal = { targetMinor: 1000, savedMinor: 100, targetDate: "2027-02-10" };
+  assert.equal(goalProgress(goal, "2026-12-23").monthlyMinor, 300);
+  assert.equal(goalProgress({ ...goal, savedMinor: 1200 }, "2026-12-23").done, true);
+  assert.equal(goalProgress(goal, "2027-02-11").overdue, true);
+  assert.equal(goalProgress({ ...goal, targetDate: null }, "2026-12-23").monthlyMinor, null);
 });

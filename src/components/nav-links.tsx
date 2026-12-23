@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 import {
   IconDashboard,
+  IconFlag,
   IconTag,
   IconTarget,
   IconTransactions,
@@ -15,6 +16,8 @@ const ITEMS = [
   { href: "/", label: "Panel", Icon: IconDashboard },
   { href: "/movimientos", label: "Movimientos", Icon: IconTransactions },
   { href: "/presupuestos", label: "Presupuesto", Icon: IconTarget },
+  // En el celular no caben seis: se llega desde la tarjeta «Metas» del panel.
+  { href: "/metas", label: "Metas", Icon: IconFlag, sidebarOnly: true },
   { href: "/cuentas", label: "Métodos", Icon: IconWallet },
   { href: "/categorias", label: "Categorías", Icon: IconTag },
 ];
@@ -34,7 +37,7 @@ export function NavLinks({
           : "grid grid-cols-5 gap-0.5 px-1"
       }
     >
-      {ITEMS.map(({ href, label, Icon }) => {
+      {ITEMS.filter((item) => variant === "sidebar" || !item.sidebarOnly).map(({ href, label, Icon }) => {
         const active =
           href === "/" ? pathname === "/" : pathname.startsWith(href);
 

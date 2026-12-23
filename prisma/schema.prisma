@@ -51,6 +51,7 @@ model User {
   transactions   Transaction[]
   budgets        Budget[]
   rules          CategoryRule[]
+  goals          SavingsGoal[]
   sessions       Session[]
 }
 
@@ -211,4 +212,31 @@ model CategoryRule {
 
   @@unique([userId, pattern, categoryId])
   @@index([categoryId])
+}
+
+// Meta de ahorro. Lo ahorrado se deriva de los aportes, igual que los saldos.
+// Apartar plata para una meta no es un movimiento: no cambia ninguna cuenta.
+model SavingsGoal {
+  id          String    @id @default(cuid())
+  userId      String
+  name        String
+  targetMinor Int
+  targetDate  DateTime?
+  createdAt   DateTime  @default(now())
+
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contributions GoalContribution[]
+
+  @@index([userId])
+}
+
+model GoalContribution {
+  id          String   @id @default(cuid())
+  goalId      String
+  amountMinor Int // Negativo si es un retiro.
+  createdAt   DateTime @default(now())
+
+  goal SavingsGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  @@index([goalId])
 }

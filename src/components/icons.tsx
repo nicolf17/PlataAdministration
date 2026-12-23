@@ -166,6 +166,14 @@ export function IconTrend(props: IconProps) {
   );
 }
 
+export function IconFlag(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M5 21V4M5 4h13l-3 4.5L18 13H5" />
+    </svg>
+  );
+}
+
 export function IconTag(props: IconProps) {
   return (
     <svg {...base(props)}>

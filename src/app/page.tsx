@@ -5,6 +5,7 @@ import {
   IconArrowDown,
   IconArrowUp,
   IconChevronRight,
+  IconFlag,
   IconInfo,
   IconPlus,
   IconTarget,
@@ -23,7 +24,7 @@ import { RecentList } from "@/components/transaction-list";
 import { currentMonthKey, isValidMonthKey, monthLabel, monthRange } from "@/lib/dates";
 import { ACCOUNT_TYPE_LABEL } from "@/lib/labels";
 import { formatMoney, formatPercent } from "@/lib/money";
-import { getDashboard } from "@/lib/queries";
+import { getDashboard, getGoals } from "@/lib/queries";
 
 export const instant = false;
 
@@ -35,7 +36,7 @@ export default async function DashboardPage({
   const params = await searchParams;
   await connection();
   const month = isValidMonthKey(params.mes) ? params.mes : currentMonthKey();
-  const data = await getDashboard(month);
+  const [data, goals] = await Promise.all([getDashboard(month), getGoals()]);
 
   const topCategories = data.categories.slice(0, 8);
   const maxSpend = topCategories[0]?.spentMinor ?? 1;
@@ -257,6 +258,39 @@ export default async function DashboardPage({
                 </li>
               ))}
             </ul>
+          </section>
+
+          <section className="card p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="flex items-center gap-2 text-sm font-semibold">
+                <IconFlag className="size-4 text-muted" />
+                Metas
+              </h2>
+              <Link
+                href="/metas"
+                className="text-xs font-semibold text-info hover:text-info/80"
+              >
+                {goals.length === 0 ? "Crear" : "Ver todas"}
+              </Link>
+            </div>
+
+            {goals.length === 0 ? (
+              <p className="text-[12px] text-muted">Todavía no tienes metas de ahorro.</p>
+            ) : (
+              <ul className="space-y-3">
+                {goals.slice(0, 3).map((goal) => (
+                  <li key={goal.id}>
+                    <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                      <span className="truncate text-[12px]">{goal.name}</span>
+                      <span className="shrink-0 text-xs tabular-nums text-muted">
+                        {formatPercent(goal.ratio)}
+                      </span>
+                    </div>
+                    <ProgressBar ratio={Math.min(1, goal.ratio)} />
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
 
           <section className="card p-4">

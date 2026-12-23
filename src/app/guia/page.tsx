@@ -12,6 +12,7 @@ const PREGUNTAS = [
   { q: "¿Cómo funcionan las reglas automáticas?", a: "En «Categorías» creas una regla como «uber» → Transporte. Si guardas un movimiento sin elegir categoría y su descripción contiene ese texto, se asigna sola." },
   { q: "¿Cómo agrego un método de pago?", a: "En el onboarding define tu método principal (ahorro o tarjeta). Después puedes agregar más cuentas o tarjetas desde la sección de métodos de pago." },
   { q: "¿Cómo funcionan los límites de presupuesto?", a: "Asigna límites mensuales a cada categoría en el onboarding. Estos se pueden editar, agregar o borrar desde el panel de presupuestos en cualquier momento." },
+  { q: "¿Cómo funcionan las metas de ahorro?", a: "En «Metas» defines cuánto quieres juntar y para cuándo, y vas registrando aportes. Es plata apartada: no cambia el saldo de tus cuentas." },
   { q: "¿Cómo veo mis movimientos y transacciones?", a: "Todos los movimientos aparecen en la sección «Movimientos». Puedes filtrar por fecha, categoría o tipo (ingreso/egreso)." },
   { q: "¿Cómo cambio mi contraseña?", a: "Todavía no hay recuperación por correo. Con la sesión abierta puedes cambiarla en «Cambiar contraseña»." },
   { q: "¿Mis datos están seguros y privados?", a: "Sí. Cada cuenta solo ve sus datos y la contraseña se guarda cifrada con hash. La aplicación no comparte tu información con terceros." },

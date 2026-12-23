@@ -1,0 +1,99 @@
+import Link from "next/link";
+import { connection } from "next/server";
+
+import { deleteGoal } from "@/app/actions/goals";
+import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
+import { ContributionForm, GoalForm } from "@/components/goal-form";
+import { PageHeader } from "@/components/page-header";
+import { ProgressBar } from "@/components/progress-bar";
+import { formatDate, parseInputDate } from "@/lib/dates";
+import { formatMoney, formatPercent } from "@/lib/money";
+import { getGoals } from "@/lib/queries";
+
+export const instant = false;
+
+export default async function GoalsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ editar?: string }>;
+}) {
+  const params = await searchParams;
+  await connection();
+  const goals = await getGoals();
+  const editing = goals.find((goal) => goal.id === params.editar);
+
+  return (
+    <>
+      <PageHeader
+        title="Metas de ahorro"
+        description="Aparta plata para lo que quieres. Los aportes no mueven el saldo de tus cuentas."
+      />
+
+      <GoalForm key={editing?.id ?? "nueva"} editing={editing} />
+
+      {goals.length === 0 ? (
+        <p className="card mt-4 p-8 text-center text-sm text-muted">
+          Todavía no tienes metas. Crea la primera arriba.
+        </p>
+      ) : (
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {goals.map((goal) => (
+            <article key={goal.id} className="card min-w-0 p-4">
+              <div className="mb-3 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="truncate text-sm font-semibold">{goal.name}</h2>
+                  <p className="text-xs text-muted">
+                    {goal.targetDate
+                      ? `Para el ${formatDate(parseInputDate(goal.targetDate))}`
+                      : "Sin fecha límite"}{" "}
+                    ·{" "}
+                    <Link
+                      href={`/metas?editar=${goal.id}#meta-form`}
+                      className="font-semibold text-info hover:underline"
+                    >
+                      Editar
+                    </Link>
+                  </p>
+                </div>
+                <ConfirmDeleteButton
+                  action={deleteGoal}
+                  id={goal.id}
+                  label={goal.name}
+                  description="Se borran la meta y sus aportes. El saldo de tus cuentas no cambia."
+                />
+              </div>
+
+              <div className="mb-1.5 flex items-baseline justify-between gap-2 text-xs tabular-nums text-muted">
+                <span>
+                  <span className="text-[15px] font-semibold text-foreground">
+                    {formatMoney(goal.savedMinor)}
+                  </span>{" "}
+                  de {formatMoney(goal.targetMinor)}
+                </span>
+                <span>{formatPercent(goal.ratio)}</span>
+              </div>
+              {/* Pasarse de la meta es bueno: se topa en 1 para que no salga en rojo. */}
+              <ProgressBar ratio={Math.min(1, goal.ratio)} />
+
+              <p
+                className={`mt-2 text-xs ${
+                  goal.done ? "text-accent" : goal.overdue ? "text-warning" : "text-muted"
+                }`}
+              >
+                {goal.done
+                  ? "¡Meta cumplida!"
+                  : goal.overdue
+                    ? `Pasó la fecha y faltan ${formatMoney(goal.remainingMinor)}.`
+                    : goal.monthlyMinor
+                      ? `Faltan ${formatMoney(goal.remainingMinor)}: aporta ${formatMoney(goal.monthlyMinor)} al mes para llegar.`
+                      : `Faltan ${formatMoney(goal.remainingMinor)}.`}
+              </p>
+
+              <ContributionForm goalId={goal.id} goalName={goal.name} />
+            </article>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}

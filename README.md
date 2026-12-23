@@ -122,8 +122,9 @@ src/
 - [ ] Edición de movimientos (hoy se pueden crear y eliminar)
 - [ ] Gastos recurrentes y suscripciones
 - [ ] Importación de extractos CSV
-- [ ] Gráfico de evolución mensual
-- [ ] Metas de ahorro
+- [x] Tendencia del patrimonio, calendario de gastos y comparación mensual
+- [x] Reglas automáticas de categoría
+- [x] Metas de ahorro
 - [ ] Multiusuario + Postgres/Turso para sincronizar
 - [ ] PWA para usar desde el celular
 
