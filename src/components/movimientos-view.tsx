@@ -37,7 +37,6 @@ type MovementEdit = {
 type MovimientosViewProps = {
   month: string;
   filterValue: string;
-  filterLabel?: string;
   filterType?: TransactionType;
   category?: { id: string; name: string } | null;
   income: number;
@@ -55,7 +54,6 @@ type MovimientosViewProps = {
 export function MovimientosView({
   month,
   filterValue,
-  filterLabel,
   category,
   rows,
   accounts,
@@ -79,7 +77,6 @@ export function MovimientosView({
     { value: "", label: "Todos" },
     { value: "EXPENSE", label: "Gastos", type: "EXPENSE" },
     { value: "INCOME", label: "Ingresos", type: "INCOME" },
-    { value: "TRANSFER", label: "Transferencias", type: "TRANSFER" },
   ];
 
   const [formOpen, setFormOpen] = useState(false);
@@ -212,7 +209,14 @@ export function MovimientosView({
       <section className="card mt-3 p-4">
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-sm font-semibold capitalize">{monthLabel(month)}</h2>
-          <span className="text-xs text-muted">{filterLabel ?? "Todos"}</span>
+          {/* Descarga el mes completo, sin importar el filtro. */}
+          <a
+            href={`/api/export?mes=${month}`}
+            download
+            className="py-1 text-xs font-semibold text-info hover:underline"
+          >
+            Descargar para Excel
+          </a>
         </div>
         <TransactionList rows={transactions} onDelete={handleDelete} />
       </section>

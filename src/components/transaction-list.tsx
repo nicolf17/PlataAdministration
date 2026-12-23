@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { IconArrowDown, IconArrowUp, IconPencil, IconTrash } from "@/components/icons";
 import { categoryEmoji } from "@/lib/category-emoji";
 import { formatDayMonth, weekdayLabel } from "@/lib/dates";
@@ -30,6 +32,8 @@ export function TransactionList({
   grouped = true,
   onDelete,
 }: TransactionListProps) {
+  const [toDelete, setToDelete] = useState<TransactionRow | null>(null);
+
   if (rows.length === 0) {
     return (
       <p className="py-8 text-center text-sm text-muted">
@@ -46,15 +50,19 @@ export function TransactionList({
     groups.set(key, list);
   }
 
-  const deleteAction = async (formData: FormData) => {
-    const id = String(formData.get("id") ?? "");
-    if (onDelete) {
-      await onDelete(id);
-    }
-  };
-
   return (
     <div className="divide-y divide-line/70">
+      <ConfirmDialog
+        open={toDelete !== null}
+        title={`¿Eliminar "${toDelete?.description ?? ""}"?`}
+        description={`${formatMoney(toDelete?.amountMinor ?? 0)}. No se puede deshacer y tus saldos se recalculan.`}
+        onCancel={() => setToDelete(null)}
+        onConfirm={() => {
+          if (toDelete) void onDelete?.(toDelete.id);
+          setToDelete(null);
+        }}
+      />
+
       {[...groups.entries()].map(([key, list]) => {
         return (
           <div key={key} className="py-3 first:pt-0 last:pb-0">
@@ -118,16 +126,14 @@ export function TransactionList({
                     </span>
 
                     {showDelete ? (
-                      <form action={deleteAction} className="shrink-0">
-                        <input type="hidden" name="id" value={row.id} />
-                        <button
-                          type="submit"
-                          aria-label={`Eliminar ${row.description}`}
-                          className="grid size-8 min-w-8 place-items-center rounded-md border border-danger/30 bg-danger/10 text-danger transition-colors hover:bg-danger/20"
-                        >
-                          <IconTrash className="size-4" />
-                        </button>
-                      </form>
+                      <button
+                        type="button"
+                        onClick={() => setToDelete(row)}
+                        aria-label={`Eliminar ${row.description}`}
+                        className="grid size-8 min-w-8 place-items-center rounded-md border border-danger/30 bg-danger/10 text-danger transition-colors hover:bg-danger/20"
+                      >
+                        <IconTrash className="size-4" />
+                      </button>
                     ) : null}
 
                     <Link

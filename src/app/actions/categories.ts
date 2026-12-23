@@ -86,3 +86,30 @@ export async function deleteCategory(
   };
 }
 
+export async function renameCategory(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const id = str(formData, "id");
+  const name = str(formData, "name");
+  if (name.length < 2 || name.length > 30) {
+    return { ok: false, message: "Escribe un nombre de entre 2 y 30 letras." };
+  }
+
+  const userId = await requireUserId();
+  const category = await prisma.category.findFirst({
+    where: { id, userId },
+    select: { type: true, parentId: true },
+  });
+  if (!category) return { ok: false, message: "Esa categoría ya no existe." };
+
+  const repeated = await prisma.category.findFirst({
+    where: { userId, name, type: category.type, parentId: category.parentId, id: { not: id } },
+    select: { id: true },
+  });
+  if (repeated) return { ok: false, message: "Ya existe una categoría con ese nombre." };
+
+  await prisma.category.updateMany({ where: { id, userId }, data: { name } });
+  await refreshAll();
+  return { ok: true, message: "Categoría actualizada." };
+}

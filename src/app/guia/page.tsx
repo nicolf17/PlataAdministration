@@ -69,6 +69,10 @@ const TOPICS: Array<{
         q: "¿Cómo corrijo o borro un movimiento?",
         a: "En la lista de Movimientos, el lápiz lo edita y la caneca lo borra. Los saldos se recalculan solos.",
       },
+      {
+        q: "¿Puedo llevar mis movimientos a Excel?",
+        a: "Sí. En Movimientos, «Descargar para Excel» baja un archivo con todos los del mes que estés viendo.",
+      },
     ],
   },
   {
@@ -83,6 +87,10 @@ const TOPICS: Array<{
       {
         q: "¿Cómo registro el pago de mi tarjeta?",
         a: "En Métodos, dentro de la tarjeta, usa «Pagar tarjeta». Baja la deuda y la cuenta de donde salió la plata. No cuenta como gasto: la compra ya se registró.",
+      },
+      {
+        q: "¿Y si el saldo no coincide con mi banco?",
+        a: "Toca el lápiz de la cuenta y escribe el saldo real. Se ajusta sin crear un movimiento.",
       },
       {
         q: "¿Qué es el patrimonio neto?",

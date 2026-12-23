@@ -12,10 +12,10 @@ function neutralize(value: string): string {
   return /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
 }
 
-/** Comillas dobles se duplican y el campo se envuelve si tiene separadores. */
+/** Se separa con ";": es lo que espera Excel en español. Comillas dobles se duplican y el campo se envuelve si tiene separadores. */
 function csvField(value: string): string {
   const safe = neutralize(value);
-  return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  return /[";\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
 export async function GET(request: Request) {
@@ -41,7 +41,7 @@ export async function GET(request: Request) {
 
     const transactions = await getTransactions({ month });
 
-    const lines = ["Fecha,Tipo,Descripción,Cuenta,Tarjeta,Categoría,Monto"];
+    const lines = ["Fecha;Tipo;Descripción;Cuenta;Tarjeta;Categoría;Monto"];
     for (const tx of transactions) {
       const date = new Date(tx.date).toLocaleDateString("es-CO", {
         year: "numeric",
@@ -60,7 +60,7 @@ export async function GET(request: Request) {
           csvField(tx.cardName ?? ""),
           csvField(tx.categoryName ?? ""),
           csvField(String(toMajor(tx.amountMinor))),
-        ].join(","),
+        ].join(";"),
       );
     }
 

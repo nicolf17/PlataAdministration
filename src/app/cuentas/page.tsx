@@ -1,9 +1,16 @@
 import { connection } from "next/server";
 
-import { deleteAccount, deleteCreditCard } from "@/app/actions/accounts";
+import {
+  deleteAccount,
+  deleteCreditCard,
+  updateAccount,
+  updateCreditCard,
+} from "@/app/actions/accounts";
 import { AccountForm } from "@/components/account-form";
+import { AmountInput } from "@/components/amount-input";
 import { CardForm } from "@/components/card-form";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
+import { EditButton } from "@/components/edit-button";
 import { IconCreditCard, IconWallet } from "@/components/icons";
 import { PageHeader } from "@/components/page-header";
 import { PayCardForm } from "@/components/pay-card-form";
@@ -157,7 +164,7 @@ export default async function AccountsPage() {
                         ] ?? "Cuenta"}
                       </p>
                     </div>
-                    <div className="flex shrink-0 items-center gap-2">
+                    <div className="flex shrink-0 flex-col items-end gap-2">
                       <span
                         className={`text-[17px] font-semibold tabular-nums ${
                           account.balanceMinor < 0 ? "text-danger" : "text-foreground"
@@ -165,12 +172,44 @@ export default async function AccountsPage() {
                       >
                         {formatMoney(account.balanceMinor)}
                       </span>
+                      <div className="flex gap-2">
+                        <EditButton action={updateAccount} id={account.id} label={account.name}>
+                          <div>
+                            <label className="label" htmlFor={`account-name-${account.id}`}>
+                              Nombre
+                            </label>
+                            <input
+                              id={`account-name-${account.id}`}
+                              name="name"
+                              defaultValue={account.name}
+                              minLength={2}
+                              className="input"
+                              required
+                            />
+                          </div>
+                          <div>
+                            <label className="label" htmlFor={`account-balance-${account.id}`}>
+                              Saldo actual
+                            </label>
+                            <AmountInput
+                              id={`account-balance-${account.id}`}
+                              name="balance"
+                              defaultValue={account.balanceMinor >= 0 ? account.balanceMinor : undefined}
+                              placeholder="Vacío: no cambia"
+                              className="input tabular-nums"
+                            />
+                            <p className="mt-1 text-xs text-muted">
+                              Si no coincide con tu banco, escribe el saldo real y se ajusta.
+                            </p>
+                          </div>
+                        </EditButton>
                       <ConfirmDeleteButton
                         action={deleteAccount}
                         id={account.id}
                         label={account.name}
                         description="Se quita de tus métodos de pago. Si tiene movimientos asociados no se puede borrar, así no pierdes el historial."
                       />
+                      </div>
                     </div>
                   </div>
                 </li>
@@ -209,16 +248,77 @@ export default async function AccountsPage() {
                         Corte día {card.closingDay} · pago día {card.dueDay}
                       </p>
                     </div>
-                    <div className="flex shrink-0 items-center gap-2">
+                    <div className="flex shrink-0 flex-col items-end gap-2">
                       <span className="text-right text-[13px] font-semibold tabular-nums text-danger">
                         {formatMoney(card.debtMinor)}
                       </span>
+                      <div className="flex gap-2">
+                        <EditButton action={updateCreditCard} id={card.id} label={card.name}>
+                          <div>
+                            <label className="label" htmlFor={`card-name-${card.id}`}>
+                              Nombre
+                            </label>
+                            <input
+                              id={`card-name-${card.id}`}
+                              name="name"
+                              defaultValue={card.name}
+                              minLength={2}
+                              className="input"
+                              required
+                            />
+                          </div>
+                          <div>
+                            <label className="label" htmlFor={`card-limit-${card.id}`}>
+                              Cupo total
+                            </label>
+                            <AmountInput
+                              id={`card-limit-${card.id}`}
+                              name="limit"
+                              defaultValue={card.limitMinor}
+                              className="input tabular-nums"
+                              required
+                            />
+                          </div>
+                          <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <label className="label" htmlFor={`card-closing-${card.id}`}>
+                              Día de corte
+                            </label>
+                            <input
+                              id={`card-closing-${card.id}`}
+                              name="closingDay"
+                              type="number"
+                              min={1}
+                              max={31}
+                              defaultValue={card.closingDay}
+                              className="input"
+                              required
+                            />
+                          </div>
+                          <div>
+                            <label className="label" htmlFor={`card-due-${card.id}`}>
+                              Día de pago
+                            </label>
+                            <input
+                              id={`card-due-${card.id}`}
+                              name="dueDay"
+                              type="number"
+                              min={1}
+                              max={31}
+                              defaultValue={card.dueDay}
+                              className="input"
+                              required
+                            />
+                          </div>
+                          </div>
+                        </EditButton>
                       <ConfirmDeleteButton
                         action={deleteCreditCard}
                         id={card.id}
                         label={card.name}
                         description="Se quita la tarjeta y su deuda deja de contar en tu patrimonio. Si tiene movimientos asociados no se puede borrar, así no pierdes el historial."
                       />
+                      </div>
                     </div>
                   </div>
                   <div className="mt-3">

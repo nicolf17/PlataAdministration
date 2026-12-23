@@ -11,7 +11,6 @@ const FILTERS: Array<{ value: string; label: string; type?: TransactionType }> =
   { value: "", label: "Todos" },
   { value: "EXPENSE", label: "Gastos", type: "EXPENSE" },
   { value: "INCOME", label: "Ingresos", type: "INCOME" },
-  { value: "TRANSFER", label: "Transferencias", type: "TRANSFER" },
 ];
 
 export default async function MovementsPage({
@@ -48,7 +47,6 @@ export default async function MovementsPage({
     <MovimientosView
       month={month}
       filterValue={params.tipo ?? ""}
-      filterLabel={activeFilter?.label ?? "Todos"}
       category={activeCategory ? { id: activeCategory.id, name: activeCategory.name } : null}
       income={income}
       expense={expense}

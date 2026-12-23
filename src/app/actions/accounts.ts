@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { parseInputDate } from "@/lib/dates";
 import { prisma } from "@/lib/db";
-import { formatMoney, parseAmountToMinor } from "@/lib/money";
+import { MAX_AMOUNT_MINOR, formatMoney, parseAmountToMinor } from "@/lib/money";
 import { getMoneySnapshot } from "@/lib/queries";
 import { requireUserId } from "@/lib/auth";
 import { str, refreshAll, type ActionState } from "@/lib/action-utils";
@@ -71,18 +71,16 @@ export async function deleteAccount(
   return { ok: true, message: "Cuenta eliminada." };
 }
 
-export async function createCreditCard(
-  _prev: ActionState,
-  formData: FormData,
-): Promise<ActionState> {
+/** Datos de la tarjeta validados: los usan el alta y la edición. */
+function readCard(formData: FormData) {
   const name = str(formData, "name");
   if (name.length < 2) {
-    return { ok: false, message: "Pon un nombre a la tarjeta." };
+    return { ok: false as const, message: "Pon un nombre a la tarjeta." };
   }
 
   const limitMinor = parseAmountToMinor(str(formData, "limit"));
   if (!limitMinor) {
-    return { ok: false, message: "El cupo debe ser mayor a cero." };
+    return { ok: false as const, message: "El cupo debe ser mayor a cero." };
   }
 
   const closingDay = Number(str(formData, "closingDay"));
@@ -96,19 +94,21 @@ export async function createCreditCard(
     dueDay < 1 ||
     dueDay > 31
   ) {
-    return { ok: false, message: "Los días de corte y pago van del 1 al 31." };
+    return { ok: false as const, message: "Los días de corte y pago van del 1 al 31." };
   }
 
+  return { ok: true as const, data: { name, limitMinor, closingDay, dueDay } };
+}
+
+export async function createCreditCard(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const card = readCard(formData);
+  if (!card.ok) return card;
+
   const userId = await requireUserId();
-  await prisma.creditCard.create({
-    data: {
-      name,
-      limitMinor,
-      closingDay,
-      dueDay,
-      userId,
-    },
-  });
+  await prisma.creditCard.create({ data: { ...card.data, userId } });
 
   await refreshAll();
   return { ok: true, message: "Tarjeta creada." };
@@ -188,4 +188,58 @@ export async function payCreditCard(
     ok: true,
     message: left > 0 ? `Pago registrado. Te quedan ${formatMoney(left)}.` : "Pago registrado. Quedaste sin deuda.",
   };
+}
+
+export async function updateCreditCard(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const card = readCard(formData);
+  if (!card.ok) return card;
+
+  const userId = await requireUserId();
+  const updated = await prisma.creditCard.updateMany({
+    where: { id: str(formData, "id"), userId },
+    data: card.data,
+  });
+  if (updated.count === 0) return { ok: false, message: "Esa tarjeta ya no existe." };
+  await refreshAll();
+  return { ok: true, message: "Tarjeta actualizada." };
+}
+
+/**
+ * El saldo se deriva de los movimientos: para que quede en lo que la persona
+ * escribe se corrige el saldo inicial, sin inventar un movimiento.
+ */
+export async function updateAccount(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const id = str(formData, "id");
+  const name = str(formData, "name");
+  if (name.length < 2) return { ok: false, message: "Pon un nombre a la cuenta." };
+
+  const userId = await requireUserId();
+  const [account, snapshot] = await Promise.all([
+    prisma.account.findFirst({ where: { id, userId }, select: { initialBalanceMinor: true } }),
+    getMoneySnapshot(userId),
+  ]);
+  const current = snapshot.accounts.find((item) => item.id === id);
+  if (!account || !current) return { ok: false, message: "Esa cuenta ya no existe." };
+
+  // Vacío = no tocar el saldo.
+  let initialBalanceMinor = account.initialBalanceMinor;
+  const raw = str(formData, "balance");
+  if (raw) {
+    const balance = /^0+$/.test(raw) ? 0 : parseAmountToMinor(raw);
+    if (balance === null) return { ok: false, message: "El saldo no es válido." };
+    initialBalanceMinor += balance - current.balanceMinor;
+    if (Math.abs(initialBalanceMinor) > MAX_AMOUNT_MINOR) {
+      return { ok: false, message: "Ese saldo es demasiado grande." };
+    }
+  }
+
+  await prisma.account.updateMany({ where: { id, userId }, data: { name, initialBalanceMinor } });
+  await refreshAll();
+  return { ok: true, message: "Cuenta actualizada." };
 }

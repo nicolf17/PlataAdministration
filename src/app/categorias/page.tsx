@@ -1,10 +1,11 @@
 import { connection } from "next/server";
 
-import { deleteCategory } from "@/app/actions/categories";
+import { deleteCategory, renameCategory } from "@/app/actions/categories";
 import { deleteRule } from "@/app/actions/rules";
 import { CategoryForm } from "@/components/category-form";
 import { CategoryIcon } from "@/components/category-icon";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
+import { EditButton } from "@/components/edit-button";
 import { PageHeader } from "@/components/page-header";
 import { RuleForm } from "@/components/rule-form";
 import { getCategoriesPageData, getCategoryRules } from "@/lib/queries";
@@ -129,6 +130,22 @@ function CategorySection({
                     : "movimientos"}
                 </p>
               </div>
+              <EditButton action={renameCategory} id={category.id} label={category.name}>
+                <div>
+                  <label className="label" htmlFor={`category-${category.id}`}>
+                    Nombre
+                  </label>
+                  <input
+                    id={`category-${category.id}`}
+                    name="name"
+                    defaultValue={category.name}
+                    minLength={2}
+                    maxLength={30}
+                    className="input"
+                    required
+                  />
+                </div>
+              </EditButton>
               <ConfirmDeleteButton
                 action={deleteCategory}
                 id={category.id}
