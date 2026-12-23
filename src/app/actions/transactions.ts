@@ -1,9 +1,10 @@
 "use server";
 
 import { z } from "zod";
-import { parseInputDate } from "@/lib/dates";
+import { currentMonthKey, monthKey, monthLabel, parseInputDate } from "@/lib/dates";
 import { prisma } from "@/lib/db";
-import { parseAmountToMinor } from "@/lib/money";
+import { formatMoney, parseAmountToMinor } from "@/lib/money";
+import { getMoneySnapshot } from "@/lib/queries";
 import { requireUserId } from "@/lib/auth";
 import { str, refreshAll, type ActionState } from "@/lib/action-utils";
 
@@ -177,7 +178,15 @@ export async function createTransaction(
   });
 
   await refreshAll();
-  return { ok: true, message: "Movimiento registrado." };
+  // Con otra fecha no aparece en el mes que se está viendo: se avisa dónde quedó.
+  const month = monthKey(parsed.data.date);
+  return {
+    ok: true,
+    message:
+      month === currentMonthKey()
+        ? "Movimiento registrado."
+        : `Movimiento registrado en ${monthLabel(month)}.`,
+  };
 }
 
 export async function updateTransaction(
@@ -192,10 +201,26 @@ export async function updateTransaction(
 
   const existing = await prisma.transaction.findFirst({
     where: { id, userId: parsed.data.userId },
-    select: { id: true },
+    select: { type: true, creditCardId: true, amountMinor: true },
   });
   if (!existing) {
     return { ok: false, message: "Ese movimiento ya no existe." };
+  }
+
+  // Mismo tope que al pagar: la deuda sin contar este pago.
+  const { type, creditCardId, amountMinor } = parsed.data;
+  if (type === "TRANSFER" && creditCardId) {
+    const { cards } = await getMoneySnapshot(await requireUserId());
+    const card = cards.find((item) => item.id === creditCardId);
+    const own =
+      existing.type === "TRANSFER" && existing.creditCardId === creditCardId
+        ? existing.amountMinor
+        : 0;
+    const max = card ? Math.max(0, card.debtMinor - card.creditMinor + own) : 0;
+    // Bajarlo siempre se puede, aunque la compra ya se haya borrado.
+    if (card && amountMinor > Math.max(max, own)) {
+      return { ok: false, message: `La deuda es de ${formatMoney(max)}: no puedes pagar más.` };
+    }
   }
 
   await prisma.transaction.update({

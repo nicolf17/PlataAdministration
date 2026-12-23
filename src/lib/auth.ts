@@ -82,11 +82,13 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   return row.user;
 });
 
-export async function requireUserId(): Promise<string> {
+/** Sin terminar el asistente inicial solo se puede usar el asistente (`onboarding`). */
+export async function requireUserId({ onboarding = false } = {}): Promise<string> {
   const user = await getSessionUser();
   // `redirect` lanza una excepción que Next convierte en 307 hacia /login,
   // tanto en server components como en server actions.
   if (!user) redirect("/login");
+  if (!user.onboardingCompleted && !onboarding) redirect("/onboarding");
   return user.id;
 }
 

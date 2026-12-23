@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useState } from "react";
 
 import { type ActionState } from "@/lib/action-utils";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { IconTrash } from "@/components/icons";
+import { useFormAction } from "@/components/use-form-action";
 
 type DeleteAction = (
   state: ActionState,
@@ -15,7 +16,7 @@ export function ConfirmDeleteButton({
   action,
   id,
   label,
-  description = "Esta acción no se puede deshacer. Los movimientos que ya cargaste se conservan.",
+  description = "Esta acción no se puede deshacer. Los movimientos que ya registraste se conservan.",
 }: {
   action: DeleteAction;
   id: string;
@@ -23,17 +24,13 @@ export function ConfirmDeleteButton({
   /** Texto del diálogo: explica qué pasa si se confirma. */
   description?: string;
 }) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    action,
-    null,
-  );
+  const { state, pending, formRef, formProps } = useFormAction(action);
   const [open, setOpen] = useState(false);
-  const formRef = useRef<HTMLFormElement>(null);
 
   return (
     <>
       <div className="flex flex-col items-end gap-1">
-        <form ref={formRef} action={formAction}>
+        <form ref={formRef} {...formProps}>
           <input type="hidden" name="id" value={id} />
           <button
             type="button"

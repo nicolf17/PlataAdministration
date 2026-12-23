@@ -34,8 +34,8 @@ export default async function AccountsPage() {
         description="Efectivo automático, cuentas de ahorro y tarjetas de crédito. Solo los que usas."
       />
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <section className="card overflow-hidden lg:col-span-1">
+      <div className="grid gap-4 xl:grid-cols-3">
+        <section className="card overflow-hidden xl:col-span-1">
           <div className="border-b border-line/70 p-5">
             <p className="text-xs uppercase tracking-wider text-muted">
               Patrimonio neto
@@ -52,7 +52,7 @@ export default async function AccountsPage() {
             </p>
           </div>
           <div className="grid grid-cols-2 divide-x divide-line/70">
-            <div className="p-4">
+            <div className="px-3 py-4">
               <p className="text-xs uppercase tracking-wider text-muted">
                 En cuentas
               </p>
@@ -60,7 +60,7 @@ export default async function AccountsPage() {
                 {formatMoney(cashMinor)}
               </p>
             </div>
-            <div className="p-4">
+            <div className="px-3 py-4">
               <p className="text-xs uppercase tracking-wider text-muted">
                 Deuda tarjetas
               </p>
@@ -72,7 +72,7 @@ export default async function AccountsPage() {
         </section>
 
         {/* Efectivo: no se crea, no se edita, no tiene tope. Se calcula solo. */}
-        <section className="card p-5 lg:col-span-2">
+        <section className="card p-5 xl:col-span-2">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-start gap-3">
               <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
@@ -92,29 +92,29 @@ export default async function AccountsPage() {
             </span>
           </div>
 
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-line/70 bg-surface-2/50 p-3.5">
+          <div className="mt-4 grid gap-2 sm:grid-cols-3">
+            <div className="rounded-xl border border-line/70 bg-surface-2/50 p-3">
               <p className="text-xs uppercase tracking-wider text-muted">
                 Gastado en efectivo
               </p>
-              <p className="mt-1 text-xl font-semibold tabular-nums text-danger">
+              <p className="mt-1 text-lg font-semibold tabular-nums lg:text-xl text-danger">
                 {formatMoney(cash.spentMinor)}
               </p>
             </div>
-            <div className="rounded-xl border border-line/70 bg-surface-2/50 p-3.5">
+            <div className="rounded-xl border border-line/70 bg-surface-2/50 p-3">
               <p className="text-xs uppercase tracking-wider text-muted">
                 Ingresado en efectivo
               </p>
-              <p className="mt-1 text-xl font-semibold tabular-nums text-accent">
+              <p className="mt-1 text-lg font-semibold tabular-nums lg:text-xl text-accent">
                 {formatMoney(cash.incomeMinor)}
               </p>
             </div>
-            <div className="rounded-xl border border-line/70 bg-surface-2/50 p-3.5">
+            <div className="rounded-xl border border-line/70 bg-surface-2/50 p-3">
               <p className="text-xs uppercase tracking-wider text-muted">
                 Balance en efectivo
               </p>
               <p
-                className={`mt-1 text-xl font-semibold tabular-nums ${
+                className={`mt-1 text-lg font-semibold tabular-nums lg:text-xl ${
                   cash.balanceMinor < 0 ? "text-danger" : "text-foreground"
                 }`}
               >
@@ -144,7 +144,7 @@ export default async function AccountsPage() {
 
           {accounts.length === 0 ? (
             <p className="mt-3 text-[12px] text-muted">
-              Todavía no cargaste una cuenta de ahorros. Usa el formulario de abajo.
+              Todavía no tienes una cuenta de ahorros. Usa el formulario de abajo.
             </p>
           ) : (
             <ul className="mt-4 space-y-3">
@@ -231,7 +231,7 @@ export default async function AccountsPage() {
 
           {cards.length === 0 ? (
             <p className="mt-3 text-[12px] text-muted">
-              Todavía no cargaste una tarjeta de crédito.
+              Todavía no tienes una tarjeta de crédito.
             </p>
           ) : (
             <ul className="mt-4 space-y-3">
@@ -250,7 +250,11 @@ export default async function AccountsPage() {
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-2">
                       <span className="text-right text-[13px] font-semibold tabular-nums text-danger">
-                        {formatMoney(card.debtMinor)}
+                        {card.creditMinor > 0 ? (
+                          <span className="text-accent">{formatMoney(card.creditMinor)} a favor</span>
+                        ) : (
+                          formatMoney(card.debtMinor)
+                        )}
                       </span>
                       <div className="flex gap-2">
                         <EditButton action={updateCreditCard} id={card.id} label={card.name}>

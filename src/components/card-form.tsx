@@ -1,17 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { createCreditCard } from "@/app/actions/accounts";
-import { type ActionState } from "@/lib/action-utils";
 import { AmountInput } from "@/components/amount-input";
 import { IconCreditCard } from "@/components/icons";
+import { useFormAction } from "@/components/use-form-action";
 
 export function CardForm() {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    createCreditCard,
-    null,
-  );
+  const { state, pending, formRef, formProps } = useFormAction(createCreditCard);
 
   return (
     <details className="card group p-5 open:pb-6">
@@ -37,7 +32,7 @@ export function CardForm() {
         </span>
       </summary>
 
-      <form action={formAction} className="mt-5 grid gap-3 sm:grid-cols-2">
+      <form ref={formRef} {...formProps} className="mt-5 grid gap-3 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label className="label" htmlFor="card-name">
             Nombre

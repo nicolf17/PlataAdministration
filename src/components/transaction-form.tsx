@@ -2,17 +2,16 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 
 import { createTransaction, updateTransaction } from "@/app/actions/transactions";
-import { type ActionState } from "@/lib/action-utils";
 import { AmountInput } from "@/components/amount-input";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { useFormAction } from "@/components/use-form-action";
 import { IconPlus } from "@/components/icons";
-import { formatAmountInput, parseAmountToMinor } from "@/lib/money";
+import { formatAmountInput } from "@/lib/money";
 import { categoryEmoji } from "@/lib/category-emoji";
 import { detectCategory } from "@/lib/rules";
-import type { TransactionRow } from "@/lib/queries";
 
 type AccountOption = { id: string; name: string };
 type CardOption = { id: string; name: string };
@@ -53,7 +52,7 @@ export function TransactionForm({
   today,
   initialType = "EXPENSE",
   editing = null,
-  onSaved,
+  backHref,
   onClose,
   onDelete,
 }: {
@@ -64,16 +63,14 @@ export function TransactionForm({
   today: string;
   initialType?: TxType;
   editing?: MovementEdit | null;
-  onSaved?: (row: TransactionRow, mode: "create" | "update") => void;
+  /** Lista de la que se vino: ahí se vuelve al guardar o cancelar. */
+  backHref: string;
   onClose?: () => void;
   onDelete?: (id: string) => Promise<void>;
 }) {
   const [confirming, setConfirming] = useState(false);
   const action = editing ? updateTransaction : createTransaction;
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    action,
-    null,
-  );
+  const { state, pending, formRef, formProps } = useFormAction(action);
   const initialTypeResolved: TxType =
     initialType === "INCOME" ? "INCOME" : "EXPENSE";
   const initialTypeValue: TxType = editing ? editing.type : initialTypeResolved;
@@ -85,8 +82,6 @@ export function TransactionForm({
   const types = TYPES.filter(
     (option) => option.value !== "TRANSFER" || editing?.type === "TRANSFER",
   );
-  const formRef = useRef<HTMLFormElement>(null);
-  const submitted = useRef<FormData | null>(null);
   const router = useRouter();
 
   // Después de guardar, el formulario queda listo para otro movimiento.
@@ -99,82 +94,17 @@ export function TransactionForm({
     }
   }
 
-  // Evita reprocesar el mismo resultado del server action en cada re-render.
-  const handledState = useRef<ActionState | null>(null);
-
+  // La action ya trae la lista actualizada; al editar solo falta cerrar.
   useEffect(() => {
-    if (!state?.ok) return;
-    if (handledState.current === state) return;
-    handledState.current = state;
-
-    const fd = submitted.current;
-    formRef.current?.reset();
-    // Refresca la lista de movimientos de esta pantalla y el dashboard.
-    router.refresh();
-
-    // Al editar, el formulario se re-renderiza como lista limpia.
-    if (editing) {
-      router.replace("/movimientos");
-      onSaved?.(
-        {
-          id: editing.id,
-          date: new Date(editing.date),
-          type: editing.type,
-          amountMinor: editing.amountMinor,
-          description: editing.description,
-          notes: editing.notes,
-          accountName: null,
-          transferAccountName: null,
-          cardName: null,
-          categoryName: null,
-          categoryColor: null,
-        },
-        "update",
-      );
-      return;
-    }
-
-    if (!fd) return;
-    const nextType = String(fd.get("type") ?? "EXPENSE") as TxType;
-    const amountMinor = parseAmountToMinor(String(fd.get("amount") ?? ""));
-    const dateStr = String(fd.get("date") ?? today);
-    const categoryId = (String(fd.get("categoryId") ?? "") || null) as string | null;
-    const payer = String(fd.get("payer") ?? "");
-    const notes = (String(fd.get("notes") ?? "") || null) as string | null;
-    const category = categories.find((c) => c.id === categoryId) ?? null;
-    const row: TransactionRow = {
-      id: `optimistic-${Date.now()}`,
-      date: new Date(`${dateStr}T00:00:00Z`),
-      type: nextType,
-      amountMinor: amountMinor ?? 0,
-      description: String(fd.get("description") ?? ""),
-      notes,
-      accountName:
-        payer === "cash"
-          ? "Efectivo"
-          : (accounts.find((account) => `account:${account.id}` === payer)?.name ??
-            null),
-      transferAccountName: null,
-      cardName: cards.find((card) => `card:${card.id}` === payer)?.name ?? null,
-      categoryName: category?.name ?? null,
-      categoryColor: category?.color ?? null,
-    };
-    onSaved?.(row, "create");
-  }, [state, router, editing, categories, accounts, cards, today, onSaved]);
+    if (state?.ok && editing) router.replace(backHref);
+    // `editing` cambia de identidad con cada refresh; solo importa el resultado.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, router]);
 
   function changeType(next: TxType) {
     if (next === type) return;
     setType(next);
     setManualCategory(null);
-  }
-
-  // Sin `action` en el form: React lo vaciaría también cuando el server
-  // rechaza el movimiento, y habría que escribir todo de nuevo.
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const fd = new FormData(event.currentTarget);
-    submitted.current = fd;
-    startTransition(() => formAction(fd));
   }
 
   const visibleCategories = categories.filter(
@@ -190,7 +120,7 @@ export function TransactionForm({
     <form
       id="nuevo"
       ref={formRef}
-      onSubmit={submit}
+      {...formProps}
       className="card scroll-mt-20 p-4 sm:p-5"
     >
       <input type="hidden" name="id" value={editing?.id ?? ""} />
@@ -392,6 +322,17 @@ export function TransactionForm({
       ) : null}
 
       <div className="mt-4">
+        {/* Arriba del botón: abajo lo tapaba la barra del celular. */}
+        {state ? (
+          <p
+            role="status"
+            className={`mb-3 text-[13px] font-medium ${
+              state.ok ? "text-accent" : "text-danger"
+            }`}
+          >
+            {state.message}
+          </p>
+        ) : null}
         <button
           type="submit"
           className="btn btn-primary w-full sm:w-auto"
@@ -427,7 +368,7 @@ export function TransactionForm({
 
         {editing ? (
           <div className="mt-2 flex gap-2">
-            <Link href="/movimientos" className="btn btn-ghost flex-1 sm:flex-none">
+            <Link href={backHref} className="btn btn-ghost flex-1 sm:flex-none">
               Cancelar
             </Link>
             <button
@@ -448,17 +389,6 @@ export function TransactionForm({
               }}
             />
           </div>
-        ) : null}
-
-        {state ? (
-          <p
-            role="status"
-            className={`mt-2 text-[12px] font-medium ${
-              state.ok ? "text-accent" : "text-danger"
-            }`}
-          >
-            {state.message}
-          </p>
         ) : null}
       </div>
     </form>

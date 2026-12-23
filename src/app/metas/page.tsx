@@ -37,7 +37,7 @@ export default async function GoalsPage({
           Todavía no tienes metas. Crea la primera arriba.
         </p>
       ) : (
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="mt-4 grid gap-3 lg:grid-cols-2">
           {goals.map((goal) => (
             <article key={goal.id} className="card min-w-0 p-4">
               <div className="mb-3 flex items-start justify-between gap-3">

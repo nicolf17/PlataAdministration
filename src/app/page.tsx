@@ -149,7 +149,7 @@ export default async function DashboardPage({
                 {monthLabel(month)}
               </Link>
             </div>
-            <RecentList rows={data.recent} />
+            <RecentList rows={data.recent} month={month} />
           </section>
 
           <section className="card p-4">

@@ -1,9 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { changePassword } from "@/app/actions/auth";
-import type { ActionState } from "@/lib/action-utils";
+import { useFormAction } from "@/components/use-form-action";
 
 const FIELDS = [
   { name: "current", label: "Contraseña actual", autoComplete: "current-password" },
@@ -12,9 +10,9 @@ const FIELDS = [
 ];
 
 export function PasswordForm() {
-  const [state, action, pending] = useActionState<ActionState, FormData>(changePassword, null);
+  const { state, pending, formRef, formProps } = useFormAction(changePassword);
   return (
-    <form action={action} className="card space-y-4 p-4">
+    <form ref={formRef} {...formProps} className="card space-y-4 p-4">
       {FIELDS.map((field) => (
         <div key={field.name}>
           <label className="label" htmlFor={field.name}>{field.label}</label>

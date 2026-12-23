@@ -1,20 +1,13 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
-
 import { createRule } from "@/app/actions/rules";
 import { categoryEmoji } from "@/lib/category-emoji";
-import { type ActionState } from "@/lib/action-utils";
+import { useFormAction } from "@/components/use-form-action";
 
 type Option = { id: string; name: string };
 
 export function RuleForm({ expenses, incomes }: { expenses: Option[]; incomes: Option[] }) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(createRule, null);
-  const formRef = useRef<HTMLFormElement>(null);
-
-  useEffect(() => {
-    if (state?.ok) formRef.current?.reset();
-  }, [state]);
+  const { state, pending, formRef, formProps } = useFormAction(createRule);
 
   const options = (items: Option[]) =>
     items.map((item) => (
@@ -24,7 +17,7 @@ export function RuleForm({ expenses, incomes }: { expenses: Option[]; incomes: O
     ));
 
   return (
-    <form ref={formRef} action={formAction} className="p-4">
+    <form ref={formRef} {...formProps} className="p-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
         <div className="min-w-0 flex-1">
           <label className="label" htmlFor="pattern">

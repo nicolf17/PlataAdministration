@@ -10,9 +10,9 @@ import { UserMenu } from "@/components/user-menu";
 export async function Shell({ children }: { children: React.ReactNode }) {
   const user = await getSessionUser();
 
-  // Sin sesión las únicas pantallas son /login y /signup: no tiene sentido
-  // mostrar navegación ni un botón para cerrar una sesión que no existe.
-  if (!user) {
+  // Sin sesión (/login, /signup) o en el asistente inicial todavía no hay a
+  // dónde navegar.
+  if (!user?.onboardingCompleted) {
     return (
       <main className="auth-bg relative flex min-h-dvh w-full flex-col overflow-hidden">
         {/* Fondo animado: orbes que flotan y una grilla en perspectiva. Puro CSS,
@@ -34,6 +34,11 @@ export async function Shell({ children }: { children: React.ReactNode }) {
 
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col px-3 pt-3 sm:px-4 sm:pt-5 md:px-8 md:pt-10">
           <div className="flex-1">{children}</div>
+          {user ? (
+            <div className="mx-auto mt-6">
+              <UserMenu />
+            </div>
+          ) : null}
           <p className="pb-5 pt-8 text-center text-xs tracking-wide text-muted/70">
             by Nicolás López Forero
           </p>

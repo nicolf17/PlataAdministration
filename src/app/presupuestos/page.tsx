@@ -104,7 +104,7 @@ export default async function BudgetsPage({
       </div>
 
       <section className="mt-4">
-        <h2 className="mb-2 text-sm font-semibold capitalize">
+        <h2 className="mb-2 text-sm font-semibold">
           Límites de {monthLabel(month)}
         </h2>
 
@@ -115,7 +115,7 @@ export default async function BudgetsPage({
             </p>
           </div>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 lg:grid-cols-2">
             {data.budgets.map((budget) => {
               const over = budget.ratio > 1;
               const remaining = budget.limitMinor - budget.spentMinor;
@@ -125,7 +125,7 @@ export default async function BudgetsPage({
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <span className="flex min-w-0 items-center gap-2 text-[13px] font-medium">
                       <CategoryIcon name={budget.categoryName} color={budget.color} />
-                      {budget.categoryName}
+                      <span className="truncate">{budget.categoryName}</span>
                     </span>
                     <span className="flex shrink-0 items-center gap-2">
                     <span

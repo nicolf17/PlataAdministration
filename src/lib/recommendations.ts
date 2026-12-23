@@ -102,7 +102,7 @@ export function buildRecommendations(
       title: "Buen ritmo de ahorro",
       detail: `Guardaste ${Math.round(
         savingsRate * 100,
-      )}% de tus ingresos este mes. Mantén el ritmo y automatiza la transferencia a ahorros.`,
+      )}% de tus ingresos este mes. Mantén el ritmo y aparta una parte en tus metas.`,
     });
   }
 
@@ -210,8 +210,8 @@ export function buildRecommendations(
 
     const hasBudget = input.budgets.some((budget) => budget.categoryName === top?.name);
 
-    // Con presupuesto ya definido no hay nada que sugerir.
-    if (top && share >= 0.35 && !hasBudget) {
+    // Con presupuesto ya definido, o sin categoría, no hay nada que sugerir.
+    if (top && top.id !== "uncategorized" && share >= 0.35 && !hasBudget) {
       out.push({
         id: `concentration-${top.id}`,
         severity: "info",

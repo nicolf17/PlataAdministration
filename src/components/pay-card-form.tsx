@@ -1,11 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { payCreditCard } from "@/app/actions/accounts";
-import { type ActionState } from "@/lib/action-utils";
 import { AmountInput } from "@/components/amount-input";
 import { formatMoney } from "@/lib/money";
+import { useFormAction } from "@/components/use-form-action";
 
 export function PayCardForm({
   card,
@@ -18,7 +16,7 @@ export function PayCardForm({
   cashMinor: number;
   today: string;
 }) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(payCreditCard, null);
+  const { state, pending, formRef, formProps } = useFormAction(payCreditCard);
   const status = state ? (
     <p
       role="status"
@@ -36,7 +34,7 @@ export function PayCardForm({
         <span className="group-open:hidden">Pagar tarjeta</span>
         <span className="hidden group-open:inline">Cerrar</span>
       </summary>
-      <form action={formAction} className="mt-3 grid gap-3 sm:grid-cols-2">
+      <form ref={formRef} {...formProps} className="mt-3 grid gap-3 sm:grid-cols-2">
         <input type="hidden" name="cardId" value={card.id} />
         <div className="min-w-0">
           <label className="label" htmlFor={`pay-amount-${card.id}`}>

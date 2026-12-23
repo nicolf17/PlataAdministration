@@ -7,15 +7,18 @@ import { useActionState, useEffect, useLayoutEffect, useState } from "react";
 import { resendSignupCode, signup, verifySignup } from "@/app/actions/auth";
 import { type ActionState } from "@/lib/action-utils";
 import { PasswordInput } from "@/components/password-input";
+import { useFormAction } from "@/components/use-form-action";
 import { Toast, type ToastTone } from "@/components/toast";
 
 type Step = "signup" | "verify" | "resend";
 
 export function SignupForm() {
-  const [signupState, signupAction, signupPending] = useActionState<ActionState, FormData>(
-    signup,
-    null,
-  );
+  // Si el correo ya existe, no hay que volver a escribir todo.
+  const {
+    state: signupState,
+    pending: signupPending,
+    formProps: signupProps,
+  } = useFormAction(signup);
   const [verifyState, verifyAction, verifyPending] = useActionState<ActionState, FormData>(
     verifySignup,
     null,
@@ -78,12 +81,15 @@ export function SignupForm() {
         <>
           <h1 className="text-xl font-semibold tracking-tight">Crear cuenta</h1>
           <p className="mt-1 text-sm text-muted">
-            Empieza a trackear tus finanzas. Te mandamos un código para confirmar tu correo.
+            Empieza a llevar tus finanzas. Te mandamos un código para confirmar tu correo.
           </p>
 
           <form
-            action={signupAction}
-            onSubmit={() => handleSubmit("signup")}
+            action={signupProps.action}
+            onSubmit={(event) => {
+              handleSubmit("signup");
+              signupProps.onSubmit(event);
+            }}
             className="card mt-6 space-y-4 p-4"
           >
             <div>

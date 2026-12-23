@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import { createCategory } from "@/app/actions/categories";
 import { categoryEmoji } from "@/lib/category-emoji";
-import { type ActionState } from "@/lib/action-utils";
+import { useFormAction } from "@/components/use-form-action";
 
 type CategoryType = "EXPENSE" | "INCOME";
 
@@ -15,27 +15,18 @@ const TYPES: Array<{ value: CategoryType; label: string; active: string }> = [
 
 export function CategoryForm() {
   const [type, setType] = useState<CategoryType>("EXPENSE");
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    createCategory,
-    null,
-  );
+  const { state, pending, formRef, formProps } = useFormAction(createCategory);
   const [name, setName] = useState("");
-  // React vacía el campo al terminar el envío; el emoji se reinicia con él.
+  // El campo se vacía al guardar; el emoji se reinicia con él.
   const [seenState, setSeenState] = useState(state);
   if (state !== seenState) {
     setSeenState(state);
-    setName("");
+    if (state?.ok) setName("");
   }
-  const formRef = useRef<HTMLFormElement>(null);
-
-  useEffect(() => {
-    if (state?.ok) formRef.current?.reset();
-  }, [state]);
 
   return (
     <form
-      ref={formRef}
-      action={formAction}
+      ref={formRef} {...formProps}
       className="card p-4"
     >
       <input type="hidden" name="type" value={type} />

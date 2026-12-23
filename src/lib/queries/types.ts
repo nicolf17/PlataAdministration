@@ -55,6 +55,8 @@ export type CardSnapshot = {
   closingDay: number;
   dueDay: number;
   debtMinor: number;
+  /** Pagado de más (ej. se borró una compra ya pagada): es plata a favor. */
+  creditMinor: number;
   utilization: number;
 };
 

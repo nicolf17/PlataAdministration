@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireUserId } from "@/lib/auth";
+import { normalizeText } from "@/lib/rules";
 import { str, refreshAll, type ActionState } from "@/lib/action-utils";
 
 const CATEGORY_COLORS = [
@@ -15,6 +16,23 @@ const CATEGORY_COLORS = [
   "#fb7185",
   "#a3e635",
 ];
+
+/** "hogar" y "Hogar" son la misma categoría. */
+async function nameTaken(
+  userId: string,
+  name: string,
+  type: "INCOME" | "EXPENSE",
+  parentId: string | null,
+  exceptId?: string,
+) {
+  const siblings = await prisma.category.findMany({
+    where: { userId, type, parentId },
+    select: { id: true, name: true },
+  });
+  return siblings.some(
+    (item) => item.id !== exceptId && normalizeText(item.name) === normalizeText(name),
+  );
+}
 
 export async function createCategory(
   _prev: ActionState,
@@ -34,16 +52,7 @@ export async function createCategory(
   }
 
   const userId = await requireUserId();
-  const existing = await prisma.category.findFirst({
-    where: {
-      userId,
-      name,
-      type: type.data,
-      parentId: null,
-    },
-    select: { id: true },
-  });
-  if (existing) {
+  if (await nameTaken(userId, name, type.data, null)) {
     return { ok: false, message: "Ya existe una categoría con ese nombre." };
   }
 
@@ -103,11 +112,7 @@ export async function renameCategory(
   });
   if (!category) return { ok: false, message: "Esa categoría ya no existe." };
 
-  const repeated = await prisma.category.findFirst({
-    where: { userId, name, type: category.type, parentId: category.parentId, id: { not: id } },
-    select: { id: true },
-  });
-  if (repeated) return { ok: false, message: "Ya existe una categoría con ese nombre." };
+  if (await nameTaken(userId, name, category.type, category.parentId, id)) return { ok: false, message: "Ya existe una categoría con ese nombre." };
 
   await prisma.category.updateMany({ where: { id, userId }, data: { name } });
   await refreshAll();

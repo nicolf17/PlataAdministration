@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { AmountInput } from "@/components/amount-input";
 import { PageHeader } from "@/components/page-header";
+import { uniqueNames } from "@/lib/rules";
 import { completarOnboarding } from "./actions";
 
 const CATEGORIES = [
@@ -27,11 +28,21 @@ export function OnboardingForm() {
   const [selected, setSelected] = useState<string[]>([]);
   const [custom, setCustom] = useState("");
   const [method, setMethod] = useState("ahorro");
+  const [missingLimit, setMissingLimit] = useState(false);
+  const limitRef = useRef<HTMLDivElement>(null);
 
-  const names = [...new Set([...selected, custom.trim()].filter((name) => name.length >= 2))];
+  const names = uniqueNames([...selected, custom]);
   const last = step === TITLES.length - 1;
   // Los pasos ocultos siguen montados para que sus valores viajen en el envío.
   const panel = (index: number) => (step === index ? "space-y-4" : "hidden");
+
+  function next() {
+    // Sin cupo la tarjeta no se podía crear y se perdía sin avisar.
+    const limit = limitRef.current?.querySelector("input");
+    const missing = step === 2 && method === "tarjeta" && !Number(limit?.value.replace(/\D/g, ""));
+    setMissingLimit(missing);
+    if (!missing) setStep(step + 1);
+  }
 
   return (
     <div className="mx-auto max-w-xl">
@@ -103,10 +114,15 @@ export function OnboardingForm() {
             </>
           ) : null}
           {method === "tarjeta" ? (
-            <>
+            <div ref={limitRef}>
               <label className="label" htmlFor="cupo">Cupo de la tarjeta</label>
               <AmountInput id="cupo" name="cupo" className="input" />
-            </>
+              {missingLimit ? (
+                <p role="alert" className="mt-1 text-xs font-medium text-danger">
+                  Escribe el cupo para crear la tarjeta, o elige «Solo efectivo».
+                </p>
+              ) : null}
+            </div>
           ) : null}
         </div>
 
@@ -132,7 +148,7 @@ export function OnboardingForm() {
           {last ? (
             <Submit key="submit" />
           ) : (
-            <button key="next" type="button" className="btn btn-primary flex-1" onClick={() => setStep(step + 1)}>
+            <button key="next" type="button" className="btn btn-primary flex-1" onClick={next}>
               Siguiente
             </button>
           )}

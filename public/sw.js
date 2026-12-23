@@ -1,4 +1,4 @@
-const CACHE = "plata-static-v9";
+const CACHE = "plata-static-v10";
 const OFFLINE = "/offline.html";
 const PRECACHE = [
   OFFLINE,
@@ -47,7 +47,9 @@ async function fetchWithRetry(request, { timeout = 8000, retries = 1 } = {}) {
         // "opaqueredirect" con status 0. Hay que devolverlas tal cual: si no, con
         // la sesión vencida se vería "sin conexión" en vez del login.
         if (response.type === "opaqueredirect") return response;
-        if (response.status >= 200 && response.status < 400) return response;
+        // El server contestó: un 404 o un 500 no es "sin conexión". Los 5xx se
+        // reintentan una vez por si estaba arrancando.
+        if (response.status < 500 || attempt === retries) return response;
       } else {
         if (response.ok) return response;
       }

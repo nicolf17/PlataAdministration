@@ -6,9 +6,12 @@ import { currentMonthKey, monthLabel, shiftMonth } from "@/lib/dates";
 export function MonthPicker({
   month,
   basePath,
+  query = "",
 }: {
   month: string;
   basePath: string;
+  /** Filtros que se conservan al cambiar de mes, ej. "&tipo=EXPENSE". */
+  query?: string;
 }) {
   const previous = shiftMonth(month, -1);
   const next = shiftMonth(month, 1);
@@ -18,7 +21,7 @@ export function MonthPicker({
 
   const today = !isCurrent ? (
     <Link
-      href={basePath}
+      href={query ? `${basePath}?${query.slice(1)}` : basePath}
       className="shrink-0 rounded-lg px-2 py-1 text-xs font-medium text-accent hover:bg-accent-soft"
     >
       Hoy
@@ -33,7 +36,7 @@ export function MonthPicker({
       {isFuture ? today : null}
 
       <Link
-        href={`${basePath}?mes=${previous}`}
+        href={`${basePath}?mes=${previous}${query}`}
         aria-label="Mes anterior"
         className="grid size-10 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-foreground"
       >
@@ -45,7 +48,7 @@ export function MonthPicker({
       </span>
 
       <Link
-        href={`${basePath}?mes=${next}`}
+        href={`${basePath}?mes=${next}${query}`}
         aria-label="Mes siguiente"
         className="grid size-10 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-foreground"
       >

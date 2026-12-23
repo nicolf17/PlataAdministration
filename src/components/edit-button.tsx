@@ -1,16 +1,9 @@
 "use client";
 
-import {
-  startTransition,
-  useActionState,
-  useEffect,
-  useId,
-  useRef,
-  type FormEvent,
-  type ReactNode,
-} from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 
 import { IconPencil } from "@/components/icons";
+import { useFormAction } from "@/components/use-form-action";
 import { type ActionState } from "@/lib/action-utils";
 
 /** Lápiz que abre un diálogo con los campos (`children`) de lo que se edita. */
@@ -25,21 +18,13 @@ export function EditButton({
   label: string;
   children: ReactNode;
 }) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(action, null);
+  const { state, pending, formRef, formProps } = useFormAction(action);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const formRef = useRef<HTMLFormElement>(null);
   const titleId = useId();
 
   useEffect(() => {
     if (state?.ok) dialogRef.current?.close();
   }, [state]);
-
-  // Sin `action` en el form: React lo vaciaría si el server rechaza el cambio.
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const fd = new FormData(event.currentTarget);
-    startTransition(() => formAction(fd));
-  }
 
   return (
     <>
@@ -65,7 +50,7 @@ export function EditButton({
         }}
         className="m-auto w-[calc(100vw-2rem)] max-w-sm rounded-2xl border border-line bg-surface p-0 text-left text-foreground shadow-[0_28px_70px_-16px_rgba(0,0,0,0.9)] backdrop:bg-black/70 open:animate-dialog-in"
       >
-        <form ref={formRef} onSubmit={submit} className="space-y-3 p-5">
+        <form ref={formRef} {...formProps} className="space-y-3 p-5">
           <h2 id={titleId} className="text-[15px] font-semibold">
             Editar {label}
           </h2>

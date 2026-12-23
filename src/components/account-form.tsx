@@ -1,17 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { createAccount } from "@/app/actions/accounts";
-import { type ActionState } from "@/lib/action-utils";
 import { AmountInput } from "@/components/amount-input";
 import { IconWallet } from "@/components/icons";
+import { useFormAction } from "@/components/use-form-action";
 
 export function AccountForm() {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    createAccount,
-    null,
-  );
+  const { state, pending, formRef, formProps } = useFormAction(createAccount);
 
   return (
     <details className="card group p-5 open:pb-6">
@@ -37,7 +32,7 @@ export function AccountForm() {
         </span>
       </summary>
 
-      <form action={formAction} className="mt-5 grid gap-3 sm:grid-cols-2">
+      <form ref={formRef} {...formProps} className="mt-5 grid gap-3 sm:grid-cols-2">
         {/* Tipo fijo: el efectivo es nativo y no se crea desde acá. */}
         <input type="hidden" name="type" value="SAVINGS" />
 
@@ -65,7 +60,7 @@ export function AccountForm() {
             className="input tabular-nums"
           />
           <p className="mt-1 text-xs leading-relaxed text-muted">
-            La plata que tienes hoy en esa cuenta. Si no la sabes, dejalo en cero.
+            La plata que tienes hoy en esa cuenta. Si no la sabes, déjalo en cero.
           </p>
         </div>
 

@@ -8,6 +8,16 @@ export function normalizeText(value: string): string {
     .trim();
 }
 
+/** Quita vacíos y repetidos sin mirar mayúsculas ni tildes. */
+export function uniqueNames(names: string[]): string[] {
+  const seen = new Map<string, string>();
+  for (const name of names.map((item) => item.trim())) {
+    const key = normalizeText(name);
+    if (key.length >= 2 && !seen.has(key)) seen.set(key, name);
+  }
+  return [...seen.values()];
+}
+
 /** Regla cuyo texto aparece en la descripción. Gana la más larga: "uber eats" antes que "uber". */
 export function matchRule<T extends { pattern: string }>(
   description: string,

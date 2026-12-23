@@ -82,6 +82,7 @@ export function MovimientosView({
   ];
 
   const router = useRouter();
+  const [deleteFailed, setDeleteFailed] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   // Los accesos "Nuevo movimiento" llegan con #nuevo: abren el formulario.
   useEffect(() => {
@@ -106,8 +107,11 @@ export function MovimientosView({
   }, []);
   const showForm = formOpen || Boolean(editing);
 
+  const filters = `${filterValue ? `&tipo=${filterValue}` : ""}${category ? `&categoria=${category.id}` : ""}`;
+  const query = `mes=${month}${filters}`;
+
   const handleDelete = async (id: string) => {
-    const removed = transactions.find((row) => row.id === id) ?? null;
+    setDeleteFailed(false);
     // Optimista: quito la fila antes de confirmar con el server.
     setTransactions((prev) => prev.filter((row) => row.id !== id));
     try {
@@ -115,22 +119,10 @@ export function MovimientosView({
       fd.append("id", id);
       await deleteTransaction(fd);
     } catch {
-      // Si el server falla, restauramos la fila.
-      if (removed) {
-        setTransactions((prev) =>
-          prev.some((row) => row.id === removed.id) ? prev : [...prev, removed],
-        );
-      }
+      // Si el server falla, la lista vuelve a como estaba.
+      setTransactions(rows);
+      setDeleteFailed(true);
     }
-  };
-
-  const handleSaved = (row: TransactionRow, mode: "create" | "update") => {
-    setTransactions((prev) => {
-      if (mode === "create") {
-        return [row, ...prev];
-      }
-      return prev.map((r) => (r.id === row.id ? row : r));
-    });
   };
 
   const incomeSum = transactions
@@ -146,7 +138,7 @@ export function MovimientosView({
         title="Movimientos"
         description="Registra lo que entra y lo que sale. Con o sin tarjeta."
       >
-        <MonthPicker month={month} basePath="/movimientos" />
+        <MonthPicker month={month} basePath="/movimientos" query={filters} />
       </PageHeader>
 
       <div className={showForm ? "" : "hidden"}>
@@ -159,11 +151,11 @@ export function MovimientosView({
         today={today}
         initialType={initialType}
         editing={editing}
-        onSaved={handleSaved}
+        backHref={`/movimientos?${query}`}
         onClose={() => setFormOpen(false)}
         onDelete={async (id) => {
           await handleDelete(id);
-          router.replace("/movimientos");
+          router.replace(`/movimientos?${query}`);
         }}
       />
       </div>
@@ -228,7 +220,12 @@ export function MovimientosView({
             Descargar para Excel
           </a>
         </div>
-        <TransactionList rows={transactions} onDelete={handleDelete} />
+        {deleteFailed ? (
+          <p role="alert" className="mb-2 text-xs font-medium text-danger">
+            No se pudo eliminar. Revisa tu internet y vuelve a intentarlo.
+          </p>
+        ) : null}
+        <TransactionList rows={transactions} query={query} onDelete={handleDelete} />
       </section>
     </>
   );

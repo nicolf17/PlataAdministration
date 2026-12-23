@@ -127,7 +127,8 @@ export async function getMoneySnapshot(userId: string): Promise<MoneySnapshot> {
       if (row.type === "EXPENSE") debtMinor += row.amountMinor;
       else if (row.type === "TRANSFER") debtMinor -= row.amountMinor;
     }
-    if (debtMinor < 0) debtMinor = 0;
+    const creditMinor = Math.max(0, -debtMinor);
+    debtMinor = Math.max(0, debtMinor);
 
     return {
       id: card.id,
@@ -136,6 +137,7 @@ export async function getMoneySnapshot(userId: string): Promise<MoneySnapshot> {
       closingDay: card.closingDay,
       dueDay: card.dueDay,
       debtMinor,
+      creditMinor,
       utilization: card.limitMinor > 0 ? debtMinor / card.limitMinor : 0,
     };
   });
@@ -145,6 +147,7 @@ export async function getMoneySnapshot(userId: string): Promise<MoneySnapshot> {
     0,
   );
   const debtMinor = cardsSnapshot.reduce((sum, card) => sum + card.debtMinor, 0);
+  const cardCreditMinor = cardsSnapshot.reduce((sum, card) => sum + card.creditMinor, 0);
   const cashBalanceMinor = cashIncomeMinor - cashSpentMinor;
 
   return {
@@ -157,7 +160,7 @@ export async function getMoneySnapshot(userId: string): Promise<MoneySnapshot> {
     cards: cardsSnapshot,
     accountsMinor,
     debtMinor,
-    netWorthMinor: accountsMinor + cashBalanceMinor - debtMinor,
+    netWorthMinor: accountsMinor + cashBalanceMinor + cardCreditMinor - debtMinor,
   };
 }
 

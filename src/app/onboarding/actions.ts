@@ -7,19 +7,18 @@ import { requireUserId } from "@/lib/auth";
 import { currentMonthKey, parseInputDate, todayKey } from "@/lib/dates";
 import { prisma } from "@/lib/db";
 import { parseAmountToMinor } from "@/lib/money";
+import { uniqueNames } from "@/lib/rules";
 
 /** Guarda el asistente inicial. Todo va en una transacción: o queda completo o no queda nada. */
 export async function completarOnboarding(formData: FormData): Promise<void> {
-  const userId = await requireUserId();
+  const userId = await requireUserId({ onboarding: true });
   const text = (key: string) => String(formData.get(key) ?? "").trim();
 
-  const names = [
-    ...new Set(
-      [...formData.getAll("categoria").map(String), text("categoriaPersonalizada")]
-        .map((name) => name.trim().slice(0, 30))
-        .filter((name) => name.length >= 2),
+  const names = uniqueNames(
+    [...formData.getAll("categoria").map(String), text("categoriaPersonalizada")].map((name) =>
+      name.slice(0, 30),
     ),
-  ];
+  );
   const income = parseAmountToMinor(text("ingreso"));
   const method = text("metodoPago");
   const methodName = text("nombreMetodo").slice(0, 30);

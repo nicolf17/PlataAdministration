@@ -31,7 +31,7 @@ export function StatCard({
         {icon ? <span className="shrink-0 text-muted">{icon}</span> : null}
       </div>
       <p
-        className={`mt-1.5 text-[17px] font-semibold leading-tight tabular-nums tracking-tight sm:text-xl md:text-2xl ${TONE_VALUE[tone]}`}
+        className={`mt-1.5 text-[17px] font-semibold leading-tight tabular-nums tracking-tight lg:text-2xl ${TONE_VALUE[tone]}`}
       >
         {value}
       </p>

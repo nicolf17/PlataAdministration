@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef } from "react";
+import { useEffect } from "react";
 
 import { addContribution, saveGoal } from "@/app/actions/goals";
 import { type ActionState } from "@/lib/action-utils";
 import { AmountInput } from "@/components/amount-input";
+import { useFormAction } from "@/components/use-form-action";
 
 function Status({ state }: { state: ActionState }) {
   if (!state) return null;
@@ -25,20 +26,18 @@ export function GoalForm({
 }: {
   editing?: { id: string; name: string; targetMinor: number; targetDate: string | null };
 }) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(saveGoal, null);
-  const formRef = useRef<HTMLFormElement>(null);
+  const { state, pending, formRef, formProps } = useFormAction(saveGoal);
   const router = useRouter();
 
   useEffect(() => {
     if (!state?.ok) return;
     if (editing) router.replace("/metas");
-    else formRef.current?.reset();
     // `editing` cambia de identidad con cada refresh; solo importa el resultado.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, router]);
 
   return (
-    <form id="meta-form" ref={formRef} action={formAction} className="card scroll-mt-20 p-4">
+    <form id="meta-form" ref={formRef} {...formProps} className="card scroll-mt-20 p-4">
       <input type="hidden" name="id" value={editing?.id ?? ""} />
       <h2 className="mb-3 text-sm font-semibold">{editing ? "Editar meta" : "Nueva meta"}</h2>
       <div className="grid gap-3 sm:grid-cols-3">
@@ -98,18 +97,10 @@ export function GoalForm({
 }
 
 export function ContributionForm({ goalId, goalName }: { goalId: string; goalName: string }) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    addContribution,
-    null,
-  );
-  const formRef = useRef<HTMLFormElement>(null);
-
-  useEffect(() => {
-    if (state?.ok) formRef.current?.reset();
-  }, [state]);
+  const { state, pending, formRef, formProps } = useFormAction(addContribution);
 
   return (
-    <form ref={formRef} action={formAction} className="mt-3">
+    <form ref={formRef} {...formProps} className="mt-3">
       <input type="hidden" name="goalId" value={goalId} />
       <div className="flex gap-2">
         <AmountInput

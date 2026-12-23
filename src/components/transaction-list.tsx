@@ -6,7 +6,7 @@ import { useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { IconArrowDown, IconArrowUp, IconPencil, IconTrash } from "@/components/icons";
 import { categoryEmoji } from "@/lib/category-emoji";
-import { formatDayMonth, weekdayLabel } from "@/lib/dates";
+import { formatDayMonth, monthKey, weekdayLabel } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import type { TransactionRow } from "@/lib/queries";
 
@@ -23,6 +23,8 @@ type TransactionListProps = {
   rows: TransactionRow[];
   showDelete?: boolean;
   grouped?: boolean;
+  /** Filtros de la pantalla, para volver a la misma lista después de editar. */
+  query?: string;
   onDelete?: (id: string) => Promise<void>;
 };
 
@@ -30,6 +32,7 @@ export function TransactionList({
   rows,
   showDelete = true,
   grouped = true,
+  query,
   onDelete,
 }: TransactionListProps) {
   const [toDelete, setToDelete] = useState<TransactionRow | null>(null);
@@ -126,7 +129,7 @@ export function TransactionList({
                     </span>
 
                     <Link
-                      href={`/movimientos?editar=${row.id}#nuevo`}
+                      href={`/movimientos?${query ?? `mes=${monthKey(row.date)}`}&editar=${row.id}#nuevo`}
                       aria-label={`Editar ${row.description}`}
                       className="icon-btn icon-btn-edit"
                     >
@@ -153,12 +156,12 @@ export function TransactionList({
   );
 }
 
-export function RecentList({ rows }: { rows: TransactionRow[] }) {
+export function RecentList({ rows, month }: { rows: TransactionRow[]; month: string }) {
   return (
     <div className="space-y-1">
       <TransactionList rows={rows} showDelete={false} grouped={false} />
       <Link
-        href="/movimientos"
+        href={`/movimientos?mes=${month}`}
         className="block pt-2 text-center text-xs font-medium text-muted hover:text-foreground"
       >
         Ver todos los movimientos

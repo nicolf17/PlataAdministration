@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
 
 import { upsertBudget } from "@/app/actions/budgets";
-import { type ActionState } from "@/lib/action-utils";
 import { categoryEmoji } from "@/lib/category-emoji";
 import { AmountInput } from "@/components/amount-input";
+import { useFormAction } from "@/components/use-form-action";
 
 type BudgetInitial = {
   id: string;
@@ -26,16 +25,13 @@ export function BudgetForm({
   categories,
   initial,
 }: BudgetFormProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    upsertBudget,
-    null,
-  );
+  const { state, pending, formRef, formProps } = useFormAction(upsertBudget);
 
   return (
     <form
       id="presupuesto-form"
-      action={formAction}
-      className="card grid scroll-mt-20 gap-3 p-4 sm:grid-cols-[1fr_180px_auto] sm:items-end"
+      ref={formRef} {...formProps}
+      className="card grid scroll-mt-20 gap-3 p-4 sm:grid-cols-[1fr_9rem_auto] sm:items-end"
     >
       <input type="hidden" name="month" value={month} />
       {initial ? (
