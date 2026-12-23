@@ -73,8 +73,8 @@ export default async function DashboardPage({
             <div>
               <h2 className="text-[13px] font-semibold">Primera vez en Plata</h2>
               <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
-                La guía te lleva en orden: métodos de pago, categorías, ingresos,
-                gastos y presupuestos. Son seis pasos cortos.
+                La guía te lleva en orden: métodos de pago, categorías, movimientos
+                y presupuesto. Son cuatro pasos cortos.
               </p>
             </div>
           </div>

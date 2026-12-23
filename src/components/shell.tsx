@@ -57,7 +57,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
         <div className="mt-auto rounded-xl border border-line bg-surface/60 p-3">
           <Link
             href="/guia"
-            className="mb-3 flex items-center gap-2 rounded-lg px-1 py-1 text-[12px] font-medium text-muted transition-colors hover:text-foreground"
+            className="mb-3 flex items-center gap-2 rounded-lg border border-accent/40 bg-accent-soft px-2.5 py-2 text-[13px] font-semibold text-accent transition-colors hover:border-accent"
           >
             <IconInfo className="size-4" />
             Guía de uso
@@ -97,9 +97,9 @@ export async function Shell({ children }: { children: React.ReactNode }) {
             href="/guia"
             aria-label="Guía de uso"
             title="Guía de uso"
-            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-line-strong bg-surface px-2.5 text-xs font-semibold text-foreground/80 transition-colors hover:border-line-strong hover:bg-surface-2 hover:text-foreground"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-accent/50 bg-accent-soft px-2.5 text-xs font-bold text-accent transition-colors hover:border-accent"
           >
-            <IconInfo className="size-3.5" />
+            <IconInfo className="size-4" />
             <span className="max-[374px]:hidden">Guía</span>
           </Link>
           <NewMovementButton />

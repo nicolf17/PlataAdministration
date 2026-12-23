@@ -1,22 +1,170 @@
 import Link from "next/link";
-import { requireUserId } from "@/lib/auth";
 import { connection } from "next/server";
+import type { ComponentType, SVGProps } from "react";
+
+import {
+  IconChevronRight,
+  IconDashboard,
+  IconFlag,
+  IconInfo,
+  IconTag,
+  IconTarget,
+  IconTransactions,
+  IconWallet,
+} from "@/components/icons";
 import { PageHeader } from "@/components/page-header";
+import { requireUserId } from "@/lib/auth";
 
 export const instant = false;
 
+type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 
-const PREGUNTAS = [
-  { q: "¿Cómo registro mis ingresos mensuales?", a: "En el onboarding inicial ingresa lo que ganaste este mes. Después regístralos en «Movimientos» como ingresos." },
-  { q: "¿Cómo creo categorías de gastos?", a: "Selecciona las categorías que aplican en el onboarding o añade nuevas desde el menú «Categorías». Puedes crearlas de gasto o de ingreso." },
-  { q: "¿Cómo funcionan las reglas automáticas?", a: "Al escribir la descripción de un movimiento la categoría se elige sola: Uber o gasolina van a Transporte. Si algo no se reconoce, crea una regla en «Categorías». Siempre puedes cambiar la categoría a mano." },
-  { q: "¿Cómo agrego un método de pago?", a: "En el onboarding define tu método principal (ahorro o tarjeta). Después puedes agregar más cuentas o tarjetas desde la sección de métodos de pago." },
-  { q: "¿Cómo registro el pago de mi tarjeta?", a: "En «Métodos», dentro de la tarjeta, usa «Pagar tarjeta». Baja la deuda y el saldo de donde salió la plata, y no cuenta como gasto porque la compra ya se registró." },
-  { q: "¿Cómo funcionan los límites de presupuesto?", a: "Asigna límites mensuales a cada categoría en el onboarding. Estos se pueden editar, agregar o borrar desde el panel de presupuestos en cualquier momento." },
-  { q: "¿Cómo funcionan las metas de ahorro?", a: "En «Metas» defines cuánto quieres juntar y para cuándo, y vas registrando aportes. Es plata apartada: no cambia el saldo de tus cuentas." },
-  { q: "¿Cómo veo mis movimientos y transacciones?", a: "Todos los movimientos aparecen en la sección «Movimientos». Puedes filtrar por fecha, categoría o tipo (ingreso/egreso)." },
-  { q: "¿Cómo cambio mi contraseña?", a: "Todavía no hay recuperación por correo. Con la sesión abierta puedes cambiarla en «Cambiar contraseña»." },
-  { q: "¿Mis datos están seguros y privados?", a: "Sí. Cada cuenta solo ve sus datos y la contraseña se guarda cifrada con hash. La aplicación no comparte tu información con terceros." },
+const STEPS = [
+  {
+    title: "Agrega tus métodos de pago",
+    text: "Tus cuentas de ahorros y tarjetas de crédito. El efectivo ya viene incluido.",
+    href: "/cuentas",
+    action: "Ir a Métodos",
+  },
+  {
+    title: "Revisa tus categorías",
+    text: "Crea las que uses, de gasto y de ingreso. El emoji se pone solo según el nombre.",
+    href: "/categorias",
+    action: "Ir a Categorías",
+  },
+  {
+    title: "Registra un movimiento",
+    text: "Monto, descripción y con qué pagaste. La categoría se detecta sola.",
+    href: "/movimientos#nuevo",
+    action: "Registrar",
+  },
+  {
+    title: "Ponle un límite a tus gastos",
+    text: "Define cuánto quieres gastar al mes por categoría y te avisamos si te acercas.",
+    href: "/presupuestos",
+    action: "Ir a Presupuesto",
+  },
+];
+
+const TOPICS: Array<{
+  title: string;
+  Icon: Icon;
+  href: string;
+  items: Array<{ q: string; a: string }>;
+}> = [
+  {
+    title: "Movimientos",
+    Icon: IconTransactions,
+    href: "/movimientos",
+    items: [
+      {
+        q: "¿Cómo registro un gasto o un ingreso?",
+        a: "Toca «Nuevo movimiento», elige Gasto o Ingreso, escribe el monto y la descripción, y di con qué pagaste o dónde entró la plata.",
+      },
+      {
+        q: "¿Cómo se elige la categoría?",
+        a: "Se detecta por la descripción: «Uber» o «gasolina» van a Transporte, si tienes esa categoría. Si no acierta, cámbiala a mano. Es obligatoria para guardar.",
+      },
+      {
+        q: "¿Cómo corrijo o borro un movimiento?",
+        a: "En la lista de Movimientos, el lápiz lo edita y la caneca lo borra. Los saldos se recalculan solos.",
+      },
+    ],
+  },
+  {
+    title: "Métodos de pago",
+    Icon: IconWallet,
+    href: "/cuentas",
+    items: [
+      {
+        q: "¿Por qué una compra con tarjeta no baja mi saldo?",
+        a: "Porque queda como deuda de la tarjeta. Tu saldo baja cuando la pagas.",
+      },
+      {
+        q: "¿Cómo registro el pago de mi tarjeta?",
+        a: "En Métodos, dentro de la tarjeta, usa «Pagar tarjeta». Baja la deuda y la cuenta de donde salió la plata. No cuenta como gasto: la compra ya se registró.",
+      },
+      {
+        q: "¿Qué es el patrimonio neto?",
+        a: "Lo que tienes en cuentas y efectivo, menos lo que debes en tarjetas.",
+      },
+    ],
+  },
+  {
+    title: "Categorías y reglas",
+    Icon: IconTag,
+    href: "/categorias",
+    items: [
+      {
+        q: "¿Para qué sirven las reglas automáticas?",
+        a: "Para enseñarle lo que no reconoce. Por ejemplo, «don pepe» → Alimentación: cada vez que escribas ese texto, se elige esa categoría.",
+      },
+      {
+        q: "¿Qué pasa si borro una categoría?",
+        a: "Sus movimientos no se borran: quedan sin categoría y puedes asignarles otra al editarlos. Sí se borran sus presupuestos y sus reglas.",
+      },
+    ],
+  },
+  {
+    title: "Presupuesto",
+    Icon: IconTarget,
+    href: "/presupuestos",
+    items: [
+      {
+        q: "¿Cómo funcionan los límites?",
+        a: "Son por categoría y por mes. Desde el 80 % aparece un aviso en el Panel, y otro si te pasas. Cada mes se definen de nuevo.",
+      },
+    ],
+  },
+  {
+    title: "Metas de ahorro",
+    Icon: IconFlag,
+    href: "/metas",
+    items: [
+      {
+        q: "¿Cómo uso una meta?",
+        a: "Define cuánto quieres juntar y, si quieres, para cuándo. Registra aportes y te decimos cuánto poner al mes para llegar.",
+      },
+      {
+        q: "¿Los aportes mueven mi plata?",
+        a: "No. Son un apartado para llevar la cuenta; el saldo de tus cuentas no cambia.",
+      },
+    ],
+  },
+  {
+    title: "Panel",
+    Icon: IconDashboard,
+    href: "/",
+    items: [
+      {
+        q: "¿Cómo leo la tendencia y el calendario?",
+        a: "La línea muestra tu patrimonio día a día. En el calendario, un color más fuerte es un día de más gasto: toca el día para ver el total.",
+      },
+      {
+        q: "¿Cómo se compara con el mes anterior?",
+        a: "En el mes en curso, los dos meses se comparan hasta el mismo día. Así ves si de verdad vas gastando más.",
+      },
+    ],
+  },
+  {
+    title: "Tu cuenta",
+    Icon: IconInfo,
+    href: "/seguridad",
+    items: [
+      {
+        q: "¿Cómo cambio mi contraseña?",
+        a: "Con la sesión abierta, en «Seguridad». Todavía no se puede recuperar por correo, así que guárdala bien.",
+      },
+      {
+        q: "¿Cómo cambio entre modo claro y oscuro?",
+        a: "Con el botón de sol o luna: arriba en el celular, en el menú lateral en el computador. Se recuerda en cada dispositivo.",
+      },
+      {
+        q: "¿Quién puede ver mis datos?",
+        a: "Dentro de la app, cada usuario ve solo lo suyo. Tu contraseña se guarda cifrada con hash, nunca en texto.",
+      },
+    ],
+  },
 ];
 
 export default async function GuidePage() {
@@ -27,27 +175,64 @@ export default async function GuidePage() {
     <>
       <PageHeader
         title="Guía de uso"
-        description="Documentación de la aplicación."
-      >
-        <Link href="/movimientos#nuevo" className="btn btn-primary">
-          Movimiento
-        </Link>
-      </PageHeader>
+        description="Empieza en cuatro pasos y resuelve tus dudas por tema."
+      />
 
-      <section className="p-4">
-        <h2>Bienvenido</h2>
-        <p>Guía de ayuda de la aplicación Plata.</p>
-      </section>
-
-      <section>
-        <h2>Preguntas frecuentes</h2>
-        {PREGUNTAS.map(({ q, a }) => (
-          <div key={q}>
-            <strong>{q}</strong>: {a}
-          </div>
+      <h2 className="mb-2 text-sm font-semibold">Primeros pasos</h2>
+      <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {STEPS.map((step, index) => (
+          <li key={step.href} className="card flex flex-col p-4">
+            <div className="flex items-center gap-3 lg:flex-col lg:items-start">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent text-sm font-bold text-on-accent">
+                {index + 1}
+              </span>
+              <h3 className="text-[15px] font-semibold leading-tight">{step.title}</h3>
+            </div>
+            <p className="mt-2 flex-1 text-[13px] leading-relaxed text-muted">{step.text}</p>
+            <Link
+              href={step.href}
+              className="mt-3 inline-flex items-center gap-1 self-start py-1 text-[13px] font-semibold text-accent hover:underline"
+            >
+              {step.action}
+              <IconChevronRight className="size-4" />
+            </Link>
+          </li>
         ))}
-      </section>
-      <Link href="/seguridad" className="btn mt-4">Cambiar contraseña</Link>
+      </ol>
+
+      <h2 className="mb-2 mt-8 text-sm font-semibold">Preguntas por tema</h2>
+      <div className="grid items-start gap-3 lg:grid-cols-2">
+        {TOPICS.map(({ title, Icon, href, items }) => (
+          <section key={title} className="card overflow-hidden">
+            <div className="flex items-center justify-between gap-3 border-b border-line/70 px-4 py-3">
+              <h3 className="flex items-center gap-2.5 text-[15px] font-semibold">
+                <span className="grid size-8 place-items-center rounded-lg bg-accent-soft text-accent">
+                  <Icon className="size-4" />
+                </span>
+                {title}
+              </h3>
+              <Link
+                href={href}
+                aria-label={`Abrir ${title}`}
+                className="py-1 text-xs font-semibold text-info hover:underline"
+              >
+                Abrir
+              </Link>
+            </div>
+            <div className="divide-y divide-line/60">
+              {items.map(({ q, a }) => (
+                <details key={q} className="group">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[13px] font-medium hover:bg-surface-2/60">
+                    {q}
+                    <IconChevronRight className="size-4 shrink-0 text-muted transition-transform group-open:rotate-90" />
+                  </summary>
+                  <p className="px-4 pb-4 text-[13px] leading-relaxed text-muted">{a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
     </>
   );
 }
