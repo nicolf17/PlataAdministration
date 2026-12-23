@@ -83,7 +83,6 @@ export function MovimientosView({
   ];
 
   const router = useRouter();
-  const [deleteFailed, setDeleteFailed] = useState(false);
   const [search, setSearch] = useState(globalSearch);
   const [seenSearch, setSeenSearch] = useState(globalSearch);
   if (seenSearch !== globalSearch) {
@@ -103,7 +102,6 @@ export function MovimientosView({
   }
 
   const handleDelete = async (id: string) => {
-    setDeleteFailed(false);
     // Optimista: quito la fila antes de confirmar con el server.
     setTransactions((prev) => prev.filter((row) => row.id !== id));
     try {
@@ -114,7 +112,10 @@ export function MovimientosView({
     } catch {
       // Si el server falla, la lista vuelve a como estaba.
       setTransactions(rows);
-      setDeleteFailed(true);
+      notify({
+        message: "No se pudo eliminar. Revisa tu internet y vuelve a intentarlo.",
+        tone: "error",
+      });
     }
   };
 
@@ -251,11 +252,6 @@ export function MovimientosView({
             </a>
           )}
         </div>
-        {deleteFailed ? (
-          <p role="alert" className="mb-2 text-xs font-medium text-danger">
-            No se pudo eliminar. Revisa tu internet y vuelve a intentarlo.
-          </p>
-        ) : null}
         <TransactionList
           rows={visible}
           query={query}

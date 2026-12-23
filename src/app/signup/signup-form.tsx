@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useLayoutEffect, useState } from "react";
 
+import { FormStatus } from "@/components/alert";
 import { resendSignupCode, signup, verifySignup } from "@/app/actions/auth";
 import { type ActionState } from "@/lib/action-utils";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { PasswordInput } from "@/components/password-input";
 import { useFormAction } from "@/components/use-form-action";
-import { Toast, type ToastTone } from "@/components/toast";
+import { Toast } from "@/components/toast";
 
 type Step = "signup" | "verify" | "resend";
 
@@ -57,10 +58,10 @@ export function SignupForm() {
     lastAction === "resend" ? resendState : lastAction === "verify" ? verifyState : signupState;
 
   const pending = signupPending || verifyPending || resendPending;
-  const toast: { message: string; tone: ToastTone } | null =
-    stale || pending || !activeState
-      ? null
-      : { message: activeState.message, tone: activeState.ok ? "success" : "error" };
+  const current = stale || pending ? null : activeState;
+  // Los errores van junto al botón; arriba, solo lo que salió bien.
+  const toast = current?.ok ? current.message : null;
+  const error = current?.ok ? null : <FormStatus state={current} />;
 
   const devCode = activeState?.devCode ?? null;
 
@@ -73,9 +74,8 @@ export function SignupForm() {
   return (
     <div className="mx-auto w-full max-w-md pt-10">
       <Toast
-        key={`${attempt}:${toast?.message ?? "none"}`}
-        message={toast?.message ?? null}
-        tone={toast?.tone}
+        key={`${attempt}:${toast ?? "none"}`}
+        message={toast}
       />
 
       {!showVerify ? (
@@ -113,6 +113,7 @@ export function SignupForm() {
               <p className="mt-1 text-xs text-muted">Mínimo {MIN_PASSWORD_LENGTH} caracteres.</p>
             </div>
 
+            {error}
             <button type="submit" className="btn btn-primary w-full" disabled={signupPending}>
               {signupPending ? "Enviando código…" : "Crear cuenta"}
             </button>
@@ -151,6 +152,7 @@ export function SignupForm() {
               />
             </div>
 
+            {error}
             <button type="submit" className="btn btn-primary w-full" disabled={verifyPending}>
               {verifyPending ? "Confirmando…" : "Confirmar cuenta"}
             </button>

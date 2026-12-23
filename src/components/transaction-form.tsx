@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 
+import { FormStatus } from "@/components/alert";
 import { createTransaction, updateTransaction } from "@/app/actions/transactions";
 import { AmountInput } from "@/components/amount-input";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -285,14 +286,7 @@ export function TransactionForm({
 
       <div className="mt-4">
         {/* Arriba del botón: abajo lo tapaba la barra del celular. */}
-        {state && !state.ok ? (
-          <p
-            role="alert"
-            className="mb-3 text-[13px] font-medium text-danger"
-          >
-            {state.message}
-          </p>
-        ) : null}
+        {state?.ok ? null : <FormStatus state={state} className="mb-3" />}
         <button
           type="submit"
           className="btn btn-primary w-full sm:w-auto"

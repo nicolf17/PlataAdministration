@@ -1,5 +1,6 @@
 "use client";
 
+import { FormStatus } from "@/components/alert";
 import { createAccount } from "@/app/actions/accounts";
 import { AmountInput } from "@/components/amount-input";
 import { IconWallet } from "@/components/icons";
@@ -74,15 +75,7 @@ export function AccountForm() {
           </button>
         </div>
 
-        {state ? (
-          <p
-            className={`text-xs font-medium sm:col-span-2 ${
-              state.ok ? "text-accent" : "text-danger"
-            }`}
-          >
-            {state.message}
-          </p>
-        ) : null}
+        <FormStatus state={state} className="sm:col-span-2" />
       </form>
     </details>
   );

@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 
+import { Alert } from "@/components/alert";
 import { AmountInput } from "@/components/amount-input";
 import { PageHeader } from "@/components/page-header";
 import { uniqueNames } from "@/lib/rules";
@@ -118,9 +119,9 @@ export function OnboardingForm() {
               <label className="label" htmlFor="cupo">Cupo de la tarjeta</label>
               <AmountInput id="cupo" name="cupo" className="input" />
               {missingLimit ? (
-                <p role="alert" className="mt-1 text-xs font-medium text-danger">
+                <Alert tone="error" className="mt-2">
                   Escribe el cupo para crear la tarjeta, o elige «Solo efectivo».
-                </p>
+                </Alert>
               ) : null}
             </div>
           ) : null}

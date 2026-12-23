@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 
+import { FieldAlerts } from "@/components/field-alerts";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { ErrorDiagnostics } from "@/components/error-diagnostics";
 import { PwaRegister } from "@/components/pwa-register";
@@ -80,6 +81,7 @@ export default function RootLayout({
             <Shell>{children}</Shell>
           </Suspense>
         </ErrorBoundary>
+        <FieldAlerts />
         <PwaRegister />
         <WebVitals />
       </body>

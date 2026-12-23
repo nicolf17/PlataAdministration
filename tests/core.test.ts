@@ -7,6 +7,7 @@ import { DatabaseSync } from "node:sqlite";
 import { previousMonths, todayKey } from "../src/lib/dates";
 import { effectiveBudgets } from "../src/lib/budgets";
 import { categoryEmoji } from "../src/lib/category-emoji";
+import { fieldMessage } from "../src/lib/field-message";
 import { goalProgress } from "../src/lib/goals";
 import { buildInsights, netWorthEffect, type InsightTx } from "../src/lib/insights";
 import { formatAmountInput, formatMoney, parseAmountToMinor, toMajor } from "../src/lib/money";
@@ -185,4 +186,13 @@ test("la búsqueda ignora tildes y encuentra por monto", () => {
   assert.ok(matchesSearch(row, "exito nequi"));
   assert.ok(matchesSearch(row, "45.000"));
   assert.ok(!matchesSearch(row, "exito visa"));
+});
+
+test("los campos inválidos explican qué falta", () => {
+  const field = { type: "text", value: "", autocomplete: "", inputMode: "", validationMessage: "x", validity: { valueMissing: true } };
+  assert.equal(fieldMessage(field), "Completa este campo.");
+  assert.equal(fieldMessage({ ...field, autocomplete: "current-password" }), "Escribe la contraseña.");
+  assert.equal(fieldMessage({ ...field, type: "date", validity: { valueMissing: true, badInput: true } }), "Completa la fecha.");
+  assert.equal(fieldMessage({ ...field, value: "abc", minLength: 10, validity: { tooShort: true } }), "Mínimo 10 caracteres. Llevas 3.");
+  assert.equal(fieldMessage({ ...field, validity: { customError: true } }), "x");
 });

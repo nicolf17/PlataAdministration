@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { FormStatus } from "@/components/alert";
 import { createCategory } from "@/app/actions/categories";
 import { categoryEmoji } from "@/lib/category-emoji";
 import { useFormAction } from "@/components/use-form-action";
@@ -76,15 +77,7 @@ export function CategoryForm() {
         </button>
       </div>
 
-      {state ? (
-        <p
-          className={`mt-2 text-xs font-medium ${
-            state.ok ? "text-accent" : "text-danger"
-          }`}
-        >
-          {state.message}
-        </p>
-      ) : null}
+      <FormStatus state={state} className="mt-3" />
     </form>
   );
 }

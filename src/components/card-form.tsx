@@ -1,5 +1,6 @@
 "use client";
 
+import { FormStatus } from "@/components/alert";
 import { createCreditCard } from "@/app/actions/accounts";
 import { AmountInput } from "@/components/amount-input";
 import { IconCreditCard } from "@/components/icons";
@@ -103,15 +104,7 @@ export function CardForm() {
           </button>
         </div>
 
-        {state ? (
-          <p
-            className={`text-xs font-medium sm:col-span-2 ${
-              state.ok ? "text-accent" : "text-danger"
-            }`}
-          >
-            {state.message}
-          </p>
-        ) : null}
+        <FormStatus state={state} className="sm:col-span-2" />
       </form>
     </details>
   );

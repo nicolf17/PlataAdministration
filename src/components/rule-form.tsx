@@ -1,5 +1,6 @@
 "use client";
 
+import { FormStatus } from "@/components/alert";
 import { createRule } from "@/app/actions/rules";
 import { categoryEmoji } from "@/lib/category-emoji";
 import { useFormAction } from "@/components/use-form-action";
@@ -47,14 +48,7 @@ export function RuleForm({ expenses, incomes }: { expenses: Option[]; incomes: O
           {pending ? "Creando…" : "Agregar"}
         </button>
       </div>
-      {state ? (
-        <p
-          role="status"
-          className={`mt-2 text-xs font-medium ${state.ok ? "text-accent" : "text-danger"}`}
-        >
-          {state.message}
-        </p>
-      ) : null}
+      <FormStatus state={state} className="mt-3" />
     </form>
   );
 }

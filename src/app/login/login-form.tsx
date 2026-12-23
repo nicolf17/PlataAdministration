@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 
+import { FormStatus } from "@/components/alert";
 import { login } from "@/app/actions/auth";
 import { type ActionState } from "@/lib/action-utils";
 import { PasswordInput } from "@/components/password-input";
@@ -61,11 +62,7 @@ export function LoginForm({ loggedOut = false, registroExitoso = false }: { logg
           </Link>
         </div>
 
-        {state && !state.ok && !pending ? (
-          <p role="alert" className="text-[13px] font-medium text-danger">
-            {state.message}
-          </p>
-        ) : null}
+        {pending ? null : <FormStatus state={state} />}
 
         <button type="submit" className="btn btn-primary w-full" disabled={pending}>
           {pending ? "Ingresando…" : "Ingresar"}

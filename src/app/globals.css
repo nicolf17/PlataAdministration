@@ -138,6 +138,11 @@
     box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.14);
   }
 
+  .input[aria-invalid="true"] {
+    border-color: var(--color-danger);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 16%, transparent);
+  }
+
   .label {
     display: block;
     margin-bottom: 0.35rem;
@@ -304,6 +309,22 @@
   animation: dialog-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Alerta dentro de un formulario o junto a un campo. */
+@keyframes alert-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-alert-in {
+  animation: alert-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 /* Toast: entra desde arriba hacia abajo y sale de vuelta hacia arriba. */
 @keyframes toast-in {
   from {
@@ -336,6 +357,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .animate-alert-in,
   .animate-toast-in,
   .animate-toast-out,
   .animate-dialog-in,
@@ -484,6 +506,7 @@
    (orbs/partículas/grilla), porque el usuario pidió ver el fondo animado.
    El resto de animaciones globales (toasts) siguen respeta la preferencia. */
 @media (prefers-reduced-motion: reduce) {
+  .animate-alert-in,
   .animate-toast-in,
   .animate-toast-out,
   .animate-dialog-in,

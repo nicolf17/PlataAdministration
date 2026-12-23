@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 
+import { FormStatus } from "@/components/alert";
 import { saveRecurring } from "@/app/actions/recurring";
 import { AmountInput } from "@/components/amount-input";
 import { PayerOptions } from "@/components/payer-options";
@@ -125,14 +126,7 @@ export function RecurringForm(props: Omit<FieldsProps, "initial">) {
       <button type="submit" className="btn btn-primary mt-3 w-full sm:w-auto" disabled={pending}>
         {pending ? "Guardando…" : "Agregar gasto fijo"}
       </button>
-      {state ? (
-        <p
-          role="status"
-          className={`mt-2 text-xs font-medium ${state.ok ? "text-accent" : "text-danger"}`}
-        >
-          {state.message}
-        </p>
-      ) : null}
+      <FormStatus state={state} className="mt-3" />
     </form>
   );
 }

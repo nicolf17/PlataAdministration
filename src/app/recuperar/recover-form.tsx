@@ -3,23 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { FormStatus } from "@/components/alert";
 import { requestPasswordReset, resetPassword } from "@/app/actions/password-reset";
 import { PasswordInput } from "@/components/password-input";
 import { useFormAction } from "@/components/use-form-action";
-import { type ActionState } from "@/lib/action-utils";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
-
-function Status({ state }: { state: ActionState }) {
-  if (!state) return null;
-  return (
-    <p
-      role={state.ok ? "status" : "alert"}
-      className={`text-[13px] font-medium ${state.ok ? "text-accent" : "text-danger"}`}
-    >
-      {state.message}
-    </p>
-  );
-}
 
 export function RecoverForm() {
   const [email, setEmail] = useState("");
@@ -55,7 +43,7 @@ export function RecoverForm() {
               required
             />
           </div>
-          <Status state={request.state} />
+          <FormStatus state={request.state} />
           <button type="submit" className="btn btn-primary w-full" disabled={request.pending}>
             {request.pending ? "Enviando…" : "Enviar código"}
           </button>
@@ -90,7 +78,7 @@ export function RecoverForm() {
                 Mínimo {MIN_PASSWORD_LENGTH} caracteres. Se cierran tus otras sesiones.
               </p>
             </div>
-            <Status state={reset.state ?? request.state} />
+            <FormStatus state={reset.state ?? request.state} />
             <button type="submit" className="btn btn-primary w-full" disabled={reset.pending}>
               {reset.pending ? "Guardando…" : "Cambiar contraseña"}
             </button>
@@ -106,7 +94,7 @@ export function RecoverForm() {
             <button type="submit" className="btn btn-ghost w-full" disabled={request.pending}>
               {request.pending ? "Enviando…" : "Enviar otro código"}
             </button>
-            {reset.state ? <Status state={request.state} /> : null}
+            {reset.state ? <FormStatus state={request.state} /> : null}
           </form>
         </>
       )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { FormStatus } from "@/components/alert";
 import { changePassword } from "@/app/actions/auth";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { useFormAction } from "@/components/use-form-action";
@@ -23,9 +24,7 @@ export function PasswordForm() {
       <button type="submit" className="btn btn-primary w-full" disabled={pending}>
         {pending ? "Guardando…" : "Cambiar contraseña"}
       </button>
-      {state ? (
-        <p role="status" className={`text-[13px] ${state.ok ? "text-accent" : "text-danger"}`}>{state.message}</p>
-      ) : null}
+      <FormStatus state={state} />
     </form>
   );
 }

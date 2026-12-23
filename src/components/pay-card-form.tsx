@@ -1,5 +1,6 @@
 "use client";
 
+import { FormStatus } from "@/components/alert";
 import { payCreditCard } from "@/app/actions/accounts";
 import { AmountInput } from "@/components/amount-input";
 import { formatMoney } from "@/lib/money";
@@ -17,14 +18,7 @@ export function PayCardForm({
   today: string;
 }) {
   const { state, pending, formRef, formProps } = useFormAction(payCreditCard);
-  const status = state ? (
-    <p
-      role="status"
-      className={`mt-2 text-xs font-medium ${state.ok ? "text-accent" : "text-danger"}`}
-    >
-      {state.message}
-    </p>
-  ) : null;
+  const status = <FormStatus state={state} className="mt-3" />;
 
   if (card.debtMinor === 0) return status;
 

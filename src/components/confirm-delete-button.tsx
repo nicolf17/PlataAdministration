@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { type ActionState } from "@/lib/action-utils";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -28,29 +28,25 @@ export function ConfirmDeleteButton({
   const { state, pending, formRef, formProps } = useFormAction(action, notify);
   const [open, setOpen] = useState(false);
 
+  useEffect(() => {
+    if (state && !state.ok) notify({ message: state.message, tone: "error" });
+  }, [state]);
+
   return (
     <>
-      <div className="flex flex-col items-end gap-1">
-        <form ref={formRef} {...formProps}>
-          <input type="hidden" name="id" value={id} />
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            disabled={pending}
-            aria-label={`Eliminar ${label}`}
-            title={`Eliminar ${label}`}
-            className="icon-btn icon-btn-delete"
-          >
-            <IconTrash className="size-4" />
-          </button>
-        </form>
-
-        {state && !state.ok ? (
-          <p className="max-w-44 text-right text-xs leading-tight text-danger">
-            {state.message}
-          </p>
-        ) : null}
-      </div>
+      <form ref={formRef} {...formProps}>
+        <input type="hidden" name="id" value={id} />
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          disabled={pending}
+          aria-label={`Eliminar ${label}`}
+          title={`Eliminar ${label}`}
+          className="icon-btn icon-btn-delete"
+        >
+          <IconTrash className="size-4" />
+        </button>
+      </form>
 
       <ConfirmDialog
         open={open}

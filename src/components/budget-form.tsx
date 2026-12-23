@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { FormStatus } from "@/components/alert";
 import { upsertBudget } from "@/app/actions/budgets";
 import { categoryEmoji } from "@/lib/category-emoji";
 import { AmountInput } from "@/components/amount-input";
@@ -106,16 +107,7 @@ export function BudgetForm({
         ) : null}
       </div>
 
-      {state ? (
-        <p
-          role="status"
-          className={`text-xs font-medium sm:col-span-3 ${
-            state.ok ? "text-accent" : "text-danger"
-          }`}
-        >
-          {state.message}
-        </p>
-      ) : null}
+      <FormStatus state={state} className="sm:col-span-3" />
     </form>
   );
 }

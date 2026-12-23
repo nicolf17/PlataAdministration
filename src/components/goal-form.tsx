@@ -4,23 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
+import { FormStatus } from "@/components/alert";
 import { addContribution, saveGoal } from "@/app/actions/goals";
-import { type ActionState } from "@/lib/action-utils";
 import { AmountInput } from "@/components/amount-input";
 import { notify } from "@/components/notice";
 import { useFormAction } from "@/components/use-form-action";
-
-function Status({ state }: { state: ActionState }) {
-  if (!state) return null;
-  return (
-    <p
-      role="status"
-      className={`mt-2 text-xs font-medium ${state.ok ? "text-accent" : "text-danger"}`}
-    >
-      {state.message}
-    </p>
-  );
-}
 
 export function GoalForm({
   editing,
@@ -95,7 +83,7 @@ export function GoalForm({
           </Link>
         ) : null}
       </div>
-      <Status state={state} />
+      <FormStatus state={state} className="mt-3" />
     </form>
   );
 }
@@ -127,7 +115,7 @@ export function ContributionForm({ goalId, goalName }: { goalId: string; goalNam
           Retirar
         </button>
       </div>
-      <Status state={state} />
+      <FormStatus state={state} className="mt-3" />
     </form>
   );
 }

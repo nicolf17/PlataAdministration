@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
+import { FormStatus } from "@/components/alert";
 import { IconPencil } from "@/components/icons";
 import { notify } from "@/components/notice";
 import { useFormAction } from "@/components/use-form-action";
@@ -57,11 +58,7 @@ export function EditButton({
           </h2>
           <input type="hidden" name="id" value={id} />
           {children}
-          {state && !state.ok && !pending ? (
-            <p role="alert" className="text-xs font-medium text-danger">
-              {state.message}
-            </p>
-          ) : null}
+          {state?.ok || pending ? null : <FormStatus state={state} />}
           <div className="flex gap-2 pt-1">
             <button
               type="button"
