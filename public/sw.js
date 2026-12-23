@@ -1,4 +1,4 @@
-const CACHE = "plata-static-v7";
+const CACHE = "plata-static-v8";
 const OFFLINE = "/offline.html";
 const PRECACHE = [
   OFFLINE,
@@ -11,13 +11,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(PRECACHE))
-      .then(() => {
-        // claim() seguro: solo si el worker está activo
-        if (self.clients && self.clients.claim) {
-          self.clients.claim();
-        }
-      }),
+      .then((cache) => cache.addAll(PRECACHE)),
   );
 });
 
@@ -49,8 +43,10 @@ async function fetchWithRetry(request, { timeout = 8000, retries = 1 } = {}) {
       const response = await fetch(request, { signal: AbortSignal.timeout(timeout) });
       // Éxito: status 2xx o redirecciones 3xx para navegaciones
       if (request.mode === "navigate") {
-        // Aceptamos 3xx (301, 302, 307, 308) como éxito para no caer al offline
-        // por redirecciones del middleware de onboarding, etc.
+        // Al navegar, el navegador entrega las redirecciones como
+        // "opaqueredirect" con status 0. Hay que devolverlas tal cual: si no, con
+        // la sesión vencida se vería "sin conexión" en vez del login.
+        if (response.type === "opaqueredirect") return response;
         if (response.status >= 200 && response.status < 400) return response;
       } else {
         if (response.ok) return response;
@@ -88,7 +84,7 @@ self.addEventListener("fetch", (event) => {
           const response = await fetchWithRetry(request);
           // Si la respuesta es válida (incluye redirecciones 3xx del middleware),
           // la devolvemos directamente sin caérnos al offline.
-          if (response && (response.status >= 200 && response.status < 400)) return response;
+          if (response) return response;
           // Si el servidor devolvió 404/500, mostramos offline gracefully.
           const offline = await caches.match(OFFLINE);
           return offline || new Response("Error del servidor", { status: 500, statusText: "Error" });
@@ -96,7 +92,7 @@ self.addEventListener("fetch", (event) => {
           // Errores de red reales (TypeError, network denied, etc.)
           // Devolvemos offline gracefully sin lanzar excepciones no capturadas.
           const offline = await caches.match(OFFLINE);
-          return offline || newResponse("Sin conexión", { status: 503, statusText: "Sin conexión" });
+          return offline || new Response("Sin conexión", { status: 503, statusText: "Sin conexión" });
         }
       })(),
     );

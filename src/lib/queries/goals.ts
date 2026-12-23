@@ -1,5 +1,5 @@
 import { requireUserId } from "@/lib/auth";
-import { toInputDate } from "@/lib/dates";
+import { toInputDate, todayKey } from "@/lib/dates";
 import { prisma } from "@/lib/db";
 import { goalProgress } from "@/lib/goals";
 
@@ -10,7 +10,7 @@ export async function getGoals() {
     orderBy: { createdAt: "asc" },
     include: { contributions: { select: { amountMinor: true } } },
   });
-  const today = toInputDate(new Date());
+  const today = todayKey();
 
   return goals.map(({ id, name, targetMinor, targetDate, contributions }) => {
     const goal = {

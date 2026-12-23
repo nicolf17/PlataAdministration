@@ -8,7 +8,7 @@ import { IconCreditCard, IconWallet } from "@/components/icons";
 import { PageHeader } from "@/components/page-header";
 import { PayCardForm } from "@/components/pay-card-form";
 import { ProgressBar } from "@/components/progress-bar";
-import { toInputDate } from "@/lib/dates";
+import { todayKey } from "@/lib/dates";
 import { ACCOUNT_TYPE_LABEL } from "@/lib/labels";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { getAccountsPageData } from "@/lib/queries";
@@ -199,7 +199,8 @@ export default async function AccountsPage() {
               {cards.map((card) => (
                 <li
                   key={card.id}
-                  className="rounded-xl border border-line/70 bg-surface-2/40 p-4"
+                  id={`tarjeta-${card.id}`}
+                  className="scroll-mt-20 rounded-xl border border-line/70 bg-surface-2/40 p-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -236,7 +237,7 @@ export default async function AccountsPage() {
                     card={{ id: card.id, name: card.name, debtMinor: card.debtMinor }}
                     accounts={accounts}
                     cashMinor={cash.balanceMinor}
-                    today={toInputDate(new Date())}
+                    today={todayKey()}
                   />
                 </li>
               ))}

@@ -2,6 +2,7 @@ import { unstable_rethrow } from "next/navigation";
 import { NextResponse } from "next/server";
 
 import { getSessionUser } from "@/lib/auth";
+import { currentMonthKey } from "@/lib/dates";
 import { getTransactions } from "@/lib/queries";
 import { toMajor } from "@/lib/money";
 import { consume } from "@/lib/rate-limit";
@@ -15,11 +16,6 @@ function neutralize(value: string): string {
 function csvField(value: string): string {
   const safe = neutralize(value);
   return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
-}
-
-function currentMonth(): string {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 }
 
 export async function GET(request: Request) {
@@ -41,7 +37,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const rawMonth = searchParams.get("mes") ?? "";
     // Solo "YYYY-MM": evita fechas inválidas y que el valor termine en headers.
-    const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(rawMonth) ? rawMonth : currentMonth();
+    const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(rawMonth) ? rawMonth : currentMonthKey();
 
     const transactions = await getTransactions({ month });
 
@@ -51,6 +47,7 @@ export async function GET(request: Request) {
         year: "numeric",
         month: "2-digit",
         day: "2-digit",
+        timeZone: "UTC",
       });
       const tipo = tx.type === "INCOME" ? "Ingreso" : tx.type === "EXPENSE" ? "Gasto" : "Transferencia";
 

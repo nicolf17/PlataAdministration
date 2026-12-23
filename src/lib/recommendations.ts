@@ -208,7 +208,10 @@ export function buildRecommendations(
     )[0];
     const share = top ? top.currentMinor / expenseMinor : 0;
 
-    if (top && share >= 0.35) {
+    const hasBudget = input.budgets.some((budget) => budget.categoryName === top?.name);
+
+    // Con presupuesto ya definido no hay nada que sugerir.
+    if (top && share >= 0.35 && !hasBudget) {
       out.push({
         id: `concentration-${top.id}`,
         severity: "info",

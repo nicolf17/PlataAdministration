@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 
 import { MovimientosView } from "@/components/movimientos-view";
-import { currentMonthKey, isValidMonthKey, toInputDate } from "@/lib/dates";
+import { currentMonthKey, isValidMonthKey, todayKey } from "@/lib/dates";
 import { getTransactionById, getTransactionFormData, getTransactions } from "@/lib/queries";
 import type { TransactionType } from "@/generated/prisma/client";
 
@@ -33,7 +33,10 @@ export default async function MovementsPage({
     ? await getTransactionById(params.editar)
     : null;
 
-  const activeCategory = formData.categories.find((c) => c.id === categoryId);
+  const activeCategory =
+    categoryId === "uncategorized"
+      ? { id: categoryId, name: "Sin categoría" }
+      : formData.categories.find((c) => c.id === categoryId);
   const income = rows
     .filter((row) => row.type === "INCOME")
     .reduce((sum, row) => sum + row.amountMinor, 0);
@@ -54,7 +57,7 @@ export default async function MovementsPage({
       cards={formData.cards}
       categories={formData.categories}
       rules={formData.rules}
-      today={toInputDate(new Date())}
+      today={todayKey()}
       initialType={activeFilter?.type ?? "EXPENSE"}
       editing={editing}
     />

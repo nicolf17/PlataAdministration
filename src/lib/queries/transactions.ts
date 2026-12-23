@@ -11,7 +11,12 @@ export async function getTransactions(filters: { month: string; type?: Transacti
       userId,
       date: { gte: start, lt: end },
       ...(filters.type ? { type: filters.type } : {}),
-      ...(filters.categoryId ? { categoryId: filters.categoryId } : {}),
+      // "uncategorized" es el id que usan los reportes para los gastos sin categoría.
+      ...(filters.categoryId === "uncategorized"
+        ? { categoryId: null, type: filters.type ?? "EXPENSE" }
+        : filters.categoryId
+          ? { categoryId: filters.categoryId }
+          : {}),
     },
     orderBy: [{ date: "desc" }, { createdAt: "desc" }],
     include: {

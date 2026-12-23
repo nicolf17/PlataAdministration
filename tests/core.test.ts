@@ -4,11 +4,11 @@ import { test } from "node:test";
 
 import { DatabaseSync } from "node:sqlite";
 
-import { previousMonths } from "../src/lib/dates";
+import { previousMonths, todayKey } from "../src/lib/dates";
 import { categoryEmoji } from "../src/lib/category-emoji";
 import { goalProgress } from "../src/lib/goals";
 import { buildInsights, netWorthEffect, type InsightTx } from "../src/lib/insights";
-import { formatMoney, parseAmountToMinor, toMajor } from "../src/lib/money";
+import { formatAmountInput, formatMoney, parseAmountToMinor, toMajor } from "../src/lib/money";
 import { buildRecommendations } from "../src/lib/recommendations";
 import { detectCategory, matchRule, normalizeText } from "../src/lib/rules";
 import { createSessionToken, verifySessionToken } from "../src/lib/session-token";
@@ -17,6 +17,17 @@ test("los montos no se escalan por 100", () => {
   assert.equal(parseAmountToMinor("50.000"), 50_000);
   assert.equal(toMajor(50_000), 50_000);
   assert.match(formatMoney(50_000), /50\.000/);
+});
+
+test("los montos que no caben en la base se rechazan", () => {
+  assert.equal(parseAmountToMinor("2.000.000.000"), 2_000_000_000);
+  assert.equal(parseAmountToMinor("3.000.000.000"), null);
+  assert.equal(formatAmountInput("30000000000"), "300.000.000");
+});
+
+test("hoy se calcula en hora de Colombia", () => {
+  assert.equal(todayKey(new Date("2026-02-01T02:00:00Z")), "2026-01-31");
+  assert.equal(todayKey(new Date("2026-02-01T05:00:00Z")), "2026-02-01");
 });
 
 test("previousMonths termina en el mes pedido", () => {

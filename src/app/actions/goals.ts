@@ -1,10 +1,9 @@
 "use server";
 
 import { requireUserId } from "@/lib/auth";
-import { parseInputDate, toInputDate } from "@/lib/dates";
+import { parseInputDate, todayKey } from "@/lib/dates";
 import { prisma } from "@/lib/db";
-import { MAX_GOAL_MINOR } from "@/lib/goals";
-import { formatMoney, parseAmountToMinor } from "@/lib/money";
+import { MAX_AMOUNT_MINOR, formatMoney, parseAmountToMinor } from "@/lib/money";
 import { str, refreshAll, type ActionState } from "@/lib/action-utils";
 
 export async function saveGoal(
@@ -19,9 +18,6 @@ export async function saveGoal(
 
   const targetMinor = parseAmountToMinor(str(formData, "target"));
   if (!targetMinor) return { ok: false, message: "La meta debe ser mayor a cero." };
-  if (targetMinor > MAX_GOAL_MINOR) {
-    return { ok: false, message: `El máximo por meta es ${formatMoney(MAX_GOAL_MINOR)}.` };
-  }
 
   const dateRaw = str(formData, "targetDate");
   const targetDate = dateRaw ? parseInputDate(dateRaw) : null;
@@ -36,7 +32,7 @@ export async function saveGoal(
     const updated = await prisma.savingsGoal.updateMany({ where: { id, userId }, data });
     if (updated.count === 0) return { ok: false, message: "Esa meta ya no existe." };
   } else {
-    if (targetDate && dateRaw < toInputDate(new Date())) {
+    if (targetDate && dateRaw < todayKey()) {
       return { ok: false, message: "Elige una fecha futura." };
     }
     await prisma.savingsGoal.create({ data: { ...data, userId } });
@@ -73,8 +69,8 @@ export async function addContribution(
     if (withdraw && amountMinor > saved) {
       return `Solo puedes retirar hasta ${formatMoney(saved)}.`;
     }
-    if (!withdraw && saved + amountMinor > MAX_GOAL_MINOR) {
-      return `El máximo por meta es ${formatMoney(MAX_GOAL_MINOR)}.`;
+    if (!withdraw && saved + amountMinor > MAX_AMOUNT_MINOR) {
+      return `El máximo por meta es ${formatMoney(MAX_AMOUNT_MINOR)}.`;
     }
 
     await db.goalContribution.create({

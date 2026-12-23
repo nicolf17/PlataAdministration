@@ -6,6 +6,9 @@ export const CURRENCY = {
   decimals: 0,
 } as const;
 
+/** Los montos son Int de 32 bits en la base: por encima de esto no se pueden guardar. */
+export const MAX_AMOUNT_MINOR = 2_000_000_000;
+
 const FACTOR = 10 ** CURRENCY.decimals;
 
 const moneyFormatter = new Intl.NumberFormat(CURRENCY.locale, {
@@ -30,7 +33,8 @@ export function parseAmountToMinor(raw: string): number | null {
   const value = Number(cleaned);
   if (!Number.isFinite(value) || value <= 0) return null;
 
-  return Math.round(value * FACTOR);
+  const minor = Math.round(value * FACTOR);
+  return minor > MAX_AMOUNT_MINOR ? null : minor;
 }
 
 export function formatMoney(minor: number): string {
@@ -71,7 +75,9 @@ const amountInputFormatter = new Intl.NumberFormat(CURRENCY.locale, {
  * Los puntos son de miles (COP no usa centavos); el server los vuelve a parsear.
  */
 export function formatAmountInput(value: string): string {
-  const digits = value.replace(/\D/g, "");
+  let digits = value.replace(/\D/g, "");
+  // Se ignoran las cifras de más, como un maxLength.
+  while (Number(digits) > MAX_AMOUNT_MINOR) digits = digits.slice(0, -1);
   if (!digits) return "";
   return amountInputFormatter.format(Number(digits));
 }

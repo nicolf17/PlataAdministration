@@ -44,7 +44,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-dvh md:flex">
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line/80 px-4 py-6 md:flex">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col overflow-y-auto border-r border-line/80 px-4 py-6 md:flex">
         <Link href="/" className="mb-8 flex items-center gap-2 px-2">
           <span className="grid size-8 place-items-center rounded-xl bg-accent text-sm font-black text-on-accent">
             P
@@ -54,7 +54,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
 
         <NavLinks />
 
-        <div className="mt-auto rounded-xl border border-line bg-surface/60 p-3">
+        <div className="mt-auto shrink-0 rounded-xl border border-line bg-surface/60 p-3">
           <Link
             href="/guia"
             className="mb-3 flex items-center gap-2 rounded-lg border border-accent/40 bg-accent-soft px-2.5 py-2 text-[13px] font-semibold text-accent transition-colors hover:border-accent"
@@ -68,7 +68,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
             <p className="text-xs text-accent">Cambiar contraseña</p>
           </Link>
           <p className="mb-3 text-xs leading-relaxed text-muted">
-            Tus datos en un servidor privado propio, en SQLite.
+            Solo tú ves tus datos.
           </p>
           <ThemeToggle variant="full" />
           <UserMenu variant="full" />

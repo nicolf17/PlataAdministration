@@ -1,4 +1,4 @@
-import { monthRange, shiftMonth, toInputDate } from "@/lib/dates";
+import { monthRange, shiftMonth, todayKey } from "@/lib/dates";
 import { prisma } from "@/lib/db";
 import { buildInsights } from "@/lib/insights";
 
@@ -16,5 +16,5 @@ export async function getInsights(userId: string, month: string, netWorthMinor: 
       category: { select: { id: true, name: true, color: true } },
     },
   });
-  return buildInsights({ month, today: toInputDate(new Date()), netWorthMinor, txs });
+  return buildInsights({ month, today: todayKey(), netWorthMinor, txs });
 }

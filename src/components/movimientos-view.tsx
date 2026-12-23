@@ -161,8 +161,8 @@ export function MovimientosView({
       />
       </div>
 
-      <div className="mt-4 grid grid-cols-3 gap-3">
-        <div className="card p-3">
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="card col-span-2 p-3 sm:col-span-1">
           <p className="text-xs uppercase tracking-wider text-muted">Movimientos</p>
           <p className="mt-1 text-lg font-semibold tabular-nums">{transactions.length}</p>
         </div>

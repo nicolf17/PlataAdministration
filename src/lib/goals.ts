@@ -1,6 +1,3 @@
-/** Los montos son Int de 32 bits en la base: el tope evita desbordarlos. */
-export const MAX_GOAL_MINOR = 2_000_000_000;
-
 export type GoalProgress = {
   ratio: number;
   remainingMinor: number;

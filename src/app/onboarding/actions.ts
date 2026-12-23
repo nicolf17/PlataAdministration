@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireUserId } from "@/lib/auth";
-import { monthKey, parseInputDate, toInputDate } from "@/lib/dates";
+import { currentMonthKey, parseInputDate, todayKey } from "@/lib/dates";
 import { prisma } from "@/lib/db";
 import { parseAmountToMinor } from "@/lib/money";
 
@@ -24,7 +24,7 @@ export async function completarOnboarding(formData: FormData): Promise<void> {
   const method = text("metodoPago");
   const methodName = text("nombreMetodo").slice(0, 30);
   const cardLimit = parseAmountToMinor(text("cupo"));
-  const month = monthKey(new Date());
+  const month = currentMonthKey();
 
   await prisma.$transaction(async (db) => {
     const user = await db.user.findUniqueOrThrow({ where: { id: userId } });
@@ -74,7 +74,7 @@ export async function completarOnboarding(formData: FormData): Promise<void> {
           type: "INCOME",
           amountMinor: income,
           description: "Ingreso inicial",
-          date: parseInputDate(toInputDate(new Date())),
+          date: parseInputDate(todayKey()),
         },
       });
     }

@@ -2,6 +2,7 @@ import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { prisma } from "@/lib/db";
 import {
   SESSION_COOKIE,
@@ -48,7 +49,8 @@ export async function createSession(userId: string, sid: string): Promise<void> 
   );
 }
 
-export async function getSessionUser(): Promise<SessionUser | null> {
+/** `cache`: todas las consultas de una misma pantalla comparten esta lectura. */
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   // Se lee el token firmado de las cookies de la request actual.
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
@@ -60,22 +62,25 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   // token robado deja de servir en cuanto se cierra sesión.
   const row = await prisma.session.findUnique({
     where: { sid: session.sid },
-    select: { expiresAt: true },
+    select: {
+      expiresAt: true,
+      user: { select: { id: true, email: true, name: true, onboardingCompleted: true } },
+    },
   });
-  if (!row || row.expiresAt.getTime() < Date.now()) return null;
+  if (!row || row.user.id !== session.userId) return null;
+  const remainingMs = row.expiresAt.getTime() - Date.now();
+  if (remainingMs < 0) return null;
 
-  const user = await prisma.user.findUnique({ where: { id: session.userId } });
-  if (!user) return null;
-  // Extender vencimiento si le quedan < 25 días (sliding session).
-  if (session.exp - Date.now() < 25 * 24 * 60 * 60 * 1000) {
+  // Sesión deslizante. Se mira la fila y no el token: el token se renueva mucho
+  // después, y mirarlo a él escribía en la base en cada visita.
+  if (remainingMs < 25 * 24 * 60 * 60 * 1000) {
     await prisma.session.update({
       where: { sid: session.sid },
       data: { expiresAt: new Date(Date.now() + SESSION_TTL_SECONDS * 1000) },
     });
   }
-  // Retornar datos básicos del usuario incluyendo estado de onboarding
-  return { id: user.id, email: user.email, name: user.name, onboardingCompleted: user.onboardingCompleted };
-}
+  return row.user;
+});
 
 export async function requireUserId(): Promise<string> {
   const user = await getSessionUser();

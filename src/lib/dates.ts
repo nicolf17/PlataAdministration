@@ -18,8 +18,16 @@ export function monthKey(date: Date): string {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
+/**
+ * Hoy en Colombia (UTC-5, sin horario de verano), como "YYYY-MM-DD". El server
+ * corre en UTC: sin esto, desde las 7 p. m. la app ya estaría en "mañana".
+ */
+export function todayKey(now = new Date()): string {
+  return new Date(now.getTime() - 5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
 export function currentMonthKey(): string {
-  return monthKey(new Date());
+  return todayKey().slice(0, 7);
 }
 
 export function isValidMonthKey(value: string | undefined | null): value is string {

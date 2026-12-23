@@ -21,8 +21,9 @@ export async function refreshAll() {
   // máquina), ese `-wal` puede quedar huérfano y el último movimiento "se
   // pierde" aunque la transacción haya respondido OK. Forzamos el checkpoint
   // en cada escritura para que el dato quede en el archivo principal.
+  // Turso no usa ese archivo: el commit ya es durable.
   try {
-    await prisma.$queryRawUnsafe("PRAGMA wal_checkpoint(TRUNCATE)");
+    if (!process.env.TURSO_DATABASE_URL) await prisma.$queryRawUnsafe("PRAGMA wal_checkpoint(TRUNCATE)");
   } catch (error) {
     // Si falla (por ejemplo, un lector activo), no rompemos la action:
     // el dato ya está commiteado y el próximo request reintenta.
