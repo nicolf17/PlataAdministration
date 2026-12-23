@@ -316,3 +316,13 @@ model SentNotice {
 
   @@unique([userId, key])
 }
+
+// Intentos por origen o por cuenta, compartidos entre todas las instancias del
+// servidor. `key` va cifrada: no guarda IPs ni correos. Ver src/lib/shared-limit.ts.
+model RateLimit {
+  key     String @id
+  count   Int
+  resetAt Int // Segundos desde 1970.
+
+  @@index([resetAt])
+}

@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
   // better-sqlite3 es un módulo nativo: debe cargarse desde node_modules.
@@ -30,6 +31,8 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           // Prohibir que la app se incruste en frames (clickjacking).
           { key: "X-Frame-Options", value: "DENY" },
+          // Aislar la ventana de las páginas que la abran.
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           // Restringir qué APIs del navegador están disponibles.
           {
             key: "Permissions-Policy",

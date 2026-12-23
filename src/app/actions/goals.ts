@@ -4,7 +4,7 @@ import { requireUserId } from "@/lib/auth";
 import { parseInputDate, todayKey } from "@/lib/dates";
 import { prisma } from "@/lib/db";
 import { MAX_AMOUNT_MINOR, formatMoney, parseAmountToMinor } from "@/lib/money";
-import { str, refreshAll, type ActionState } from "@/lib/action-utils";
+import { limitReached, str, refreshAll, type ActionState } from "@/lib/action-utils";
 
 export async function saveGoal(
   _prev: ActionState,
@@ -35,6 +35,8 @@ export async function saveGoal(
     if (targetDate && dateRaw < todayKey()) {
       return { ok: false, message: "Elige una fecha futura." };
     }
+    const full = limitReached(await prisma.savingsGoal.count({ where: { userId } }));
+    if (full) return full;
     await prisma.savingsGoal.create({ data: { ...data, userId } });
   }
 

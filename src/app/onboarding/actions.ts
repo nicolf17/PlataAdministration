@@ -15,7 +15,7 @@ export async function completarOnboarding(formData: FormData): Promise<void> {
   const text = (key: string) => String(formData.get(key) ?? "").trim();
 
   const names = uniqueNames(
-    [...formData.getAll("categoria").map(String), text("categoriaPersonalizada")].map((name) =>
+    [...formData.getAll("categoria").slice(0, 40).map(String), text("categoriaPersonalizada")].map((name) =>
       name.slice(0, 30),
     ),
   );

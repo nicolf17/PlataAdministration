@@ -3,13 +3,14 @@
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 
-import { str, type ActionState } from "@/lib/action-utils";
+import { isEmail, str, type ActionState } from "@/lib/action-utils";
 import { createSession, hashPassword } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { sendCodeEmail } from "@/lib/email";
-import { MIN_PASSWORD_LENGTH } from "@/lib/password";
-import { consume, waitMessage } from "@/lib/rate-limit";
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/password";
+import { waitMessage } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request-ip";
+import { consumeShared } from "@/lib/shared-limit";
 import {
   CODE_TTL_MINUTES,
   MAX_CODE_ATTEMPTS,
@@ -32,10 +33,10 @@ export async function requestPasswordReset(
   formData: FormData,
 ): Promise<ActionState> {
   const email = str(formData, "email").toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (!isEmail(email)) {
     return { ok: false, message: "Pon un email válido." };
   }
-  const limit = consume(`reset:${await clientIp()}`, 10, HOUR);
+  const limit = await consumeShared(`reset:${await clientIp()}`, 10, HOUR);
   if (!limit.ok) return { ok: false, message: waitMessage(limit.retryAfterMs) };
 
   const sent: ActionState = {
@@ -91,7 +92,10 @@ export async function resetPassword(
       message: `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.`,
     };
   }
-  const limit = consume(`reset-code:${await clientIp()}`, 20, 15 * 60 * 1000);
+  if (password.length > MAX_PASSWORD_LENGTH) {
+    return { ok: false, message: "Esa contraseña es demasiado larga." };
+  }
+  const limit = await consumeShared(`reset-code:${await clientIp()}`, 20, 15 * 60 * 1000);
   if (!limit.ok) return { ok: false, message: waitMessage(limit.retryAfterMs) };
 
   const invalid: ActionState = { ok: false, message: "El código no es correcto o ya venció." };
@@ -113,11 +117,12 @@ export async function resetPassword(
 
   // Cierra todas las sesiones: si alguien más entró, queda afuera. El código se
   // vence y no se borra, para que siga contando el tope diario.
+  const passwordHash = await hashPassword(password);
   await prisma.$transaction([
     prisma.user.update({
       where: { id: user.id },
       data: {
-        passwordHash: hashPassword(password),
+        passwordHash,
         // Recibir el código demuestra que el correo es suyo.
         emailVerifiedAt: user.emailVerifiedAt ?? new Date(),
       },

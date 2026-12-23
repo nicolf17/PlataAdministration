@@ -7,7 +7,6 @@ import { ErrorBoundary } from "@/components/error-boundary";
 import { ErrorDiagnostics } from "@/components/error-diagnostics";
 import { PwaRegister } from "@/components/pwa-register";
 import { Shell } from "@/components/shell";
-import { WebVitals } from "@/components/web-vitals";
 
 import { THEME_BAR, THEME_SCRIPT } from "@/lib/theme";
 
@@ -83,7 +82,6 @@ export default function RootLayout({
         </ErrorBoundary>
         <FieldAlerts />
         <PwaRegister />
-        <WebVitals />
       </body>
     </html>
   );

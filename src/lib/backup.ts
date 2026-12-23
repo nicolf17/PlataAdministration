@@ -57,30 +57,3 @@ async function cleanOldBackups(): Promise<void> {
     // Si el directorio no existe o no hay permisos, ignorar.
   }
 }
-
-/** Obtener la lista de backups disponibles. */
-export async function listBackups(): Promise<Array<{ name: string; date: string; size: number }>> {
-  const files: Array<{ name: string; date: string; size: number }> = [];
-
-  try {
-    const entries = await fs.promises.readdir(backupDir());
-
-    for (const name of entries) {
-      if (!name.startsWith("plata-") || !name.endsWith(".db")) continue;
-      const stat = await fs.promises.stat(path.join(backupDir(), name));
-      const date = new Date(stat.mtime);
-      files.push({
-        name,
-        date: `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, "0")}-${date.getDate().toString().padStart(2, "0")}`,
-        size: stat.size,
-      });
-    }
-  } catch {
-    // Silencioso.
-  }
-
-  // Devolver ordenadas de la más nueva a la más vieja.
-  return files
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .map((f) => ({ name: f.name, date: f.date, size: f.size }));
-}

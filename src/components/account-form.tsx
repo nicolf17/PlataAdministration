@@ -45,6 +45,7 @@ export function AccountForm() {
           <input
             id="account-name"
             name="name"
+            maxLength={40}
             placeholder="Ej: Cuenta de ahorros Bancolombia"
             className="input"
             required

@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db";
 import { MAX_AMOUNT_MINOR, formatMoney, parseAmountToMinor } from "@/lib/money";
 import { getMoneySnapshot } from "@/lib/queries";
 import { requireUserId } from "@/lib/auth";
-import { str, refreshAll, type ActionState } from "@/lib/action-utils";
+import { limitReached, str, refreshAll, type ActionState } from "@/lib/action-utils";
 
 // El efectivo es nativo y automático: no se crea como cuenta. El alta de
 // métodos de pago solo admite cuentas de ahorro / tarjetas débito.
@@ -17,8 +17,8 @@ export async function createAccount(
   formData: FormData,
 ): Promise<ActionState> {
   const name = str(formData, "name");
-  if (name.length < 2) {
-    return { ok: false, message: "Pon un nombre a la cuenta." };
+  if (name.length < 2 || name.length > 40) {
+    return { ok: false, message: "Pon un nombre a la cuenta (hasta 40 letras)." };
   }
 
   const type = z.enum(accountTypes).safeParse(str(formData, "type"));
@@ -30,6 +30,8 @@ export async function createAccount(
   const initialMinor = initialRaw ? (parseAmountToMinor(initialRaw) ?? 0) : 0;
 
   const userId = await requireUserId();
+  const full = limitReached(await prisma.account.count({ where: { userId } }));
+  if (full) return full;
   await prisma.account.create({
     data: {
       name,
@@ -78,8 +80,8 @@ export async function deleteAccount(
 /** Datos de la tarjeta validados: los usan el alta y la edición. */
 function readCard(formData: FormData) {
   const name = str(formData, "name");
-  if (name.length < 2) {
-    return { ok: false as const, message: "Pon un nombre a la tarjeta." };
+  if (name.length < 2 || name.length > 40) {
+    return { ok: false as const, message: "Pon un nombre a la tarjeta (hasta 40 letras)." };
   }
 
   const limitMinor = parseAmountToMinor(str(formData, "limit"));
@@ -112,6 +114,8 @@ export async function createCreditCard(
   if (!card.ok) return card;
 
   const userId = await requireUserId();
+  const full = limitReached(await prisma.creditCard.count({ where: { userId } }));
+  if (full) return full;
   await prisma.creditCard.create({ data: { ...card.data, userId } });
 
   await refreshAll();
@@ -225,7 +229,7 @@ export async function updateAccount(
 ): Promise<ActionState> {
   const id = str(formData, "id");
   const name = str(formData, "name");
-  if (name.length < 2) return { ok: false, message: "Pon un nombre a la cuenta." };
+  if (name.length < 2 || name.length > 40) return { ok: false, message: "Pon un nombre a la cuenta (hasta 40 letras)." };
 
   const userId = await requireUserId();
   const [account, snapshot] = await Promise.all([

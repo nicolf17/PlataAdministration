@@ -1,4 +1,5 @@
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { prisma } from "@/lib/db";
 import type { Undo } from "@/lib/undo";
 
@@ -16,6 +17,17 @@ export type ActionState = {
 
 export function str(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
+}
+
+export const isEmail = (value: string) => z.email().max(254).safeParse(value).success;
+
+/** Tope de cuentas, tarjetas, categorías, reglas, metas y gastos fijos por persona. */
+const MAX_ITEMS = 100;
+
+export function limitReached(count: number): ActionState {
+  return count < MAX_ITEMS
+    ? null
+    : { ok: false, message: `Llegaste al máximo de ${MAX_ITEMS}. Borra alguno que ya no uses.` };
 }
 
 export async function refreshAll() {

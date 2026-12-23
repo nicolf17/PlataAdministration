@@ -4,7 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireUserId } from "@/lib/auth";
 import { normalizeText } from "@/lib/rules";
-import { str, refreshAll, type ActionState } from "@/lib/action-utils";
+import { limitReached, str, refreshAll, type ActionState } from "@/lib/action-utils";
 
 const CATEGORY_COLORS = [
   "#34d399",
@@ -56,6 +56,8 @@ export async function createCategory(
     return { ok: false, message: "Ya existe una categoría con ese nombre." };
   }
 
+  const full = limitReached(await prisma.category.count({ where: { userId } }));
+  if (full) return full;
   const count = await prisma.category.count({
     where: { userId, type: type.data },
   });

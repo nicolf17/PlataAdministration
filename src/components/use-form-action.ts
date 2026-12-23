@@ -8,7 +8,8 @@ import {
   type FormEvent,
 } from "react";
 
-import { type ActionState } from "@/lib/action-utils";
+import type { ActionState } from "@/lib/action-utils";
+import { TOO_FAST_MESSAGE } from "@/lib/rate-limit";
 
 /**
  * Formulario conectado a una server action, sin perder lo escrito:
@@ -28,6 +29,9 @@ export function useFormAction(
       if (result?.ok) onSuccess?.(result, formData);
       return result;
     } catch (error) {
+      if (error instanceof Error && error.message === TOO_FAST_MESSAGE) {
+        return { ok: false, message: TOO_FAST_MESSAGE };
+      }
       // Lo demás (redirecciones, versión vieja de la app) lo maneja Next.
       if (!(error instanceof TypeError)) throw error;
       return {

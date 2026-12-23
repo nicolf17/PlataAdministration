@@ -1,22 +1,16 @@
 import { headers } from "next/headers";
 
 /**
- * IP del cliente para limitar por origen.
- *
- * Fly pone `fly-client-ip` con la IP real del visitante, ya sin proxies de por
- * medio. `x-forwarded-for` queda como respaldo para correr fuera de Fly.
- * Si no hay ninguno, se usa "local" (todo comparte el mismo cubo).
+ * IP del cliente para limitar por origen. Cada plataforma pone la suya y pisa
+ * la que mande el visitante; las demás cabeceras las puede inventar cualquiera,
+ * así que solo se mira la de la plataforma donde corre.
  */
+export function ipFrom(h: Pick<Headers, "get">): string {
+  if (process.env.VERCEL) return h.get("x-real-ip") ?? "local";
+  if (process.env.FLY_APP_NAME) return h.get("fly-client-ip") ?? "local";
+  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+}
+
 export async function clientIp(): Promise<string> {
-  const h = await headers();
-  const fly = h.get("fly-client-ip");
-  if (fly) return fly;
-
-  const forwarded = h.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
-  }
-
-  return "local";
+  return ipFrom(await headers());
 }

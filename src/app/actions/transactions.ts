@@ -47,6 +47,10 @@ async function validateTransaction(
   if (description.length < 2) {
     return { ok: false, message: "Escribe una descripción de al menos 2 letras." };
   }
+  const notes = str(formData, "notes");
+  if (description.length > 200 || notes.length > 2000) {
+    return { ok: false, message: "Ese texto es demasiado largo." };
+  }
 
   const dateRaw = str(formData, "date");
   const date = dateRaw ? parseInputDate(dateRaw) : null;
@@ -133,7 +137,7 @@ async function validateTransaction(
       accountId: payer.accountId ?? null,
       creditCardId: payer.cardId ?? destination.cardId ?? null,
       transferAccountId: type.data === "TRANSFER" ? (destination.accountId ?? null) : null,
-      notes: str(formData, "notes") || null,
+      notes: notes || null,
       userId,
     },
   };

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useLayoutEffect, useState } from "react";
 
@@ -97,7 +97,7 @@ export function SignupForm() {
               <label className="label" htmlFor="name">
                 Nombre
               </label>
-              <input id="name" name="name" type="text" autoComplete="name" required className="input" />
+              <input id="name" name="name" type="text" autoComplete="name" required maxLength={40} className="input" />
             </div>
             <div>
               <label className="label" htmlFor="email">

@@ -3,7 +3,7 @@
 import { requireUserId } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { normalizeText } from "@/lib/rules";
-import { str, refreshAll, type ActionState } from "@/lib/action-utils";
+import { limitReached, str, refreshAll, type ActionState } from "@/lib/action-utils";
 
 export async function createRule(
   _prev: ActionState,
@@ -28,6 +28,8 @@ export async function createRule(
   });
   if (repeated) return { ok: false, message: "Ya tienes una regla con ese texto." };
 
+  const full = limitReached(await prisma.categoryRule.count({ where: { userId } }));
+  if (full) return full;
   await prisma.categoryRule.create({ data: { userId, pattern, categoryId: category.id } });
   await refreshAll();
   return { ok: true, message: `Listo: «${pattern}» irá a ${category.name}.` };

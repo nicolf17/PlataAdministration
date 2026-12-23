@@ -10,38 +10,42 @@ export async function getDashboard(month: string) {
   const { start, end } = monthRange(month);
   const userId = await requireUserId();
 
-  const [incomeResult, expenseResult, txCount] = await Promise.all([
-    prisma.transaction.aggregate({
-      where: { userId, type: "INCOME", date: { gte: start, lt: end } },
-      _sum: { amountMinor: true },
-    }),
-    prisma.transaction.aggregate({
-      where: { userId, type: "EXPENSE", date: { gte: start, lt: end } },
-      _sum: { amountMinor: true },
-    }),
-    prisma.transaction.count({
+  const [totals, snapshot, spending, history, recent] = await Promise.all([
+    prisma.transaction.groupBy({
+      by: ["type"],
       where: { userId, date: { gte: start, lt: end } },
+      _sum: { amountMinor: true },
+      _count: true,
+    }),
+    getMoneySnapshot(userId),
+    getCategorySpending(month),
+    // Para el promedio de los 3 meses anteriores, por categoría.
+    Promise.all(previousMonths(month, 4).slice(0, 3).map((key) => getCategorySpending(key))),
+    prisma.transaction.findMany({
+      where: { userId, date: { gte: start, lt: end } },
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+      take: 5,
+      include: {
+        account: { select: { name: true } },
+        transferAccount: { select: { name: true } },
+        creditCard: { select: { name: true } },
+        category: { select: { name: true, color: true } },
+      },
     }),
   ]);
 
-  const incomeMinor = incomeResult._sum.amountMinor ?? 0;
-  const expenseMinor = expenseResult._sum.amountMinor ?? 0;
+  const total = (type: string) => totals.find((row) => row.type === type)?._sum.amountMinor ?? 0;
+  const incomeMinor = total("INCOME");
+  const expenseMinor = total("EXPENSE");
+  const txCount = totals.reduce((sum, row) => sum + row._count, 0);
   const savedMinor = incomeMinor - expenseMinor;
   const savingsRate = incomeMinor > 0 ? savedMinor / incomeMinor : 0;
 
-  const [snapshot, spending] = await Promise.all([
-    getMoneySnapshot(userId),
-    getCategorySpending(month),
-  ]);
   const [budgets, insights] = await Promise.all([
     getBudgetProgress(userId, month, spending.slices),
     getInsights(userId, month, snapshot.netWorthMinor),
   ]);
 
-  // Promedio de los 3 meses anteriores, por categoría.
-  const history = await Promise.all(
-    previousMonths(month, 4).slice(0, 3).map((key) => getCategorySpending(key)),
-  );
   const baseline = new Map<string, number>();
   for (const { slices } of history) {
     for (const slice of slices) {
@@ -72,18 +76,6 @@ export async function getDashboard(month: string) {
     cards: snapshot.cards,
     accounts: snapshot.accounts,
   };
-
-  const recent = await prisma.transaction.findMany({
-    where: { userId, date: { gte: start, lt: end } },
-    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
-    take: 5,
-    include: {
-      account: { select: { name: true } },
-      transferAccount: { select: { name: true } },
-      creditCard: { select: { name: true } },
-      category: { select: { name: true, color: true } },
-    },
-  });
 
   return {
     incomeMinor,

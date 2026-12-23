@@ -4,6 +4,7 @@ import { test } from "node:test";
 
 import { DatabaseSync } from "node:sqlite";
 
+import { ipFrom } from "../src/lib/request-ip";
 import { previousMonths, todayKey } from "../src/lib/dates";
 import { effectiveBudgets } from "../src/lib/budgets";
 import { categoryEmoji } from "../src/lib/category-emoji";
@@ -210,4 +211,19 @@ test("los avisos salen a tiempo y con una clave por etapa", () => {
   assert.deepEqual(keys("2026-12-10", 0, 80), ["budget:k:2026-12:near"]);
   assert.deepEqual(keys("2026-12-10", 0, 100), ["budget:k:2026-12:near"]);
   assert.deepEqual(keys("2026-12-10", 0, 101), ["budget:k:2026-12:over"]);
+});
+
+test("la IP sale solo de la cabecera de la plataforma", () => {
+  const spoofed = new Headers({
+    "x-real-ip": "1.1.1.1",
+    "fly-client-ip": "2.2.2.2",
+    "x-forwarded-for": "3.3.3.3, 4.4.4.4",
+  });
+  process.env.VERCEL = "1";
+  try {
+    assert.equal(ipFrom(spoofed), "1.1.1.1");
+    assert.equal(ipFrom(new Headers({ "fly-client-ip": "2.2.2.2" })), "local");
+  } finally {
+    delete process.env.VERCEL;
+  }
 });

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { IconChevronLeft, IconChevronRight } from "@/components/icons";
 import { currentMonthKey, monthLabel, shiftMonth } from "@/lib/dates";

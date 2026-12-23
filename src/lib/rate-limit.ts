@@ -1,10 +1,7 @@
 // Rate limit en memoria con ventana deslizante fija por clave.
 //
-// Sirve para una sola instancia (el caso de Fly con 1 máquina). Si algún día
-// hay varias, esto se reemplaza por un store compartido (Redis), pero mientras
-// tanto evita fuerza bruta y abuso básico sin agregar dependencias.
-//
-// Claves típicas: "login:1.2.3.4", "signup:1.2.3.4", "vitals:1.2.3.4".
+// Cuenta por instancia: sirve para frenar ráfagas sin tocar la base. Lo que
+// cuida contraseñas, códigos y correos usa `consumeShared` (shared-limit.ts).
 
 type Entry = {
   count: number;
@@ -86,3 +83,6 @@ export function waitMessage(retryAfterMs: number): string {
     ? "Demasiados intentos. Espera 1 minuto y vuelve a probar."
     : `Demasiados intentos. Espera ${minutes} minutos y vuelve a probar.`;
 }
+
+/** Pasado este ritmo se rechazan las peticiones (ver src/proxy.ts). */
+export const TOO_FAST_MESSAGE = "Vas muy rápido. Espera un minuto y vuelve a intentarlo.";

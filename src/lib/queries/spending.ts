@@ -1,8 +1,19 @@
+import { cache } from "react";
+
 import { requireUserId } from "@/lib/auth";
 import { effectiveBudgets } from "@/lib/budgets";
 import { prisma } from "@/lib/db";
 import { monthRange } from "@/lib/dates";
 import type { CategorySlice, BudgetProgress } from "./types";
+
+/** `cache`: el panel mira varios meses y las categorías son las mismas. */
+const getCategoryLabels = cache(async (userId: string) => {
+  const rows = await prisma.category.findMany({
+    where: { userId },
+    select: { id: true, name: true, color: true, parentId: true },
+  });
+  return new Map(rows.map((row) => [row.id, row]));
+});
 
 /** `owner`: para tareas sin sesión, como los avisos diarios. */
 export async function getCategorySpending(month: string, owner?: string) {
@@ -10,43 +21,29 @@ export async function getCategorySpending(month: string, owner?: string) {
 
   const userId = owner ?? (await requireUserId());
 
-  const txs = await prisma.transaction.findMany({
-    where: {
-      userId,
-      type: "EXPENSE",
-      date: { gte: start, lt: end },
-    },
-    select: {
-      amountMinor: true,
-      category: {
-        select: {
-          id: true,
-          name: true,
-          color: true,
-          parent: { select: { id: true, name: true, color: true } },
-        },
-      },
-    },
-  });
+  const [groups, categories] = await Promise.all([
+    prisma.transaction.groupBy({
+      by: ["categoryId"],
+      where: { userId, type: "EXPENSE", date: { gte: start, lt: end } },
+      _sum: { amountMinor: true },
+    }),
+    getCategoryLabels(userId),
+  ]);
 
-  const spending: CategorySlice[] = [];
   let expenseMinor = 0;
-
-  for (const tx of txs) {
-    const category = tx.category;
-    const id = category?.id ?? "uncategorized";
-    const name = category?.name ?? "Sin categoría";
-    const color = category?.color ?? "#64748b";
-    const parentId = category?.parent?.id ?? null;
-
-    const existing = spending.find((s) => s.id === id);
-    if (existing) {
-      existing.spentMinor += tx.amountMinor;
-    } else {
-      spending.push({ id, name, color, parentId, spentMinor: tx.amountMinor, share: 0 });
-    }
-    expenseMinor += tx.amountMinor;
-  }
+  const spending = groups.map<CategorySlice>(({ categoryId, _sum }) => {
+    const category = categories.get(categoryId ?? "");
+    const spentMinor = _sum.amountMinor ?? 0;
+    expenseMinor += spentMinor;
+    return {
+      id: category?.id ?? "uncategorized",
+      name: category?.name ?? "Sin categoría",
+      color: category?.color ?? "#64748b",
+      parentId: category?.parentId ?? null,
+      spentMinor,
+      share: 0,
+    };
+  });
 
   if (expenseMinor > 0) {
     for (const slice of spending) {

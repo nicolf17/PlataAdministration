@@ -42,6 +42,7 @@ export function CardForm() {
           <input
             id="card-name"
             name="name"
+            maxLength={40}
             placeholder="Ej: Visa Platinum"
             className="input"
             required

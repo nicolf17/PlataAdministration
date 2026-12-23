@@ -159,6 +159,7 @@ export default async function AccountsPage() {
                             <input
                               id={`account-name-${account.id}`}
                               name="name"
+                              maxLength={40}
                               defaultValue={account.name}
                               minLength={2}
                               className="input"
@@ -243,6 +244,7 @@ export default async function AccountsPage() {
                             <input
                               id={`card-name-${card.id}`}
                               name="name"
+                              maxLength={40}
                               defaultValue={card.name}
                               minLength={2}
                               className="input"

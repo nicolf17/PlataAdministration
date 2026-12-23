@@ -1,4 +1,5 @@
-import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -6,6 +7,7 @@ import { cache } from "react";
 import { applyRecurring } from "@/lib/apply-recurring";
 import { parseInputDate, todayKey } from "@/lib/dates";
 import { prisma } from "@/lib/db";
+import { MAX_PASSWORD_LENGTH } from "@/lib/password";
 import {
   SESSION_COOKIE,
   createSessionToken,
@@ -23,22 +25,30 @@ export type SessionUser = {
   onboardingCompleted: boolean;
 };
 
-export function hashPassword(password: string): string {
+// Asíncrono: calcularlo tarda, y así no frena las demás peticiones.
+const derive = promisify<string, string, number, Buffer>(scrypt);
+
+export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(16).toString("hex");
-  const hash = scryptSync(password, salt, 64).toString("hex");
+  const hash = (await derive(password, salt, 64)).toString("hex");
   return `scrypt:${salt}:${hash}`;
 }
 
-export function verifyPassword(password: string, stored: string): boolean {
+// De nadie. Con un correo sin cuenta se compara igual contra esta: si se
+// respondiera antes, el tiempo delataría qué correos están registrados.
+const NOBODY = `scrypt:${"0".repeat(32)}:${"0".repeat(128)}`;
+
+export async function verifyPassword(password: string, stored = NOBODY): Promise<boolean> {
   const [algo, salt, hash] = stored.split(":");
-  if (algo !== "scrypt" || !salt || !hash) return false;
-  const candidate = scryptSync(password, salt, 64);
+  if (algo !== "scrypt" || !salt || !hash || password.length > MAX_PASSWORD_LENGTH) return false;
+  const candidate = await derive(password, salt, 64);
   const target = Buffer.from(hash, "hex");
   return candidate.length === target.length && timingSafeEqual(candidate, target);
 }
 
 export async function createSession(userId: string, sid: string): Promise<void> {
   const token = await createSessionToken(userId, sid);
+  await prisma.session.deleteMany({ where: { expiresAt: { lt: new Date() } } });
   await prisma.session.create({
     data: { sid, userId, expiresAt: new Date(Date.now() + SESSION_TTL_SECONDS * 1000) },
   });

@@ -1,7 +1,7 @@
 "use server";
 
 import { requireUserId } from "@/lib/auth";
-import { str, refreshAll, type ActionState } from "@/lib/action-utils";
+import { limitReached, str, refreshAll, type ActionState } from "@/lib/action-utils";
 import { applyRecurring } from "@/lib/apply-recurring";
 import { formatDate, parseInputDate, toInputDate, todayKey } from "@/lib/dates";
 import { prisma } from "@/lib/db";
@@ -69,6 +69,8 @@ export async function saveRecurring(
       data: { ...data, nextDate: parseInputDate(nextDate) },
     });
   } else {
+    const full = limitReached(await prisma.recurringExpense.count({ where: { userId } }));
+    if (full) return full;
     await prisma.recurringExpense.create({
       data: { ...data, userId, nextDate: parseInputDate(nextDate) },
     });

@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { TOO_FAST_MESSAGE, consume } from "@/lib/rate-limit";
+import { ipFrom } from "@/lib/request-ip";
 import {
   SESSION_COOKIE,
   renewSessionToken,
@@ -14,6 +16,20 @@ export async function proxy(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const session = token ? await verifySessionToken(token) : null;
   const { pathname } = request.nextUrl;
+
+  // Freno a las ráfagas, antes de tocar la base. Con sesión se cuenta por
+  // sesión: muchos celulares comparten la IP del operador. Sin sesión, por IP.
+  const who = session ? `s:${session.sid}` : `ip:${ipFrom(request.headers)}`;
+  const calm =
+    consume(`req:${who}`, 300, 60_000).ok &&
+    (request.method !== "POST" || consume(`post:${who}`, 60, 60_000).ok);
+  if (!calm) {
+    return new NextResponse(TOO_FAST_MESSAGE, {
+      status: 429,
+      // Next solo muestra el texto si el tipo es exactamente este.
+      headers: { "Content-Type": "text/plain", "Retry-After": "60" },
+    });
+  }
 
   const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 

@@ -12,7 +12,7 @@ import type { AccountSnapshot, CardSnapshot, MoneySnapshot } from "./types";
  * como efectivo para no perder el historial, pero ya no se pueden crear.
  */
 export async function getMoneySnapshot(userId: string): Promise<MoneySnapshot> {
-  const [accounts, cards] = await Promise.all([
+  const [accounts, cards, groups] = await Promise.all([
     prisma.account.findMany({
       where: { userId, archived: false },
       orderBy: { createdAt: "asc" },
@@ -23,59 +23,30 @@ export async function getMoneySnapshot(userId: string): Promise<MoneySnapshot> {
       orderBy: { createdAt: "asc" },
       select: { id: true, name: true, limitMinor: true, closingDay: true, dueDay: true },
     }),
+    // La base suma y acá llega una fila por combinación, no una por movimiento.
+    prisma.transaction.groupBy({
+      by: ["type", "accountId", "transferAccountId", "creditCardId"],
+      where: { userId },
+      _sum: { amountMinor: true },
+    }),
   ]);
+  const rows = groups.map(({ _sum, ...row }) => ({ ...row, amountMinor: _sum.amountMinor ?? 0 }));
 
   const cashAccounts = accounts.filter((account) => account.type === "CASH");
   const debitAccounts = accounts.filter((account) => account.type !== "CASH");
   const cashAccountIds = cashAccounts.map((account) => account.id);
-  const debitAccountIds = debitAccounts.map((account) => account.id);
 
-  const cashRows = await prisma.transaction.findMany({
-    where: {
-      userId,
-      OR: [
-        {
-          accountId: null,
-          transferAccountId: null,
-          creditCardId: null,
-          type: { in: ["INCOME", "EXPENSE"] },
-        },
-        // Pago de tarjeta en efectivo.
-        { accountId: null, creditCardId: { not: null }, type: "TRANSFER" },
-        ...(cashAccountIds.length > 0
-          ? [
-              { accountId: { in: cashAccountIds } },
-              { transferAccountId: { in: cashAccountIds } },
-            ]
-          : []),
-      ],
-    },
-    select: { type: true, amountMinor: true, accountId: true, transferAccountId: true },
-  });
-
-  const debitRows =
-    debitAccountIds.length > 0
-      ? await prisma.transaction.findMany({
-          where: {
-            userId,
-            OR: [
-              { accountId: { in: debitAccountIds } },
-              { transferAccountId: { in: debitAccountIds } },
-            ],
-          },
-          select: {
-            type: true,
-            amountMinor: true,
-            accountId: true,
-            transferAccountId: true,
-          },
-        })
-      : [];
-
-  const cardRows = await prisma.transaction.findMany({
-    where: { userId, creditCardId: { not: null } },
-    select: { creditCardId: true, type: true, amountMinor: true },
-  });
+  const isCashAccount = (id: string | null) => id !== null && cashAccountIds.includes(id);
+  const cashRows = rows.filter(
+    (row) =>
+      isCashAccount(row.accountId) ||
+      isCashAccount(row.transferAccountId) ||
+      (row.accountId === null &&
+        // Pago de tarjeta en efectivo, o un movimiento sin cuenta ni tarjeta.
+        (row.type === "TRANSFER"
+          ? row.creditCardId !== null
+          : row.creditCardId === null && row.transferAccountId === null)),
+  );
 
   // Efectivo: arranca con el saldo inicial de cuentas CASH legadas (si hay).
   let cashIncomeMinor = cashAccounts.reduce(
@@ -102,7 +73,7 @@ export async function getMoneySnapshot(userId: string): Promise<MoneySnapshot> {
 
   const accountsSnapshot: AccountSnapshot[] = debitAccounts.map((account) => {
     let balanceMinor = account.initialBalanceMinor;
-    for (const row of debitRows) {
+    for (const row of rows) {
       if (row.type === "INCOME" && row.accountId === account.id) {
         balanceMinor += row.amountMinor;
       } else if (row.type === "EXPENSE" && row.accountId === account.id) {
@@ -122,7 +93,7 @@ export async function getMoneySnapshot(userId: string): Promise<MoneySnapshot> {
 
   const cardsSnapshot: CardSnapshot[] = cards.map((card) => {
     let debtMinor = 0;
-    for (const row of cardRows) {
+    for (const row of rows) {
       if (row.creditCardId !== card.id) continue;
       if (row.type === "EXPENSE") debtMinor += row.amountMinor;
       else if (row.type === "TRANSFER") debtMinor -= row.amountMinor;
