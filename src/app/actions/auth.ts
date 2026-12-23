@@ -1,12 +1,13 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { generateVerificationCode, hashVerificationCode, verificationCodeMatches, CODE_TTL_MINUTES, MAX_CODE_ATTEMPTS, RESEND_COOLDOWN_SECONDS, codeExpiresAt } from "@/lib/verification";
 import { prisma } from "@/lib/db";
 import { sendCodeEmail } from "@/lib/email";
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/password";
-import { clearSession, createSession, hashPassword, requireUserId, verifyPassword } from "@/lib/auth";
+import { clearSession, createSession, currentSid, hashPassword, requireUserId, verifyPassword } from "@/lib/auth";
 import { clientIp } from "@/lib/request-ip";
 import { waitMessage } from "@/lib/rate-limit";
 import { consumeShared, resetShared } from "@/lib/shared-limit";
@@ -262,4 +263,41 @@ export async function changePassword(_prev: ActionState, formData: FormData): Pr
   ]);
   await createSession(userId, randomUUID());
   return { ok: true, message: "Contraseña actualizada." };
+}
+
+export async function closeOtherSessions(): Promise<ActionState> {
+  const userId = await requireUserId();
+  const sid = await currentSid();
+  if (!sid) return { ok: false, message: "No se pudo. Vuelve a iniciar sesión." };
+  const { count } = await prisma.session.deleteMany({ where: { userId, sid: { not: sid } } });
+  revalidatePath("/seguridad");
+  return {
+    ok: true,
+    message: count === 0 ? "No había otras sesiones abiertas." : "Listo: solo queda abierta esta sesión.",
+  };
+}
+
+/** Borra a la persona y todo lo suyo. Pide la contraseña: una sesión olvidada no alcanza. */
+export async function deleteOwnAccount(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const userId = await requireUserId();
+  const limit = await consumeShared(`password:${userId}`, 5, 15 * 60 * 1000);
+  if (!limit.ok) return { ok: false, message: waitMessage(limit.retryAfterMs) };
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { email: true, passwordHash: true },
+  });
+  if (!user || !(await verifyPassword(str(formData, "password"), user.passwordHash))) {
+    return { ok: false, message: "La contraseña no es correcta." };
+  }
+
+  // Los movimientos van primero: la base no deja borrar cuentas ni tarjetas que
+  // los tengan. Lo demás se borra en cascada con la persona.
+  await prisma.$transaction([
+    prisma.transaction.deleteMany({ where: { userId } }),
+    prisma.user.delete({ where: { id: userId } }),
+    prisma.pendingSignup.deleteMany({ where: { email: user.email } }),
+  ]);
+  await clearSession();
+  redirect("/login?salida=cuenta");
 }

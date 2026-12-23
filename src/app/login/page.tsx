@@ -13,10 +13,12 @@ export default async function LoginPage({
   searchParams: Promise<{ salida?: string; registroExitoso?: string }>;
 }) {
   const params = await searchParams;
+  const accountDeleted = params.salida === "cuenta";
+  const loggedOut = params.salida === "1" || accountDeleted;
 
   // Acá se decide con la base, no con la firma del token: si la sesión es real,
   // la persona ya está adentro y no tiene sentido mostrarle el formulario.
-  if (params.salida !== "1") {
+  if (!loggedOut) {
     const user = await getSessionUser();
     if (user && user.onboardingCompleted) {
       // Usuario con onboarding completado: redirigir al panel
@@ -30,5 +32,5 @@ export default async function LoginPage({
   // Mostrar mensaje de registro exitoso si viene del parámetro
   const registroExitoso = params.registroExitoso === "true";
 
-  return <LoginForm loggedOut={params.salida === "1"} registroExitoso={registroExitoso} />;
+  return <LoginForm loggedOut={loggedOut} accountDeleted={accountDeleted} registroExitoso={registroExitoso} />;
 }

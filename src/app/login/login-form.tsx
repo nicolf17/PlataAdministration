@@ -9,7 +9,7 @@ import { type ActionState } from "@/lib/action-utils";
 import { PasswordInput } from "@/components/password-input";
 import { Toast } from "@/components/toast";
 
-export function LoginForm({ loggedOut = false, registroExitoso = false }: { loggedOut?: boolean; registroExitoso?: boolean }) {
+export function LoginForm({ loggedOut = false, accountDeleted = false, registroExitoso = false }: { loggedOut?: boolean; accountDeleted?: boolean; registroExitoso?: boolean }) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(login, null);
   const [salida, setSalida] = useState(loggedOut);
   // El correo se conserva si la contraseña es incorrecta.
@@ -17,7 +17,7 @@ export function LoginForm({ loggedOut = false, registroExitoso = false }: { logg
 
   // El login exitoso no se queda acá: la action redirige al panel.
   const toast = salida
-    ? { message: "Sesión cerrada.", tone: "success" as const }
+    ? { message: accountDeleted ? "Tu cuenta y tus datos se eliminaron." : "Sesión cerrada.", tone: "success" as const }
     : registroExitoso
       ? { message: "¡Registro exitoso! Ya puedes iniciar sesión.", tone: "success" as const }
       : null;

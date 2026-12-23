@@ -200,6 +200,14 @@ const TOPICS: Array<{
         a: "En la pantalla de ingreso toca «¿Olvidaste tu contraseña?». Te llega un código al correo para poner una nueva.",
       },
       {
+        q: "¿Y si dejé mi cuenta abierta en otro dispositivo?",
+        a: "En «Seguridad», toca «Cerrar sesión en los demás». La de este dispositivo sigue abierta.",
+      },
+      {
+        q: "¿Cómo elimino mi cuenta?",
+        a: "En «Seguridad», abajo del todo. Te pide la contraseña y borra todos tus datos para siempre.",
+      },
+      {
         q: "¿Cómo recibo avisos en el celular?",
         a: "En «Más» (o en el menú lateral), toca «Activar avisos». Llegan en la mañana: tres días antes de pagar una tarjeta y el mismo día, y cuando un presupuesto llega al 80 % o se pasa. En iPhone, primero agrega Plata a la pantalla de inicio.",
       },

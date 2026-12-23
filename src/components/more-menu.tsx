@@ -24,7 +24,7 @@ const ITEMS = [
   { href: "/fijos", label: "Gastos fijos", hint: "Se registran solos cada mes", Icon: IconRepeat },
   { href: "/metas", label: "Metas de ahorro", hint: "Aportes y avance", Icon: IconFlag },
   { href: "/guia", label: "Guía de uso", hint: "Primeros pasos y dudas", Icon: IconInfo },
-  { href: "/seguridad", label: "Seguridad", hint: "Cambiar contraseña", Icon: IconLock },
+  { href: "/seguridad", label: "Seguridad", hint: "Contraseña, sesiones y cuenta", Icon: IconLock },
 ];
 
 /** Botón «Más» de la barra inferior: abre un panel con el resto de la app. */

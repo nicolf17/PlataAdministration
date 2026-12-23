@@ -85,7 +85,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
           <Link href="/seguridad" className="mb-2 block rounded-lg hover:bg-surface-2">
             <p className="truncate text-[12px] font-semibold">{user.name}</p>
             <p className="truncate text-xs text-muted">{user.email}</p>
-            <p className="text-xs text-accent">Cambiar contraseña</p>
+            <p className="text-xs text-accent">Seguridad y cuenta</p>
           </Link>
           <p className="mb-3 text-xs leading-relaxed text-muted">
             Solo tú ves tus datos.
