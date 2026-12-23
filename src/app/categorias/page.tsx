@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { deleteCategory } from "@/app/actions/categories";
 import { deleteRule } from "@/app/actions/rules";
 import { CategoryForm } from "@/components/category-form";
+import { CategoryIcon } from "@/components/category-icon";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { PageHeader } from "@/components/page-header";
 import { RuleForm } from "@/components/rule-form";
@@ -65,10 +66,7 @@ export default async function CategoriesPage() {
                 <p className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 text-[13px]">
                   <span className="font-medium">«{rule.pattern}»</span>
                   <span className="text-muted">→</span>
-                  <span
-                    className="size-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: rule.category.color }}
-                  />
+                  <CategoryIcon name={rule.category.name} color={rule.category.color} />
                   {rule.category.name}
                 </p>
                 <ConfirmDeleteButton
@@ -119,10 +117,7 @@ function CategorySection({
               key={category.id}
               className="flex items-center gap-3 px-4 py-2.5"
             >
-              <span
-                className="size-2.5 shrink-0 rounded-full"
-                style={{ backgroundColor: category.color }}
-              />
+              <CategoryIcon name={category.name} color={category.color} size="md" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[13px] font-medium">
                   {category.name}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { IconArrowDown, IconArrowUp, IconPencil, IconTrash } from "@/components/icons";
+import { categoryEmoji } from "@/lib/category-emoji";
 import { formatDayMonth, weekdayLabel } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import type { TransactionRow } from "@/lib/queries";
@@ -87,7 +88,11 @@ export function TransactionList({
                         color,
                       }}
                     >
-                      {isIncome ? (
+                      {row.categoryName ? (
+                        <span aria-hidden className="text-[15px] leading-none">
+                          {categoryEmoji(row.categoryName)}
+                        </span>
+                      ) : isIncome ? (
                         <IconArrowDown className="size-3.5" />
                       ) : (
                         <IconArrowUp className="size-3.5" />

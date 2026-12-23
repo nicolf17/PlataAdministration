@@ -5,6 +5,7 @@ import { useActionState } from "react";
 
 import { upsertBudget } from "@/app/actions/budgets";
 import { type ActionState } from "@/lib/action-utils";
+import { categoryEmoji } from "@/lib/category-emoji";
 import { AmountInput } from "@/components/amount-input";
 
 type BudgetInitial = {
@@ -53,7 +54,7 @@ export function BudgetForm({
         </label>
         {initial ? (
           <p className="input flex items-center text-muted">
-            {initial.categoryName}
+            {categoryEmoji(initial.categoryName)} {initial.categoryName}
           </p>
         ) : (
           <select
@@ -68,7 +69,7 @@ export function BudgetForm({
               .filter((category) => category.type === "EXPENSE")
               .map((category) => (
                 <option key={category.id} value={category.id}>
-                  {category.name}
+                  {categoryEmoji(category.name)} {category.name}
                 </option>
               ))}
           </select>

@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 
 import { createRule } from "@/app/actions/rules";
+import { categoryEmoji } from "@/lib/category-emoji";
 import { type ActionState } from "@/lib/action-utils";
 
 type Option = { id: string; name: string };
@@ -18,7 +19,7 @@ export function RuleForm({ expenses, incomes }: { expenses: Option[]; incomes: O
   const options = (items: Option[]) =>
     items.map((item) => (
       <option key={item.id} value={item.id}>
-        {item.name}
+        {categoryEmoji(item.name)} {item.name}
       </option>
     ));
 

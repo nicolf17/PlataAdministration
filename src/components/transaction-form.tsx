@@ -9,6 +9,7 @@ import { type ActionState } from "@/lib/action-utils";
 import { AmountInput } from "@/components/amount-input";
 import { IconPlus } from "@/components/icons";
 import { formatAmountInput, parseAmountToMinor } from "@/lib/money";
+import { categoryEmoji } from "@/lib/category-emoji";
 import { detectCategory } from "@/lib/rules";
 import type { TransactionRow } from "@/lib/queries";
 
@@ -282,7 +283,7 @@ export function TransactionForm({
               <option value="">Elegir…</option>
               {visibleCategories.map((category) => (
                 <option key={category.id} value={category.id}>
-                  {category.name}
+                  {categoryEmoji(category.name)} {category.name}
                 </option>
               ))}
             </select>

@@ -96,7 +96,7 @@ const KEYWORDS: Array<{ type: "INCOME" | "EXPENSE"; names: string[]; words: stri
 ];
 
 /** Palabra completa, con plural opcional: "bus" no aparece en "busqueda". */
-function hasWord(text: string, word: string): boolean {
+export function hasWord(text: string, word: string): boolean {
   const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp(`(^|[^a-z0-9])${escaped}(e?s)?([^a-z0-9]|$)`).test(text);
 }

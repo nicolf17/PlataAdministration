@@ -12,6 +12,7 @@ import {
   IconWallet,
 } from "@/components/icons";
 import { BalanceTrend } from "@/components/balance-trend";
+import { CategoryIcon } from "@/components/category-icon";
 import { MonthComparison } from "@/components/month-comparison";
 import { MonthPicker } from "@/components/month-picker";
 import { PageHeader } from "@/components/page-header";
@@ -177,10 +178,7 @@ export default async function DashboardPage({
                   <li key={category.id}>
                     <div className="mb-1.5 flex items-baseline justify-between gap-2">
                       <span className="flex min-w-0 items-center gap-2 text-[12px]">
-                        <span
-                          className="size-2 shrink-0 rounded-full"
-                          style={{ backgroundColor: category.color }}
-                        />
+                        <CategoryIcon name={category.name} color={category.color} />
                         <span className="truncate">{category.name}</span>
                       </span>
                       <span className="shrink-0 text-xs tabular-nums text-muted">
@@ -350,8 +348,9 @@ export default async function DashboardPage({
                 {budgets.map((budget) => (
                   <li key={budget.id}>
                     <div className="mb-1.5 flex items-baseline justify-between gap-2">
-                      <span className="truncate text-[12px]">
-                        {budget.categoryName}
+                      <span className="flex min-w-0 items-center gap-2 text-[12px]">
+                        <CategoryIcon name={budget.categoryName} color={budget.color} />
+                        <span className="truncate">{budget.categoryName}</span>
                       </span>
                       <span
                         className={`shrink-0 text-xs tabular-nums ${

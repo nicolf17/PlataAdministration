@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { DatabaseSync } from "node:sqlite";
 
 import { previousMonths } from "../src/lib/dates";
+import { categoryEmoji } from "../src/lib/category-emoji";
 import { goalProgress } from "../src/lib/goals";
 import { buildInsights, type InsightTx } from "../src/lib/insights";
 import { formatMoney, parseAmountToMinor, toMajor } from "../src/lib/money";
@@ -115,4 +116,13 @@ test("detecta la categoría por la descripción", () => {
   assert.equal(find("búsqueda").category, null);
   assert.equal(find("Farmacia").missing, "salud");
   assert.equal(find("uber", [{ pattern: "uber", categoryId: "Hogar" }]).category?.id, "Hogar");
+});
+
+test("cada categoría recibe un emoji según su nombre", () => {
+  const expected = {
+    Mercado: "🛒", Compras: "🛍️", Alimentación: "🍽️", Transporte: "🚌", Hogar: "🏠", Servicios: "💡",
+    Salud: "💊", Entretenimiento: "🎬", Ropa: "👕", Educación: "🎓", Suscripciones: "📺",
+    Salario: "💼", Mascotas: "🐾", "Sin categoría": "❔", Xyz: "🏷️",
+  };
+  for (const [name, emoji] of Object.entries(expected)) assert.equal(categoryEmoji(name), emoji, name);
 });

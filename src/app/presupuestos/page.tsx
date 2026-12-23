@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 
 import { BudgetForm } from "@/components/budget-form";
+import { CategoryIcon } from "@/components/category-icon";
 import { MonthPicker } from "@/components/month-picker";
 import { PageHeader } from "@/components/page-header";
 import { ProgressBar } from "@/components/progress-bar";
@@ -113,10 +114,7 @@ export default async function BudgetsPage({
                 <article key={budget.id} className="card p-4">
                   <div className="mb-2 flex items-baseline justify-between gap-2">
                     <span className="flex items-center gap-2 text-[13px] font-medium">
-                      <span
-                        className="size-2 rounded-full"
-                        style={{ backgroundColor: budget.color }}
-                      />
+                      <CategoryIcon name={budget.categoryName} color={budget.color} />
                       {budget.categoryName}
                     </span>
                     <span
@@ -167,10 +165,7 @@ export default async function BudgetsPage({
                 key={slice.id}
                 className="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs"
               >
-                <span
-                  className="size-2 rounded-full"
-                  style={{ backgroundColor: slice.color }}
-                />
+                <CategoryIcon name={slice.name} color={slice.color} />
                 {slice.name}
                 <span className="tabular-nums text-muted">
                   {formatMoney(slice.spentMinor)}

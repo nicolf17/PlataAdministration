@@ -1,3 +1,4 @@
+import { CategoryIcon } from "@/components/category-icon";
 import type { Insights } from "@/lib/insights";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { monthLabel } from "@/lib/dates";
@@ -43,10 +44,7 @@ export function MonthComparison({ insights }: { insights: Insights }) {
               <li key={row.id} className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="flex items-center gap-2 text-[12px]">
-                    <span
-                      className="size-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: row.color }}
-                    />
+                    <CategoryIcon name={row.name} color={row.color} />
                     <span className="truncate">{row.name}</span>
                   </p>
                   <p className="text-xs tabular-nums text-muted">

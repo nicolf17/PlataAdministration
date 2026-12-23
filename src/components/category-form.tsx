@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 
 import { createCategory } from "@/app/actions/categories";
+import { categoryEmoji } from "@/lib/category-emoji";
 import { type ActionState } from "@/lib/action-utils";
 
 type CategoryType = "EXPENSE" | "INCOME";
@@ -18,6 +19,13 @@ export function CategoryForm() {
     createCategory,
     null,
   );
+  const [name, setName] = useState("");
+  // React vacía el campo al terminar el envío; el emoji se reinicia con él.
+  const [seenState, setSeenState] = useState(state);
+  if (state !== seenState) {
+    setSeenState(state);
+    setName("");
+  }
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -51,13 +59,23 @@ export function CategoryForm() {
       </div>
 
       <div className="flex flex-col gap-2 sm:flex-row">
-        <input
-          name="name"
-          placeholder="Ej: Mascotas, Salud, Café…"
-          maxLength={30}
-          className="input flex-1"
-          required
-        />
+        <div className="relative flex-1">
+          <span
+            aria-hidden
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg leading-none"
+          >
+            {categoryEmoji(name)}
+          </span>
+          <input
+            name="name"
+            aria-label="Nombre de la categoría"
+            placeholder="Ej: Mascotas, Salud, Café…"
+            maxLength={30}
+            onChange={(event) => setName(event.target.value)}
+            className="input pl-11"
+            required
+          />
+        </div>
         <button
           type="submit"
           className="btn btn-primary w-full sm:w-auto"
