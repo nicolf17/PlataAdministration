@@ -92,9 +92,8 @@ if (categoryCount === 0) {
   console.log("[bootstrap] 4 categorías creadas");
 }
 
-const budgetCount = db
-  .prepare('SELECT count(*) AS c FROM "Budget" WHERE month = ?')
-  .get(month).c;
+// Los límites se repiten solos cada mes: solo hacen falta si no hay ninguno.
+const budgetCount = db.prepare('SELECT count(*) AS c FROM "Budget"').get().c;
 
 if (budgetCount === 0) {
   const categories = db

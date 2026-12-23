@@ -39,10 +39,7 @@ export function BudgetForm({
     >
       <input type="hidden" name="month" value={month} />
       {initial ? (
-        <>
-          <input type="hidden" name="id" value={initial.id} />
-          <input type="hidden" name="categoryId" value={initial.categoryId} />
-        </>
+        <input type="hidden" name="categoryId" value={initial.categoryId} />
       ) : null}
 
       <div>
@@ -78,7 +75,7 @@ export function BudgetForm({
 
       <div>
         <label className="label" htmlFor="budget-limit">
-          Límite del mes
+          Límite mensual
         </label>
         <AmountInput
           key={initial?.id ?? "nuevo"}

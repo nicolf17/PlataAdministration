@@ -184,6 +184,8 @@ model Transaction {
   @@index([creditCardId])
 }
 
+// Vale para `month` y los siguientes hasta la próxima fila de la categoría.
+// limitMinor 0 = sin límite desde ese mes. Ver src/lib/budgets.ts.
 model Budget {
   id         String @id @default(cuid())
   userId     String?

@@ -120,7 +120,11 @@ const TOPICS: Array<{
     items: [
       {
         q: "¿Cómo funcionan los límites?",
-        a: "Son por categoría y por mes. Desde el 80 % aparece un aviso en el Panel, y otro si te pasas. Cada mes se definen de nuevo.",
+        a: "Pones un límite por categoría y se repite cada mes hasta que lo cambies o lo quites. Desde el 80 % aparece un aviso en el Panel, y otro si te pasas.",
+      },
+      {
+        q: "Si cambio un límite, ¿se altera el historial?",
+        a: "No. El cambio vale desde el mes que estés viendo en adelante. Si editas un mes que ya pasó, solo cambia ese mes.",
       },
     ],
   },

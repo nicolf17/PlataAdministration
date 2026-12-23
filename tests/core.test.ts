@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { DatabaseSync } from "node:sqlite";
 
 import { previousMonths, todayKey } from "../src/lib/dates";
+import { effectiveBudgets } from "../src/lib/budgets";
 import { categoryEmoji } from "../src/lib/category-emoji";
 import { goalProgress } from "../src/lib/goals";
 import { buildInsights, netWorthEffect, type InsightTx } from "../src/lib/insights";
@@ -143,4 +144,18 @@ test("cada categoría recibe un emoji según su nombre", () => {
     Salario: "💼", Mascotas: "🐾", "Sin categoría": "❔", Xyz: "🏷️",
   };
   for (const [name, emoji] of Object.entries(expected)) assert.equal(categoryEmoji(name), emoji, name);
+});
+
+test("presupuestos: se repiten hasta que cambian o se quitan", () => {
+  const rows = [
+    { categoryId: "a", month: "2026-10", limitMinor: 100 },
+    { categoryId: "a", month: "2026-12", limitMinor: 150 },
+    { categoryId: "b", month: "2026-10", limitMinor: 500 },
+    { categoryId: "b", month: "2027-01", limitMinor: 0 },
+  ];
+  const at = (month: string) => effectiveBudgets(rows, month).map((r) => [r.categoryId, r.limitMinor]);
+  assert.deepEqual(at("2026-09"), []);
+  assert.deepEqual(at("2026-11"), [["b", 500], ["a", 100]]);
+  assert.deepEqual(at("2026-12"), [["b", 500], ["a", 150]]);
+  assert.deepEqual(at("2027-03"), [["a", 150]]);
 });

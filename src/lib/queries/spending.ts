@@ -1,4 +1,5 @@
 import { requireUserId } from "@/lib/auth";
+import { effectiveBudgets } from "@/lib/budgets";
 import { prisma } from "@/lib/db";
 import { monthRange } from "@/lib/dates";
 import type { CategorySlice, BudgetProgress } from "./types";
@@ -65,13 +66,12 @@ export async function getBudgetProgress(
   month: string,
   spending: CategorySlice[],
 ): Promise<BudgetProgress[]> {
-  const budgets = await prisma.budget.findMany({
-    where: { userId, month },
+  const rows = await prisma.budget.findMany({
+    where: { userId, month: { lte: month } },
     include: { category: { select: { id: true, name: true, color: true } } },
-    orderBy: { limitMinor: "desc" },
   });
 
-  return budgets.map<BudgetProgress>((budget) => {
+  return effectiveBudgets(rows, month).map<BudgetProgress>((budget) => {
     const spentMinor = spending
       .filter(
         (slice) =>

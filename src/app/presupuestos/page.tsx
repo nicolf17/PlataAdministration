@@ -2,6 +2,8 @@ import Link from "next/link";
 import { connection } from "next/server";
 
 import { BudgetForm } from "@/components/budget-form";
+import { removeBudget } from "@/app/actions/budgets";
+import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { CategoryIcon } from "@/components/category-icon";
 import { MonthPicker } from "@/components/month-picker";
 import { PageHeader } from "@/components/page-header";
@@ -21,9 +23,10 @@ export default async function BudgetsPage({
   const params = await searchParams;
   await connection();
   const month = isValidMonthKey(params.mes) ? params.mes : currentMonthKey();
+  const isPast = month < currentMonthKey();
   const data = await getBudgetPageData(month);
   const editing = params.editar
-    ? data.budgets.find((budget) => budget.id === params.editar)
+    ? data.budgets.find((budget) => budget.categoryId === params.editar)
     : undefined;
 
   const totalLimit = data.budgets.reduce((sum, b) => sum + b.limitMinor, 0);
@@ -38,7 +41,7 @@ export default async function BudgetsPage({
     <>
       <PageHeader
         title="Presupuestos"
-        description="Un límite por categoría. Si lo pasas, la recomendación te lo va a decir."
+        description="Un límite por categoría, que se repite cada mes. Te avisamos si te acercas o te pasas."
       >
         <MonthPicker month={month} basePath="/presupuestos" />
       </PageHeader>
@@ -78,6 +81,7 @@ export default async function BudgetsPage({
           </h2>
         ) : null}
         <BudgetForm
+          key={editing?.categoryId ?? "nuevo"}
           month={month}
           categories={data.categories}
           initial={
@@ -91,6 +95,11 @@ export default async function BudgetsPage({
               : undefined
           }
         />
+        <p className="mt-2 px-1 text-xs leading-relaxed text-muted">
+          {isPast
+            ? `Estás en un mes que ya pasó: los cambios quedan solo en ${monthLabel(month)}.`
+            : `Los cambios valen desde ${monthLabel(month)} en adelante. Los meses anteriores no cambian.`}
+        </p>
       </div>
 
       <section className="mt-4">
@@ -112,17 +121,29 @@ export default async function BudgetsPage({
 
               return (
                 <article key={budget.id} className="card p-4">
-                  <div className="mb-2 flex items-baseline justify-between gap-2">
-                    <span className="flex items-center gap-2 text-[13px] font-medium">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <span className="flex min-w-0 items-center gap-2 text-[13px] font-medium">
                       <CategoryIcon name={budget.categoryName} color={budget.color} />
                       {budget.categoryName}
                     </span>
+                    <span className="flex shrink-0 items-center gap-2">
                     <span
                       className={`text-[12px] font-semibold tabular-nums ${
                         over ? "text-danger" : "text-muted"
                       }`}
                     >
                       {formatPercent(budget.ratio)}
+                    </span>
+                      <ConfirmDeleteButton
+                        action={removeBudget}
+                        id={`${budget.categoryId}:${month}`}
+                        label={`Límite de ${budget.categoryName}`}
+                        description={
+                          isPast
+                            ? `Se quita solo de ${monthLabel(month)}.`
+                            : `Se quita desde ${monthLabel(month)}. Los meses anteriores y tus movimientos no cambian.`
+                        }
+                      />
                     </span>
                   </div>
 
@@ -142,7 +163,7 @@ export default async function BudgetsPage({
                           : `${formatMoney(remaining)} libres`}
                       </span>
                       <Link
-                        href={`/presupuestos?mes=${month}&editar=${budget.id}#presupuesto-form`}
+                        href={`/presupuestos?mes=${month}&editar=${budget.categoryId}#presupuesto-form`}
                         className="font-semibold text-info underline-offset-2 hover:text-info/80 hover:underline"
                       >
                         Editar
