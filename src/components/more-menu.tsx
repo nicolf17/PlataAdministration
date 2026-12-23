@@ -14,6 +14,7 @@ import {
   IconTag,
   IconWallet,
 } from "@/components/icons";
+import { NotificationToggle } from "@/components/notification-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
 
@@ -87,7 +88,10 @@ export function MoreMenu({ name, email }: { name: string; email: string }) {
             ))}
           </nav>
 
-          <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="mt-3">
+            <NotificationToggle />
+          </div>
+          <div className="mt-2 grid grid-cols-2 gap-2">
             <ThemeToggle variant="full" />
             <UserMenu />
           </div>

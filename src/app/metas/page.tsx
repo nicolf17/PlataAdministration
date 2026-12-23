@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 
 import { deleteGoal } from "@/app/actions/goals";
+import { AddButton } from "@/components/add-button";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { ContributionForm, GoalForm } from "@/components/goal-form";
 import { IconPencil } from "@/components/icons";
@@ -28,16 +29,23 @@ export default async function GoalsPage({
       <PageHeader
         title="Metas de ahorro"
         description="Aparta plata para lo que quieres. Los aportes no mueven el saldo de tus cuentas."
-      />
-
-      <GoalForm key={editing?.id ?? "nueva"} editing={editing} />
+      >
+        <AddButton
+          key={editing?.id ?? "nueva"}
+          label="Agregar meta"
+          focusName="name"
+          editingHref={editing ? "/metas" : undefined}
+        >
+          <GoalForm editing={editing} />
+        </AddButton>
+      </PageHeader>
 
       {goals.length === 0 ? (
-        <p className="card mt-4 p-8 text-center text-sm text-muted">
-          Todavía no tienes metas. Crea la primera arriba.
+        <p className="card p-8 text-center text-sm text-muted">
+          Todavía no tienes metas. Crea la primera con «Agregar meta».
         </p>
       ) : (
-        <div className="mt-4 grid gap-3 lg:grid-cols-2">
+        <div className="grid gap-3 lg:grid-cols-2">
           {goals.map((goal) => (
             <article key={goal.id} className="card min-w-0 p-4">
               <div className="mb-3 flex items-start justify-between gap-3">
@@ -51,7 +59,8 @@ export default async function GoalsPage({
                 </div>
                 <div className="flex shrink-0 gap-2">
                 <Link
-                  href={`/metas?editar=${goal.id}#meta-form`}
+                  href={`/metas?editar=${goal.id}`}
+                  scroll={false}
                   aria-label={`Editar ${goal.name}`}
                   title={`Editar ${goal.name}`}
                   className="icon-btn icon-btn-edit"

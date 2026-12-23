@@ -3,16 +3,16 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 
-import { FormStatus } from "@/components/alert";
+import { Alert, FormStatus } from "@/components/alert";
 import { createTransaction, updateTransaction } from "@/app/actions/transactions";
 import { AmountInput } from "@/components/amount-input";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import type { MovementDraft } from "@/components/new-movement-button";
 import { notify } from "@/components/notice";
 import { PayerOptions } from "@/components/payer-options";
 import { useFormAction } from "@/components/use-form-action";
-import { IconPlus } from "@/components/icons";
+import { IconCopy, IconPlus } from "@/components/icons";
 import { todayKey } from "@/lib/dates";
-import { formatAmountInput } from "@/lib/money";
 import { categoryEmoji } from "@/lib/category-emoji";
 import { detectCategory } from "@/lib/rules";
 
@@ -52,9 +52,12 @@ export function TransactionForm({
   cards,
   categories,
   rules,
-  initialType = "EXPENSE",
+  draft,
+  savedMessage,
   editing = null,
   onSaved,
+  onSavedAndNew,
+  onRepeat,
   onClose,
   onDelete,
 }: {
@@ -62,26 +65,35 @@ export function TransactionForm({
   cards: CardOption[];
   categories: CategoryOption[];
   rules: Array<{ pattern: string; categoryId: string }>;
-  initialType?: TxType;
+  /** Valores con los que arranca uno nuevo. */
+  draft?: MovementDraft;
+  /** Confirma el anterior cuando se registran varios seguidos. */
+  savedMessage?: string;
   editing?: MovementEdit | null;
   onSaved: () => void;
+  onSavedAndNew?: (draft: MovementDraft, message: string) => void;
+  onRepeat?: (draft: MovementDraft) => void;
   onClose: () => void;
   onDelete?: (id: string) => Promise<void>;
 }) {
   const [confirming, setConfirming] = useState(false);
   const action = editing ? updateTransaction : createTransaction;
-  const { state, pending, formRef, formProps } = useFormAction(action, (saved) => {
+  const { state, pending, formRef, formProps } = useFormAction(action, (saved, sent) => {
+    if (sent.has("another") && onSavedAndNew) {
+      // Al anotar varios seguidos suelen ser del mismo día y tipo.
+      const type = sent.get("type") === "INCOME" ? "INCOME" : "EXPENSE";
+      onSavedAndNew({ type, date: String(sent.get("date")) }, saved.message);
+      return;
+    }
     notify(saved);
     onSaved();
   });
+  const initial = editing ?? draft;
   const uid = useId();
-  const initialTypeResolved: TxType =
-    initialType === "INCOME" ? "INCOME" : "EXPENSE";
-  const initialTypeValue: TxType = editing ? editing.type : initialTypeResolved;
-  const [type, setType] = useState<TxType>(initialTypeValue);
-  const [description, setDescription] = useState(editing?.description ?? "");
+  const [type, setType] = useState<TxType>(initial?.type ?? "EXPENSE");
+  const [description, setDescription] = useState(initial?.description ?? "");
   // Lo que la persona eligió a mano; mientras sea null manda la detección.
-  const [manualCategory, setManualCategory] = useState(editing?.categoryId ?? null);
+  const [manualCategory, setManualCategory] = useState(initial?.categoryId ?? null);
   // Ya no se crean transferencias; las que existen se pueden seguir editando.
   const types = TYPES.filter(
     (option) => option.value !== "TRANSFER" || editing?.type === "TRANSFER",
@@ -124,6 +136,12 @@ export function TransactionForm({
         </button>
       </div>
 
+      {savedMessage ? (
+        <Alert tone="success" className="mb-3">
+          {savedMessage} Agrega el siguiente.
+        </Alert>
+      ) : null}
+
       <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl border border-line bg-inset p-1">
         {types.map((option) => (
           <button
@@ -153,7 +171,9 @@ export function TransactionForm({
           <AmountInput
             id={`${uid}-amount`}
             name="amount"
-            defaultValue={editing ? formatAmountInput(String(editing.amountMinor)) : undefined}
+            defaultValue={initial?.amountMinor}
+            // El siguiente formulario (varios seguidos) arranca en el monto.
+            autoFocus={savedMessage !== undefined}
             placeholder="0"
             enterKeyHint="next"
             className="input pl-8 text-2xl font-semibold tabular-nums"
@@ -169,7 +189,7 @@ export function TransactionForm({
         <input
           id={`${uid}-description`}
           name="description"
-          defaultValue={editing?.description ?? ""}
+          defaultValue={initial?.description ?? ""}
           onChange={(event) => setDescription(event.target.value)}
           placeholder="Ej: Uber, gasolina, mercado…"
           maxLength={80}
@@ -190,7 +210,7 @@ export function TransactionForm({
             id={`${uid}-date`}
             name="date"
             type="date"
-            defaultValue={editing?.date ?? todayKey()}
+            defaultValue={initial?.date ?? todayKey()}
             className="input w-full min-w-0"
             required
           />
@@ -243,7 +263,7 @@ export function TransactionForm({
           name="payer"
           className="input"
           key={type}
-          defaultValue={editing?.payer ?? ""}
+          defaultValue={initial?.payer ?? ""}
           required
         >
           <PayerOptions accounts={accounts} cards={type === "INCOME" ? [] : cards} />
@@ -299,6 +319,35 @@ export function TransactionForm({
               ? "Guardar cambios"
               : "Agregar movimiento"}
         </button>
+        {editing ? null : (
+          <button
+            type="submit"
+            name="another"
+            value="1"
+            className="btn btn-soft mt-2 w-full"
+            disabled={pending}
+          >
+            Guardar y agregar otro
+          </button>
+        )}
+        {editing && editing.type !== "TRANSFER" && onRepeat ? (
+          <button
+            type="button"
+            onClick={() =>
+              onRepeat({
+                type: editing.type === "INCOME" ? "INCOME" : "EXPENSE",
+                amountMinor: editing.amountMinor,
+                description: editing.description,
+                categoryId: editing.categoryId,
+                payer: editing.payer,
+              })
+            }
+            className="btn btn-soft mt-2 w-full"
+          >
+            <IconCopy className="size-4" />
+            Repetir con fecha de hoy
+          </button>
+        ) : null}
 
         <p className="mt-2 text-xs leading-relaxed text-muted">
           {editing

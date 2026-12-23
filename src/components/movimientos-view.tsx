@@ -8,6 +8,7 @@ import { deleteTransaction } from "@/app/actions/transactions";
 import { MonthPicker } from "@/components/month-picker";
 import { FormDialog } from "@/components/form-dialog";
 import { IconClose, IconSearch } from "@/components/icons";
+import { openNewMovement } from "@/components/new-movement-button";
 import { notify } from "@/components/notice";
 import { PageHeader } from "@/components/page-header";
 import { TransactionForm } from "@/components/transaction-form";
@@ -53,6 +54,8 @@ type MovimientosViewProps = {
   rules: Array<{ pattern: string; categoryId: string }>;
   /** Búsqueda en todos los meses (?q=), vacía si se está viendo un mes. */
   globalSearch: string;
+  /** Método de pago elegido: "cash", "account:id", "card:id" o vacío. */
+  method: string;
   editing?: MovementEdit | null;
 };
 
@@ -66,6 +69,7 @@ export function MovimientosView({
   categories,
   rules,
   globalSearch,
+  method,
   editing,
 }: MovimientosViewProps) {
   const [transactions, setTransactions] = useState<TransactionRow[]>(rows);
@@ -92,8 +96,16 @@ export function MovimientosView({
     setSearch(globalSearch);
   }
 
-  const filters = `${filterValue ? `&tipo=${filterValue}` : ""}${category ? `&categoria=${category.id}` : ""}`;
-  const query = `mes=${month}${filters}${globalSearch ? `&q=${encodeURIComponent(globalSearch)}` : ""}`;
+  const current = { tipo: filterValue, categoria: category?.id ?? "", metodo: method, q: globalSearch };
+  /** Parámetros de la URL, con algún filtro cambiado (vacío = quitarlo). */
+  const paramsWith = (change: Partial<typeof current> = {}) =>
+    Object.entries({ ...current, ...change })
+      .filter(([, value]) => value)
+      .map(([key, value]) => `&${key}=${encodeURIComponent(value)}`)
+      .join("");
+  const hrefWith = (change?: Partial<typeof current>) =>
+    `/movimientos?mes=${month}${paramsWith(change)}`;
+  const query = `mes=${month}${paramsWith()}`;
   const backHref = `/movimientos?${query}`;
   const term = search.trim();
   const visible = term ? transactions.filter((row) => matchesSearch(row, term)) : transactions;
@@ -101,12 +113,12 @@ export function MovimientosView({
   function clearSearch() {
     setSearch("");
     searchRef.current?.focus();
-    if (globalSearch) router.push(`/movimientos?mes=${month}${filters}`);
+    if (globalSearch) router.push(hrefWith({ q: "" }));
   }
 
   function searchAllMonths(event: FormEvent) {
     event.preventDefault();
-    if (term) router.push(`/movimientos?mes=${month}${filters}&q=${encodeURIComponent(term)}`);
+    if (term) router.push(hrefWith({ q: term }));
   }
 
   const handleDelete = async (id: string) => {
@@ -140,7 +152,7 @@ export function MovimientosView({
         title="Movimientos"
         description="Registra lo que entra y lo que sale. Con o sin tarjeta."
       >
-        <MonthPicker month={month} basePath="/movimientos" query={filters} />
+        <MonthPicker month={month} basePath="/movimientos" query={paramsWith({ q: "" })} />
       </PageHeader>
 
       {editing ? (
@@ -157,6 +169,10 @@ export function MovimientosView({
             rules={rules}
             editing={editing}
             onSaved={() => router.replace(backHref)}
+            onRepeat={(draft) => {
+              router.replace(backHref);
+              openNewMovement(draft);
+            }}
             onClose={() => router.replace(backHref)}
             onDelete={async (id) => {
               await handleDelete(id);
@@ -204,19 +220,19 @@ export function MovimientosView({
       </form>
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <div className="card col-span-2 p-3 sm:col-span-1">
+        <div className="card hidden p-3 sm:block">
           <p className="text-xs uppercase tracking-wider text-muted">Movimientos</p>
           <p className="mt-1 text-lg font-semibold tabular-nums">{visible.length}</p>
         </div>
         <div className="card p-3">
           <p className="text-xs uppercase tracking-wider text-muted">Ingresos</p>
-          <p className="mt-1 text-lg font-semibold tabular-nums text-accent">
+          <p className="mt-0.5 truncate text-base font-semibold tabular-nums sm:mt-1 sm:text-lg text-accent">
             {formatMoney(incomeSum)}
           </p>
         </div>
         <div className="card p-3">
           <p className="text-xs uppercase tracking-wider text-muted">Gastos</p>
-          <p className="mt-1 text-lg font-semibold tabular-nums text-danger">
+          <p className="mt-0.5 truncate text-base font-semibold tabular-nums sm:mt-1 sm:text-lg text-danger">
             {formatMoney(expenseSum)}
           </p>
         </div>
@@ -228,9 +244,7 @@ export function MovimientosView({
           return (
             <Link
               key={filter.value}
-              href={`/movimientos?mes=${month}${filter.value ? `&tipo=${filter.value}` : ""}${
-                globalSearch ? `&q=${encodeURIComponent(globalSearch)}` : ""
-              }`}
+              href={hrefWith({ tipo: filter.value, categoria: "" })}
               className={`rounded-full border px-4 py-2 text-[13px] font-medium transition-colors ${
                 active
                   ? "border-accent bg-accent-soft font-semibold text-accent"
@@ -242,9 +256,31 @@ export function MovimientosView({
           );
         })}
 
+        <select
+          value={method}
+          onChange={(event) => router.push(hrefWith({ metodo: event.target.value }))}
+          aria-label="Filtrar por método de pago"
+          className={`h-[2.4rem] min-w-0 max-w-full truncate rounded-full border bg-surface px-3 text-[13px] font-medium max-sm:w-full ${
+            method ? "border-accent font-semibold text-accent" : "border-line-strong text-foreground"
+          }`}
+        >
+          <option value="">Todos los métodos</option>
+          <option value="cash">Efectivo</option>
+          {accounts.map((account) => (
+            <option key={account.id} value={`account:${account.id}`}>
+              {account.name}
+            </option>
+          ))}
+          {cards.map((card) => (
+            <option key={card.id} value={`card:${card.id}`}>
+              {card.name}
+            </option>
+          ))}
+        </select>
+
         {category ? (
           <Link
-            href={`/movimientos?mes=${month}`}
+            href={hrefWith({ categoria: "" })}
             className="ml-1 inline-flex items-center gap-1.5 rounded-full border border-warning/40 bg-warning/10 px-3 py-1.5 text-xs font-medium text-warning"
           >
             Categoría: {category.name}
@@ -254,7 +290,7 @@ export function MovimientosView({
 
         {globalSearch ? (
           <Link
-            href={`/movimientos?mes=${month}${filters}`}
+            href={hrefWith({ q: "" })}
             className="ml-1 inline-flex min-w-0 items-center gap-1.5 rounded-full border border-warning/40 bg-warning/10 px-3 py-1.5 text-xs font-medium text-warning"
           >
             <span className="truncate">Todos los meses: «{globalSearch}»</span>
@@ -267,6 +303,7 @@ export function MovimientosView({
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-sm font-semibold first-letter:uppercase">
             {globalSearch ? "Resultados" : monthLabel(month)}
+            <span className="font-normal text-muted sm:hidden"> · {visible.length}</span>
           </h2>
           {/* Descarga el mes completo, sin importar el filtro. */}
           {globalSearch ? null : (
@@ -283,7 +320,13 @@ export function MovimientosView({
           rows={visible}
           query={query}
           showYear={Boolean(globalSearch)}
-          emptyText={term ? `Nada coincide con «${term}».` : undefined}
+          emptyText={
+            term
+              ? `Nada coincide con «${term}».`
+              : method || filterValue || category
+                ? "No hay movimientos con estos filtros."
+                : undefined
+          }
           onDelete={handleDelete}
         />
         {globalSearch && rows.length === MAX_RESULTS ? (

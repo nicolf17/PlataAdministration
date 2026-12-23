@@ -104,6 +104,12 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   return user;
 });
 
+/** Sesión de la cookie. Usar después de `requireUserId`, que la valida contra la base. */
+export async function currentSid(): Promise<string | null> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  return token ? ((await verifySessionToken(token))?.sid ?? null) : null;
+}
+
 /** Sin terminar el asistente inicial solo se puede usar el asistente (`onboarding`). */
 export async function requireUserId({ onboarding = false } = {}): Promise<string> {
   const user = await getSessionUser();

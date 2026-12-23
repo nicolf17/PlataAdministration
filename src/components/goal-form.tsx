@@ -1,11 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-
 import { FormStatus } from "@/components/alert";
 import { addContribution, saveGoal } from "@/app/actions/goals";
+import { useCloseForm } from "@/components/add-button";
 import { AmountInput } from "@/components/amount-input";
 import { notify } from "@/components/notice";
 import { useFormAction } from "@/components/use-form-action";
@@ -15,24 +12,17 @@ export function GoalForm({
 }: {
   editing?: { id: string; name: string; targetMinor: number; targetDate: string | null };
 }) {
+  const close = useCloseForm();
   const { state, pending, formRef, formProps } = useFormAction(saveGoal, (saved) => {
-    // Al editar, el formulario se cierra y no alcanza a mostrar el mensaje.
-    if (editing) notify(saved);
+    notify(saved);
+    close();
   });
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!state?.ok) return;
-    if (editing) router.replace("/metas");
-    // `editing` cambia de identidad con cada refresh; solo importa el resultado.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, router]);
 
   return (
-    <form id="meta-form" ref={formRef} {...formProps} className="card scroll-mt-20 p-4">
+    <form ref={formRef} {...formProps} className="p-4 sm:p-5">
       <input type="hidden" name="id" value={editing?.id ?? ""} />
       <h2 className="mb-3 text-sm font-semibold">{editing ? "Editar meta" : "Nueva meta"}</h2>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3">
         <div className="min-w-0">
           <label className="label" htmlFor="goal-name">
             Nombre
@@ -73,17 +63,15 @@ export function GoalForm({
           />
         </div>
       </div>
-      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-        <button type="submit" className="btn btn-primary" disabled={pending}>
+      {state?.ok ? null : <FormStatus state={state} className="mt-3" />}
+      <div className="mt-4 flex gap-2">
+        <button type="button" onClick={close} className="btn btn-ghost flex-1">
+          Cancelar
+        </button>
+        <button type="submit" className="btn btn-primary flex-1" disabled={pending}>
           {pending ? "Guardando…" : editing ? "Guardar cambios" : "Crear meta"}
         </button>
-        {editing ? (
-          <Link href="/metas" className="btn btn-ghost">
-            Cancelar
-          </Link>
-        ) : null}
       </div>
-      <FormStatus state={state} className="mt-3" />
     </form>
   );
 }

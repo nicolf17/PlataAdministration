@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ComponentProps } from "react";
 
 import { FormDialog } from "@/components/form-dialog";
-import { OPEN_FORM_EVENT } from "@/components/new-movement-button";
+import { OPEN_FORM_EVENT, openNewMovement, type MovementDraft } from "@/components/new-movement-button";
 import { TransactionForm } from "@/components/transaction-form";
 
 type Props = Pick<
@@ -16,19 +16,24 @@ type Props = Pick<
 export function NewMovementDialog(props: Props) {
   const pathname = usePathname();
   // Cada apertura arranca un formulario limpio.
-  const [form, setForm] = useState<{ id: number; type: "INCOME" | "EXPENSE" } | null>(null);
+  const [form, setForm] = useState<{
+    id: number;
+    draft: MovementDraft;
+    /** Mensaje del que se acaba de guardar con «Guardar y agregar otro». */
+    saved?: string;
+  } | null>(null);
 
   useEffect(() => {
-    const open = () => {
+    const open = (draft?: MovementDraft) => {
       // Con el filtro Ingresos puesto, lo natural es registrar un ingreso.
       const type =
         new URLSearchParams(window.location.search).get("tipo") === "INCOME" ? "INCOME" : "EXPENSE";
-      setForm((previous) => ({ id: (previous?.id ?? 0) + 1, type }));
+      setForm((previous) => ({ id: (previous?.id ?? 0) + 1, draft: { type, ...draft } }));
     };
     const onRequest = (event: Event) => {
       // Le avisa al botón que no hace falta navegar.
       event.preventDefault();
-      open();
+      open((event as CustomEvent<MovementDraft | undefined>).detail ?? undefined);
     };
     window.addEventListener(OPEN_FORM_EVENT, onRequest);
     return () => window.removeEventListener(OPEN_FORM_EVENT, onRequest);
@@ -40,7 +45,7 @@ export function NewMovementDialog(props: Props) {
       const { hash, search, pathname: path } = window.location;
       if (hash !== "#nuevo") return;
       window.history.replaceState(null, "", path + search);
-      window.dispatchEvent(new Event(OPEN_FORM_EVENT, { cancelable: true }));
+      openNewMovement();
     };
     sync();
     window.addEventListener("hashchange", sync);
@@ -58,8 +63,16 @@ export function NewMovementDialog(props: Props) {
   const close = () => setForm(null);
 
   return (
-    <FormDialog key={form.id} open onClose={close} label="Nuevo movimiento" focusName="amount">
-      <TransactionForm {...props} initialType={form.type} onSaved={close} onClose={close} />
+    <FormDialog open onClose={close} label="Nuevo movimiento" focusName="amount">
+      <TransactionForm
+        key={form.id}
+        {...props}
+        draft={form.draft}
+        savedMessage={form.saved}
+        onSaved={close}
+        onSavedAndNew={(draft, saved) => setForm({ id: form.id + 1, draft, saved })}
+        onClose={close}
+      />
     </FormDialog>
   );
 }

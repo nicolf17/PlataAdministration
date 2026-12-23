@@ -4,10 +4,11 @@ import { prisma } from "@/lib/db";
 import { monthRange } from "@/lib/dates";
 import type { CategorySlice, BudgetProgress } from "./types";
 
-export async function getCategorySpending(month: string) {
+/** `owner`: para tareas sin sesión, como los avisos diarios. */
+export async function getCategorySpending(month: string, owner?: string) {
   const { start, end } = monthRange(month);
 
-  const userId = await requireUserId();
+  const userId = owner ?? (await requireUserId());
 
   const txs = await prisma.transaction.findMany({
     where: {

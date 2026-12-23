@@ -1,4 +1,4 @@
-const CACHE = "plata-static-v10";
+const CACHE = "plata-static-v11";
 const OFFLINE = "/offline.html";
 const PRECACHE = [
   OFFLINE,
@@ -121,4 +121,43 @@ self.addEventListener("fetch", (event) => {
       }),
     );
   }
+});
+
+// Avisos del celular: los manda src/lib/push.ts.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    // Contenido ilegible: se muestra igual un aviso genérico, el navegador lo exige.
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title || "Plata", {
+      body: data.body || "",
+      tag: data.tag,
+      icon: "/icons/icon-192.png",
+      lang: "es",
+      data: { url: data.url || "/" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || "/", self.location.origin).href;
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const client of windows) {
+        try {
+          await client.focus();
+          await client.navigate(url);
+          return;
+        } catch {
+          // Esa ventana no se puede controlar: se prueba otra o se abre una nueva.
+        }
+      }
+      await self.clients.openWindow(url);
+    })(),
+  );
 });

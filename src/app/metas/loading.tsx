@@ -1,5 +1,5 @@
-import { SettingsPageSkeleton } from "@/components/skeletons";
+import { CardsPageSkeleton } from "@/components/skeletons";
 
 export default function Loading() {
-  return <SettingsPageSkeleton />;
+  return <CardsPageSkeleton />;
 }

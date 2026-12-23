@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { AddButton } from "@/components/add-button";
 import { BudgetForm } from "@/components/budget-form";
 import { removeBudget } from "@/app/actions/budgets";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
@@ -75,43 +76,32 @@ export default async function BudgetsPage({
         />
       </div>
 
-      <div className="mt-4">
-        {editing ? (
-          <h2 className="mb-2 text-sm font-semibold">
-            Editar límite de {editing.categoryName}
-          </h2>
-        ) : null}
-        <BudgetForm
-          key={editing?.categoryId ?? "nuevo"}
-          month={month}
-          categories={data.categories}
-          initial={
-            editing
-              ? {
-                  id: editing.id,
-                  categoryId: editing.categoryId,
-                  categoryName: editing.categoryName,
-                  limitMinor: editing.limitMinor,
-                }
-              : undefined
-          }
-        />
-        <p className="mt-2 px-1 text-xs leading-relaxed text-muted">
-          {isPast
-            ? `Estás en un mes que ya pasó: los cambios quedan solo en ${monthLabel(month)}.`
-            : `Los cambios valen desde ${monthLabel(month)} en adelante. Los meses anteriores no cambian.`}
-        </p>
-      </div>
-
       <section className="mt-4">
-        <h2 className="mb-2 text-sm font-semibold">
-          Límites de {monthLabel(month)}
-        </h2>
+        <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-sm font-semibold">Límites de {monthLabel(month)}</h2>
+          <AddButton
+            key={editing?.categoryId ?? "nuevo"}
+            label="Agregar límite"
+            focusName={editing ? "limit" : "categoryId"}
+            editingHref={editing ? `/presupuestos?mes=${month}` : undefined}
+          >
+            <BudgetForm
+              month={month}
+              categories={data.categories}
+              initial={editing}
+              hint={
+                isPast
+                  ? `Estás en un mes que ya pasó: los cambios quedan solo en ${monthLabel(month)}.`
+                  : `Los cambios valen desde ${monthLabel(month)} en adelante. Los meses anteriores no cambian.`
+              }
+            />
+          </AddButton>
+        </div>
 
         {data.budgets.length === 0 ? (
           <div className="card p-8 text-center">
             <p className="text-sm text-muted">
-              Todavía no hay presupuestos para este mes. Crea el primero arriba.
+              Todavía no hay presupuestos para este mes. Crea el primero con «Agregar límite».
             </p>
           </div>
         ) : (
@@ -136,7 +126,8 @@ export default async function BudgetsPage({
                       {formatPercent(budget.ratio)}
                     </span>
                       <Link
-                        href={`/presupuestos?mes=${month}&editar=${budget.categoryId}#presupuesto-form`}
+                        href={`/presupuestos?mes=${month}&editar=${budget.categoryId}`}
+                        scroll={false}
                         aria-label={`Editar límite de ${budget.categoryName}`}
                         title="Editar límite"
                         className="icon-btn icon-btn-edit"

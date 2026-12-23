@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
-
 import { FormStatus } from "@/components/alert";
 import { upsertBudget } from "@/app/actions/budgets";
 import { categoryEmoji } from "@/lib/category-emoji";
+import { useCloseForm } from "@/components/add-button";
 import { AmountInput } from "@/components/amount-input";
+import { notify } from "@/components/notice";
 import { useFormAction } from "@/components/use-form-action";
 
 type BudgetInitial = {
@@ -19,21 +19,30 @@ type BudgetFormProps = {
   month: string;
   categories: Array<{ id: string; name: string; parentId: string | null; type?: string }>;
   initial?: BudgetInitial;
+  /** Desde cuándo vale el cambio. */
+  hint: string;
 };
 
 export function BudgetForm({
   month,
   categories,
   initial,
+  hint,
 }: BudgetFormProps) {
-  const { state, pending, formRef, formProps } = useFormAction(upsertBudget);
+  const close = useCloseForm();
+  const { state, pending, formRef, formProps } = useFormAction(upsertBudget, (saved) => {
+    notify(saved);
+    close();
+  });
 
   return (
     <form
-      id="presupuesto-form"
       ref={formRef} {...formProps}
-      className="card grid scroll-mt-20 gap-3 p-4 sm:grid-cols-[1fr_9rem_auto] sm:items-end"
+      className="grid gap-3 p-4 sm:p-5"
     >
+      <h2 className="text-sm font-semibold">
+        {initial ? "Editar límite" : "Nuevo límite"}
+      </h2>
       <input type="hidden" name="month" value={month} />
       {initial ? (
         <input type="hidden" name="categoryId" value={initial.categoryId} />
@@ -85,29 +94,17 @@ export function BudgetForm({
         />
       </div>
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <button
-          type="submit"
-          className="btn btn-primary w-full sm:w-auto"
-          disabled={pending}
-        >
-          {pending
-            ? "Guardando…"
-            : initial
-              ? "Actualizar límite"
-              : "Guardar límite"}
-        </button>
-        {initial ? (
-          <Link
-            href={`/presupuestos?mes=${month}`}
-            className="btn btn-ghost w-full sm:w-auto"
-          >
-            Cancelar
-          </Link>
-        ) : null}
-      </div>
+      <p className="text-xs leading-relaxed text-muted">{hint}</p>
+      {state?.ok ? null : <FormStatus state={state} />}
 
-      <FormStatus state={state} className="sm:col-span-3" />
+      <div className="flex gap-2">
+        <button type="button" onClick={close} className="btn btn-ghost flex-1">
+          Cancelar
+        </button>
+        <button type="submit" className="btn btn-primary flex-1" disabled={pending}>
+          {pending ? "Guardando…" : "Guardar límite"}
+        </button>
+      </div>
     </form>
   );
 }

@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 
 import { deleteRecurring, saveRecurring } from "@/app/actions/recurring";
+import { AddButton } from "@/components/add-button";
 import { CategoryIcon } from "@/components/category-icon";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { EditButton } from "@/components/edit-button";
@@ -26,14 +27,13 @@ export default async function RecurringPage() {
       <PageHeader
         title="Gastos fijos"
         description="Lo que pagas todos los meses. Se registra solo el día que elijas."
-      />
+      >
+        <AddButton label="Agregar gasto fijo" focusName="description">
+          <RecurringForm {...options} />
+        </AddButton>
+      </PageHeader>
 
-      <RecurringForm {...options} />
-      <p className="mt-2 px-1 text-xs leading-relaxed text-muted">
-        Si el día ya pasó, empieza el mes que viene. En meses más cortos, el 31 cae el último día.
-      </p>
-
-      <section className="card mt-4 p-4">
+      <section className="card p-4">
         <div className="mb-2 flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold">Tus gastos fijos</h2>
           {items.length > 0 ? (
@@ -42,7 +42,7 @@ export default async function RecurringPage() {
         </div>
         {items.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted">
-            Todavía no tienes gastos fijos. Agrega el primero arriba.
+            Todavía no tienes gastos fijos. Usa «Agregar gasto fijo» para el primero.
           </p>
         ) : (
           <ul className="divide-y divide-line/60">

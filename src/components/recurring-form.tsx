@@ -4,7 +4,9 @@ import { useId } from "react";
 
 import { FormStatus } from "@/components/alert";
 import { saveRecurring } from "@/app/actions/recurring";
+import { useCloseForm } from "@/components/add-button";
 import { AmountInput } from "@/components/amount-input";
+import { notify } from "@/components/notice";
 import { PayerOptions } from "@/components/payer-options";
 import { useFormAction } from "@/components/use-form-action";
 import { categoryEmoji } from "@/lib/category-emoji";
@@ -115,18 +117,30 @@ export function RecurringFields({ accounts, cards, categories, initial }: Fields
 }
 
 export function RecurringForm(props: Omit<FieldsProps, "initial">) {
-  const { state, pending, formRef, formProps } = useFormAction(saveRecurring);
+  const close = useCloseForm();
+  const { state, pending, formRef, formProps } = useFormAction(saveRecurring, (saved) => {
+    notify(saved);
+    close();
+  });
 
   return (
-    <form ref={formRef} {...formProps} className="card p-4">
+    <form ref={formRef} {...formProps} className="p-4 sm:p-5">
       <h2 className="mb-3 text-sm font-semibold">Nuevo gasto fijo</h2>
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid gap-3">
         <RecurringFields {...props} />
       </div>
-      <button type="submit" className="btn btn-primary mt-3 w-full sm:w-auto" disabled={pending}>
-        {pending ? "Guardando…" : "Agregar gasto fijo"}
-      </button>
-      <FormStatus state={state} className="mt-3" />
+      <p className="mt-3 text-xs leading-relaxed text-muted">
+        Si el día ya pasó, empieza el mes que viene. En meses más cortos, el 31 cae el último día.
+      </p>
+      {state?.ok ? null : <FormStatus state={state} className="mt-3" />}
+      <div className="mt-4 flex gap-2">
+        <button type="button" onClick={close} className="btn btn-ghost flex-1">
+          Cancelar
+        </button>
+        <button type="submit" className="btn btn-primary flex-1" disabled={pending}>
+          {pending ? "Guardando…" : "Guardar"}
+        </button>
+      </div>
     </form>
   );
 }

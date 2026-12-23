@@ -63,6 +63,10 @@ const TOPICS: Array<{
         a: "Toca «Nuevo» (abajo en el celular, en el menú lateral en el computador): se abre sobre la pantalla en la que estés. Elige Gasto o Ingreso, escribe el monto y la descripción, y di con qué pagaste o dónde entró la plata.",
       },
       {
+        q: "¿Cómo registro varios o repito uno?",
+        a: "«Guardar y agregar otro» deja listo el siguiente. Para repetir uno que ya hiciste, tócale el lápiz y usa «Repetir con fecha de hoy».",
+      },
+      {
         q: "¿Cómo se elige la categoría?",
         a: "Se detecta por la descripción: «Uber» o «gasolina» van a Transporte, si tienes esa categoría. Si no acierta, cámbiala a mano. Es obligatoria para guardar.",
       },
@@ -72,7 +76,7 @@ const TOPICS: Array<{
       },
       {
         q: "¿Cómo busco un movimiento?",
-        a: "En Movimientos, escribe el nombre, la categoría o el monto. Filtra el mes que ves; con «Buscar en todos los meses» revisa todo tu historial.",
+        a: "En Movimientos, escribe el nombre, la categoría o el monto. Filtra el mes que ves; con «Buscar en todos los meses» revisa todo tu historial. También puedes filtrar por método de pago.",
       },
       {
         q: "¿Puedo llevar mis movimientos a Excel?",
@@ -194,6 +198,10 @@ const TOPICS: Array<{
       {
         q: "¿Y si olvido mi contraseña?",
         a: "En la pantalla de ingreso toca «¿Olvidaste tu contraseña?». Te llega un código al correo para poner una nueva.",
+      },
+      {
+        q: "¿Cómo recibo avisos en el celular?",
+        a: "En «Más» (o en el menú lateral), toca «Activar avisos». Llegan en la mañana: tres días antes de pagar una tarjeta y el mismo día, y cuando un presupuesto llega al 80 % o se pasa. En iPhone, primero agrega Plata a la pantalla de inicio.",
       },
       {
         q: "¿Cómo cambio entre modo claro y oscuro?",

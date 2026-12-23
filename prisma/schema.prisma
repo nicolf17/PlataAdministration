@@ -55,6 +55,8 @@ model User {
   sessions       Session[]
   recurring      RecurringExpense[]
   passwordReset  PasswordReset?
+  push           PushSubscription[]
+  sentNotices    SentNotice[]
 }
 
 model Session {
@@ -66,7 +68,8 @@ model Session {
 
   @@index([expiresAt])
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  push PushSubscription[]
 }
 
 // Registro pendiente: existe solo entre "pedí el código" y "confirmé el código".
@@ -283,4 +286,33 @@ model PasswordReset {
   windowStart DateTime
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Dispositivo que recibe avisos. Va atado a la sesión: al cerrarla deja de
+// recibirlos. Ver src/lib/push.ts.
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  sid       String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session Session @relation(fields: [sid], references: [sid], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Avisos ya mandados, para no repetirlos. Ver src/lib/send-notices.ts.
+model SentNotice {
+  id        String   @id @default(cuid())
+  userId    String
+  key       String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
 }

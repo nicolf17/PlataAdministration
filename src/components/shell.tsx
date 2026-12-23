@@ -7,6 +7,7 @@ import { BottomNav, NavLinks } from "@/components/nav-links";
 import { NewMovementButton } from "@/components/new-movement-button";
 import { NewMovementDialog } from "@/components/new-movement-dialog";
 import { NoticeHost } from "@/components/notice";
+import { NotificationToggle, PushSync } from "@/components/notification-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
 import { getTransactionFormData } from "@/lib/queries";
@@ -58,6 +59,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh md:flex">
       <NoticeHost />
+      <PushSync />
       <Suspense fallback={null}>
         <NewMovement />
       </Suspense>
@@ -89,6 +91,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
             Solo tú ves tus datos.
           </p>
           <div className="space-y-2">
+            <NotificationToggle />
             <ThemeToggle variant="full" />
             <UserMenu />
           </div>

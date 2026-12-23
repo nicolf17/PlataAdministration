@@ -20,12 +20,12 @@ import { type ActionState } from "@/lib/action-utils";
 export function useFormAction(
   action: (state: ActionState, formData: FormData) => Promise<ActionState>,
   /** Corre apenas se guardó, aunque el formulario desaparezca con la actualización. */
-  onSuccess?: (state: NonNullable<ActionState>) => void,
+  onSuccess?: (state: NonNullable<ActionState>, formData: FormData) => void,
 ) {
   const [state, run, pending] = useActionState<ActionState, FormData>(async (prev, formData) => {
     try {
       const result = await action(prev, formData);
-      if (result?.ok) onSuccess?.(result);
+      if (result?.ok) onSuccess?.(result, formData);
       return result;
     } catch (error) {
       // Lo demás (redirecciones, versión vieja de la app) lo maneja Next.

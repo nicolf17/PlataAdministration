@@ -8,12 +8,28 @@ import { IconPlus } from "@/components/icons";
 /** Pide abrir «Nuevo movimiento». Quien la atiende la cancela con preventDefault. */
 export const OPEN_FORM_EVENT = "plata:nuevo-movimiento";
 
+/** Con qué datos arranca el formulario, por ejemplo al repetir un movimiento. */
+export type MovementDraft = {
+  type?: "INCOME" | "EXPENSE";
+  amountMinor?: number;
+  description?: string;
+  date?: string;
+  categoryId?: string | null;
+  payer?: string;
+};
+
+/** Abre «Nuevo movimiento». Devuelve false si la ventana todavía no cargó. */
+export function openNewMovement(draft?: MovementDraft): boolean {
+  return !window.dispatchEvent(
+    new CustomEvent<MovementDraft | undefined>(OPEN_FORM_EVENT, { cancelable: true, detail: draft }),
+  );
+}
+
 /** `bar`: botón central de la barra inferior (celular). `sidebar`: menú lateral (PC). */
 export function NewMovementButton({ variant }: { variant: "bar" | "sidebar" }) {
   // Si la ventana todavía no cargó, el enlace lleva a Movimientos y se abre allá.
   const onClick = (event: MouseEvent) => {
-    const attended = !window.dispatchEvent(new Event(OPEN_FORM_EVENT, { cancelable: true }));
-    if (attended) event.preventDefault();
+    if (openNewMovement()) event.preventDefault();
   };
 
   if (variant === "sidebar") {

@@ -19,7 +19,7 @@ const RENEW_BEFORE_SECONDS = 60 * 60 * 24 * 5; // 5 días
 // usuario. Si falta en producción fallamos cerrado, no con un valor por defecto.
 const DEV_FALLBACK = "plata-dev-local-only";
 
-function sessionSecret(): string {
+export function sessionSecret(): string {
   const secret = process.env.SESSION_SECRET;
   if (secret) return secret;
   if (process.env.NODE_ENV !== "production") return DEV_FALLBACK;

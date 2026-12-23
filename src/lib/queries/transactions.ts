@@ -1,10 +1,29 @@
 import { requireUserId } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { monthRange, toInputDate } from "@/lib/dates";
+import type { Prisma } from "@/generated/prisma/client";
+import { parsePayer } from "@/lib/payer";
 import { MAX_RESULTS, matchesSearch } from "@/lib/search";
 import type { TransactionRow, TransactionType } from "./types";
 
-export async function getTransactions(filters: { month: string; type?: TransactionType; categoryId?: string; /** Busca en todos los meses. */ search?: string }) {
+/** Movimientos que tocan ese método, contando los pagos de tarjeta de los dos lados. */
+function paidWith(method = ""): Prisma.TransactionWhereInput {
+  const { cash, accountId, cardId } = parsePayer(method);
+  if (cardId) return { creditCardId: cardId };
+  if (accountId) return { OR: [{ accountId }, { transferAccountId: accountId }] };
+  if (!cash) return {};
+  // Sin cuenta ni tarjeta es efectivo; las cuentas CASH son de versiones viejas.
+  return {
+    OR: [
+      { accountId: null, creditCardId: null },
+      { accountId: null, type: "TRANSFER" },
+      { account: { type: "CASH" } },
+      { transferAccount: { type: "CASH" } },
+    ],
+  };
+}
+
+export async function getTransactions(filters: { month: string; type?: TransactionType; categoryId?: string; /** Busca en todos los meses. */ search?: string; /** "cash", "account:id" o "card:id". */ method?: string }) {
   const { start, end } = monthRange(filters.month);
   const userId = await requireUserId();
   const txs = await prisma.transaction.findMany({
@@ -12,6 +31,7 @@ export async function getTransactions(filters: { month: string; type?: Transacti
       userId,
       ...(filters.search ? {} : { date: { gte: start, lt: end } }),
       ...(filters.type ? { type: filters.type } : {}),
+      ...paidWith(filters.method),
       // "uncategorized" es el id que usan los reportes para los gastos sin categoría.
       ...(filters.categoryId === "uncategorized"
         ? { categoryId: null, type: filters.type ?? "EXPENSE" }

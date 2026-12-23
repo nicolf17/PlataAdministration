@@ -11,6 +11,7 @@ import { fieldMessage } from "../src/lib/field-message";
 import { goalProgress } from "../src/lib/goals";
 import { buildInsights, netWorthEffect, type InsightTx } from "../src/lib/insights";
 import { formatAmountInput, formatMoney, parseAmountToMinor, toMajor } from "../src/lib/money";
+import { buildNotices } from "../src/lib/notices";
 import { buildRecommendations } from "../src/lib/recommendations";
 import { dateInMonth, nextDueDate } from "../src/lib/recurring";
 import { matchesSearch } from "../src/lib/search";
@@ -195,4 +196,18 @@ test("los campos inválidos explican qué falta", () => {
   assert.equal(fieldMessage({ ...field, type: "date", validity: { valueMissing: true, badInput: true } }), "Completa la fecha.");
   assert.equal(fieldMessage({ ...field, value: "abc", minLength: 10, validity: { tooShort: true } }), "Mínimo 10 caracteres. Llevas 3.");
   assert.equal(fieldMessage({ ...field, validity: { customError: true } }), "x");
+});
+
+test("los avisos salen a tiempo y con una clave por etapa", () => {
+  const card = { id: "c", name: "Visa", debtMinor: 10, dueDay: 2 };
+  const budget = { categoryId: "k", categoryName: "Hogar", limitMinor: 100, spentMinor: 80 };
+  const keys = (today: string, debtMinor = 10, spentMinor = 0) =>
+    buildNotices({ today, cards: [{ ...card, debtMinor }], budgets: [{ ...budget, spentMinor }] }).map(({ key }) => key);
+  assert.deepEqual(keys("2026-12-29"), []);
+  assert.deepEqual(keys("2026-12-30"), ["card:c:2027-01-02:pronto"]);
+  assert.deepEqual(keys("2027-01-02"), ["card:c:2027-01-02:hoy"]);
+  assert.deepEqual(keys("2027-01-02", 0), []);
+  assert.deepEqual(keys("2026-12-10", 0, 80), ["budget:k:2026-12:near"]);
+  assert.deepEqual(keys("2026-12-10", 0, 100), ["budget:k:2026-12:near"]);
+  assert.deepEqual(keys("2026-12-10", 0, 101), ["budget:k:2026-12:over"]);
 });

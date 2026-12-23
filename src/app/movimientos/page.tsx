@@ -16,7 +16,7 @@ const FILTERS: Array<{ value: string; label: string; type?: TransactionType }> =
 export default async function MovementsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ mes?: string; tipo?: string; categoria?: string; editar?: string; q?: string }>;
+  searchParams: Promise<{ mes?: string; tipo?: string; categoria?: string; editar?: string; q?: string; metodo?: string }>;
 }) {
   const params = await searchParams;
   await connection();
@@ -25,10 +25,15 @@ export default async function MovementsPage({
   const categoryId = params.categoria;
   const search = String(params.q ?? "").trim().slice(0, 60);
 
-  const [formData, rows] = await Promise.all([
-    getTransactionFormData(),
-    getTransactions({ month, type: activeFilter?.type, categoryId, search }),
-  ]);
+  const formData = await getTransactionFormData();
+  // Un método que no existe (enlace viejo) no filtra nada.
+  const method =
+    [
+      "cash",
+      ...formData.accounts.map(({ id }) => `account:${id}`),
+      ...formData.cards.map(({ id }) => `card:${id}`),
+    ].find((value) => value === params.metodo) ?? "";
+  const rows = await getTransactions({ month, type: activeFilter?.type, categoryId, search, method });
   const editing = params.editar
     ? await getTransactionById(params.editar)
     : null;
@@ -57,6 +62,7 @@ export default async function MovementsPage({
       categories={formData.categories}
       rules={formData.rules}
       globalSearch={search}
+      method={method}
       editing={editing}
     />
   );
