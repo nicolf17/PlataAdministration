@@ -4,6 +4,7 @@ import { z } from "zod";
 import { parseInputDate } from "@/lib/dates";
 import { prisma } from "@/lib/db";
 import { parseAmountToMinor } from "@/lib/money";
+import { matchRule } from "@/lib/rules";
 import { requireUserId } from "@/lib/auth";
 import { str, refreshAll, type ActionState } from "@/lib/action-utils";
 
@@ -160,6 +161,18 @@ export async function createTransaction(
   const parsed = await validateTransaction(formData);
   if (!parsed.ok) return { ok: false, message: parsed.message };
 
+  // Sin categoría elegida deciden las reglas del usuario. Solo al crear: al
+  // editar, "sin categoría" es una decisión de la persona.
+  const { userId, type, description } = parsed.data;
+  let ruleCategory: { id: string; name: string } | null = null;
+  if (!parsed.data.categoryId && userId && type !== "TRANSFER") {
+    const rules = await prisma.categoryRule.findMany({
+      where: { userId, category: { type } },
+      select: { pattern: true, category: { select: { id: true, name: true } } },
+    });
+    ruleCategory = matchRule(description, rules)?.category ?? null;
+  }
+
   await prisma.transaction.create({
     data: {
       type: parsed.data.type,
@@ -167,7 +180,7 @@ export async function createTransaction(
       description: parsed.data.description,
       date: parsed.data.date,
       notes: parsed.data.notes,
-      categoryId: parsed.data.categoryId,
+      categoryId: parsed.data.categoryId ?? ruleCategory?.id ?? null,
       accountId: parsed.data.accountId,
       creditCardId: parsed.data.creditCardId,
       transferAccountId: parsed.data.transferAccountId,
@@ -176,7 +189,12 @@ export async function createTransaction(
   });
 
   await refreshAll();
-  return { ok: true, message: "Movimiento registrado." };
+  return {
+    ok: true,
+    message: ruleCategory
+      ? `Movimiento registrado en ${ruleCategory.name} por tu regla.`
+      : "Movimiento registrado.",
+  };
 }
 
 export async function updateTransaction(

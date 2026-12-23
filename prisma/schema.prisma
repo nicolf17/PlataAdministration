@@ -50,6 +50,7 @@ model User {
   categories     Category[]
   transactions   Transaction[]
   budgets        Budget[]
+  rules          CategoryRule[]
   sessions       Session[]
 }
 
@@ -143,6 +144,7 @@ model Category {
 
   transactions Transaction[]
   budgets      Budget[]
+  rules        CategoryRule[]
 
   @@unique([userId, name, type, parentId])
   @@index([userId, type])
@@ -193,4 +195,20 @@ model Budget {
 
   @@unique([userId, categoryId, month])
   @@index([month])
+}
+
+// "Si la descripción contiene <pattern>, asignar esta categoría".
+// `pattern` se guarda normalizado (minúsculas, sin tildes): ver src/lib/rules.ts.
+model CategoryRule {
+  id         String   @id @default(cuid())
+  userId     String
+  pattern    String
+  categoryId String
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pattern, categoryId])
+  @@index([categoryId])
 }

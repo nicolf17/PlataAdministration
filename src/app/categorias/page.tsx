@@ -1,16 +1,18 @@
 import { connection } from "next/server";
 
 import { deleteCategory } from "@/app/actions/categories";
+import { deleteRule } from "@/app/actions/rules";
 import { CategoryForm } from "@/components/category-form";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { PageHeader } from "@/components/page-header";
-import { getCategoriesPageData } from "@/lib/queries";
+import { RuleForm } from "@/components/rule-form";
+import { getCategoriesPageData, getCategoryRules } from "@/lib/queries";
 
 export const instant = false;
 
 export default async function CategoriesPage() {
   await connection();
-  const categories = await getCategoriesPageData();
+  const [categories, rules] = await Promise.all([getCategoriesPageData(), getCategoryRules()]);
 
   const expenses = categories.filter((c) => c.type === "EXPENSE");
   const incomes = categories.filter((c) => c.type === "INCOME");
@@ -41,6 +43,42 @@ export default async function CategoriesPage() {
         Si eliminas una categoría, sus movimientos no se borran: quedan como
         &quot;sin categoría&quot; y puedes reasignarlos más adelante.
       </p>
+
+      <section id="reglas" className="card mt-6 scroll-mt-20 overflow-hidden">
+        <div className="border-b border-line/70 px-4 py-3">
+          <h2 className="text-sm font-semibold">Reglas automáticas</h2>
+          <p className="mt-0.5 text-xs text-muted">
+            Se aplican a los movimientos nuevos que guardes sin elegir categoría.
+          </p>
+        </div>
+        <RuleForm
+          expenses={expenses.map(({ id, name }) => ({ id, name }))}
+          incomes={incomes.map(({ id, name }) => ({ id, name }))}
+        />
+        {rules.length > 0 ? (
+          <ul className="divide-y divide-line/60 border-t border-line/60">
+            {rules.map((rule) => (
+              <li key={rule.id} className="flex items-center gap-3 px-4 py-2.5">
+                <p className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 text-[13px]">
+                  <span className="font-medium">«{rule.pattern}»</span>
+                  <span className="text-muted">→</span>
+                  <span
+                    className="size-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: rule.category.color }}
+                  />
+                  {rule.category.name}
+                </p>
+                <ConfirmDeleteButton
+                  action={deleteRule}
+                  id={rule.id}
+                  label={rule.pattern}
+                  description="Los movimientos que ya tienen categoría no cambian."
+                />
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </section>
     </>
   );
 }

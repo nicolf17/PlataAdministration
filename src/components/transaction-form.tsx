@@ -227,7 +227,9 @@ export function TransactionForm({
               className="input w-full min-w-0 truncate"
               defaultValue={editing?.categoryId ?? ""}
             >
-              <option value="">Sin categoría</option>
+              <option value="">
+                {editing ? "Sin categoría" : "Sin elegir (usa tus reglas)"}
+              </option>
               {visibleCategories.map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.name}

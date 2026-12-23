@@ -8,6 +8,7 @@ import { previousMonths } from "../src/lib/dates";
 import { buildInsights, type InsightTx } from "../src/lib/insights";
 import { formatMoney, parseAmountToMinor, toMajor } from "../src/lib/money";
 import { buildRecommendations } from "../src/lib/recommendations";
+import { matchRule, normalizeText } from "../src/lib/rules";
 import { createSessionToken, verifySessionToken } from "../src/lib/session-token";
 
 test("los montos no se escalan por 100", () => {
@@ -83,4 +84,12 @@ test("insights: saldo por día, calendario y comparación hasta el mismo día", 
   const past = buildInsights({ month: "2026-02", today: "2026-03-03", netWorthMinor: 0, txs: [tx("2026-02-20", 9)] });
   assert.equal(past.throughDay, null);
   assert.equal(past.balance.length, 29);
+});
+
+test("reglas: ignora mayúsculas y tildes, y gana el texto más largo", () => {
+  const rules = [{ pattern: "uber" }, { pattern: "uber eats" }, { pattern: normalizeText(" Éxito ") }];
+  assert.equal(matchRule("UBER *TRIP", rules)?.pattern, "uber");
+  assert.equal(matchRule("Uber  Eats cena", rules)?.pattern, "uber eats");
+  assert.equal(matchRule("Almacenes ÉXITO", rules)?.pattern, "exito");
+  assert.equal(matchRule("Taxi", rules), null);
 });

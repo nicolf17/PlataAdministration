@@ -15,6 +15,15 @@ export async function getCategoriesPageData() {
   return categories;
 }
 
+export async function getCategoryRules() {
+  const userId = await requireUserId();
+  return prisma.categoryRule.findMany({
+    where: { userId },
+    orderBy: { pattern: "asc" },
+    select: { id: true, pattern: true, category: { select: { name: true, color: true } } },
+  });
+}
+
 export async function getAccountsPageData() {
   const userId = await requireUserId();
   const snapshot = await getMoneySnapshot(userId);
