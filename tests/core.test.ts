@@ -9,7 +9,7 @@ import { goalProgress } from "../src/lib/goals";
 import { buildInsights, type InsightTx } from "../src/lib/insights";
 import { formatMoney, parseAmountToMinor, toMajor } from "../src/lib/money";
 import { buildRecommendations } from "../src/lib/recommendations";
-import { matchRule, normalizeText } from "../src/lib/rules";
+import { detectCategory, matchRule, normalizeText } from "../src/lib/rules";
 import { createSessionToken, verifySessionToken } from "../src/lib/session-token";
 
 test("los montos no se escalan por 100", () => {
@@ -101,4 +101,18 @@ test("metas: aporte mensual, cumplida y vencida", () => {
   assert.equal(goalProgress({ ...goal, savedMinor: 1200 }, "2026-12-23").done, true);
   assert.equal(goalProgress(goal, "2027-02-11").overdue, true);
   assert.equal(goalProgress({ ...goal, targetDate: null }, "2026-12-23").monthlyMinor, null);
+});
+
+test("detecta la categoría por la descripción", () => {
+  const cats = ["Alimentación", "Transporte", "Hogar", "Mascotas"].map((name) => ({ id: name, name }));
+  const find = (text: string, rules: { pattern: string; categoryId: string }[] = []) =>
+    detectCategory(text, "EXPENSE", cats, rules);
+  assert.equal(find("UBER *TRIP").category?.id, "Transporte");
+  assert.equal(find("Gasolina moto").category?.id, "Transporte");
+  assert.equal(find("uber eats").category?.id, "Alimentación");
+  assert.equal(find("Recibo de la luz").category?.id, "Hogar");
+  assert.equal(find("mascotas varias").category?.id, "Mascotas");
+  assert.equal(find("búsqueda").category, null);
+  assert.equal(find("Farmacia").missing, "salud");
+  assert.equal(find("uber", [{ pattern: "uber", categoryId: "Hogar" }]).category?.id, "Hogar");
 });

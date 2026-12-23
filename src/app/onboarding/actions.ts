@@ -58,11 +58,19 @@ export async function completarOnboarding(formData: FormData): Promise<void> {
       });
     }
 
+    // Todo movimiento lleva categoría: sin una de ingreso no se podría registrar ninguno.
+    const salary =
+      (await db.category.findFirst({ where: { userId, type: "INCOME" } })) ??
+      (await db.category.create({
+        data: { userId, name: "Salario", type: "INCOME", color: "#34d399" },
+      }));
+
     if (income) {
       await db.transaction.create({
         data: {
           userId,
           accountId,
+          categoryId: salary.id,
           type: "INCOME",
           amountMinor: income,
           description: "Ingreso inicial",

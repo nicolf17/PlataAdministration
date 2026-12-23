@@ -91,7 +91,7 @@ export async function getTransactionById(id: string) {
 
 export async function getTransactionFormData() {
   const userId = await requireUserId();
-  const [accounts, cards, categories] = await Promise.all([
+  const [accounts, cards, categories, rules] = await Promise.all([
     prisma.account.findMany({
       // El efectivo es nativo: no se elige como cuenta. Las cuentas de tipo
       // CASH de versiones viejas se siguen leyendo como efectivo en los saldos.
@@ -109,7 +109,11 @@ export async function getTransactionFormData() {
       orderBy: [{ type: "asc" }, { name: "asc" }],
       select: { id: true, name: true, type: true, parentId: true, color: true },
     }),
+    prisma.categoryRule.findMany({
+      where: { userId },
+      select: { pattern: true, categoryId: true },
+    }),
   ]);
-  return { accounts, cards, categories };
+  return { accounts, cards, categories, rules };
 }
 

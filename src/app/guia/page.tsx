@@ -9,7 +9,7 @@ export const instant = false;
 const PREGUNTAS = [
   { q: "¿Cómo registro mis ingresos mensuales?", a: "En el onboarding inicial ingresa lo que ganaste este mes. Después regístralos en «Movimientos» como ingresos." },
   { q: "¿Cómo creo categorías de gastos?", a: "Selecciona las categorías que aplican en el onboarding o añade nuevas desde el menú «Categorías». Puedes crearlas de gasto o de ingreso." },
-  { q: "¿Cómo funcionan las reglas automáticas?", a: "En «Categorías» creas una regla como «uber» → Transporte. Si guardas un movimiento sin elegir categoría y su descripción contiene ese texto, se asigna sola." },
+  { q: "¿Cómo funcionan las reglas automáticas?", a: "Al escribir la descripción de un movimiento la categoría se elige sola: Uber o gasolina van a Transporte. Si algo no se reconoce, crea una regla en «Categorías». Siempre puedes cambiar la categoría a mano." },
   { q: "¿Cómo agrego un método de pago?", a: "En el onboarding define tu método principal (ahorro o tarjeta). Después puedes agregar más cuentas o tarjetas desde la sección de métodos de pago." },
   { q: "¿Cómo funcionan los límites de presupuesto?", a: "Asigna límites mensuales a cada categoría en el onboarding. Estos se pueden editar, agregar o borrar desde el panel de presupuestos en cualquier momento." },
   { q: "¿Cómo funcionan las metas de ahorro?", a: "En «Metas» defines cuánto quieres juntar y para cuándo, y vas registrando aportes. Es plata apartada: no cambia el saldo de tus cuentas." },

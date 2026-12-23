@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 
 import { createTransaction, updateTransaction } from "@/app/actions/transactions";
 import { type ActionState } from "@/lib/action-utils";
 import { AmountInput } from "@/components/amount-input";
 import { IconPlus } from "@/components/icons";
 import { formatAmountInput, parseAmountToMinor } from "@/lib/money";
+import { detectCategory } from "@/lib/rules";
 import type { TransactionRow } from "@/lib/queries";
 
 type AccountOption = { id: string; name: string };
@@ -35,16 +36,18 @@ type MovementEdit = {
 
 type TxType = "EXPENSE" | "INCOME" | "TRANSFER";
 
-const TYPES: Array<{ value: TxType; label: string }> = [
-  { value: "EXPENSE", label: "Gasto" },
-  { value: "INCOME", label: "Ingreso" },
-  { value: "TRANSFER", label: "Transferir" },
+// El color distingue de un vistazo qué se está registrando.
+const TYPES: Array<{ value: TxType; label: string; active: string }> = [
+  { value: "EXPENSE", label: "Gasto", active: "bg-danger/15 text-danger" },
+  { value: "INCOME", label: "Ingreso", active: "bg-accent-soft text-accent" },
+  { value: "TRANSFER", label: "Transferir", active: "bg-info/15 text-info" },
 ];
 
 export function TransactionForm({
   accounts,
   cards,
   categories,
+  rules,
   today,
   initialType = "EXPENSE",
   editing = null,
@@ -53,6 +56,7 @@ export function TransactionForm({
   accounts: AccountOption[];
   cards: CardOption[];
   categories: CategoryOption[];
+  rules: Array<{ pattern: string; categoryId: string }>;
   today: string;
   initialType?: TxType;
   editing?: MovementEdit | null;
@@ -69,8 +73,22 @@ export function TransactionForm({
       : "EXPENSE";
   const initialTypeValue: TxType = editing ? editing.type : initialTypeResolved;
   const [type, setType] = useState<TxType>(initialTypeValue);
+  const [description, setDescription] = useState(editing?.description ?? "");
+  // Lo que la persona eligió a mano; mientras sea null manda la detección.
+  const [manualCategory, setManualCategory] = useState(editing?.categoryId ?? null);
   const formRef = useRef<HTMLFormElement>(null);
+  const submitted = useRef<FormData | null>(null);
   const router = useRouter();
+
+  // Después de guardar, el formulario queda listo para otro movimiento.
+  const [seenState, setSeenState] = useState(state);
+  if (state !== seenState) {
+    setSeenState(state);
+    if (state?.ok && !editing) {
+      setDescription("");
+      setManualCategory(null);
+    }
+  }
 
   // Evita reprocesar el mismo resultado del server action en cada re-render.
   const handledState = useRef<ActionState | null>(null);
@@ -80,8 +98,7 @@ export function TransactionForm({
     if (handledState.current === state) return;
     handledState.current = state;
 
-    // Leemos el formulario ANTES de resetearlo: si no, perdemos los valores.
-    const fd = formRef.current ? new FormData(formRef.current) : null;
+    const fd = submitted.current;
     formRef.current?.reset();
     // Refresca la lista de movimientos de esta pantalla y el dashboard.
     router.refresh();
@@ -111,7 +128,6 @@ export function TransactionForm({
     if (!fd) return;
     const nextType = String(fd.get("type") ?? "EXPENSE") as TxType;
     const amountMinor = parseAmountToMinor(String(fd.get("amount") ?? ""));
-    const description = String(fd.get("description") ?? "");
     const dateStr = String(fd.get("date") ?? today);
     const categoryId = (String(fd.get("categoryId") ?? "") || null) as string | null;
     const payer = String(fd.get("payer") ?? "");
@@ -122,7 +138,7 @@ export function TransactionForm({
       date: new Date(`${dateStr}T00:00:00Z`),
       type: nextType,
       amountMinor: amountMinor ?? 0,
-      description,
+      description: String(fd.get("description") ?? ""),
       notes,
       accountName:
         payer === "cash"
@@ -138,18 +154,34 @@ export function TransactionForm({
   }, [state, router, editing, categories, accounts, cards, today, onSaved]);
 
   function changeType(next: TxType) {
+    if (next === type) return;
     setType(next);
+    setManualCategory(null);
+  }
+
+  // Sin `action` en el form: React lo vaciaría también cuando el server
+  // rechaza el movimiento, y habría que escribir todo de nuevo.
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fd = new FormData(event.currentTarget);
+    submitted.current = fd;
+    startTransition(() => formAction(fd));
   }
 
   const visibleCategories = categories.filter(
     (category) => category.type === type,
   );
+  const detected =
+    type === "TRANSFER" || manualCategory
+      ? { category: null, missing: null }
+      : detectCategory(description, type, visibleCategories, rules);
+  const categoryId = manualCategory ?? detected.category?.id ?? "";
 
   return (
     <form
       id="nuevo"
       ref={formRef}
-      action={formAction}
+      onSubmit={submit}
       className="card scroll-mt-20 p-4 sm:p-5"
     >
       <input type="hidden" name="id" value={editing?.id ?? ""} />
@@ -167,10 +199,11 @@ export function TransactionForm({
           <button
             key={option.value}
             type="button"
+            aria-pressed={type === option.value}
             onClick={() => changeType(option.value)}
-            className={`rounded-lg py-2 text-[12px] font-medium transition-colors ${
+            className={`rounded-lg py-2 text-[12px] font-semibold transition-colors ${
               type === option.value
-                ? "bg-surface-2 text-foreground shadow-sm"
+                ? option.active
                 : "text-muted hover:text-foreground"
             }`}
           >
@@ -199,6 +232,23 @@ export function TransactionForm({
         </div>
       </div>
 
+      <div className="mt-3">
+        <label className="label" htmlFor="description">
+          Descripción
+        </label>
+        <input
+          id="description"
+          name="description"
+          defaultValue={editing?.description ?? ""}
+          onChange={(event) => setDescription(event.target.value)}
+          placeholder="Ej: Uber, gasolina, mercado…"
+          maxLength={80}
+          enterKeyHint="done"
+          className="input"
+          required
+        />
+      </div>
+
       {/* En el celular van uno debajo del otro: el input de fecha nativo de
           iOS no baja de su ancho intrínseco y en dos columnas se desbordaba. */}
       <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -225,35 +275,29 @@ export function TransactionForm({
               id="categoryId"
               name="categoryId"
               className="input w-full min-w-0 truncate"
-              defaultValue={editing?.categoryId ?? ""}
+              value={categoryId}
+              onChange={(event) => setManualCategory(event.target.value || null)}
+              required
             >
-              <option value="">
-                {editing ? "Sin categoría" : "Sin elegir (usa tus reglas)"}
-              </option>
+              <option value="">Elegir…</option>
               {visibleCategories.map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.name}
                 </option>
               ))}
             </select>
+            {detected.category ? (
+              <p className="mt-1 text-xs text-accent">Detectada por la descripción.</p>
+            ) : detected.missing && visibleCategories.length > 0 ? (
+              <p className="mt-1 text-xs text-warning">
+                Parece de «{detected.missing}», pero no tienes esa categoría.{" "}
+                <Link href="/categorias" className="underline">
+                  Crearla
+                </Link>
+              </p>
+            ) : null}
           </div>
         ) : null}
-      </div>
-
-      <div className="mt-3">
-        <label className="label" htmlFor="description">
-          Descripción
-        </label>
-        <input
-          id="description"
-          name="description"
-          defaultValue={editing?.description ?? ""}
-          placeholder="Ej: mercado del sábado"
-          maxLength={80}
-          enterKeyHint="done"
-          className="input"
-          required
-        />
       </div>
 
       <div className="mt-3">

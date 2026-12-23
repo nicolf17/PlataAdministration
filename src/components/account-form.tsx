@@ -32,6 +32,9 @@ export function AccountForm() {
         <span className="shrink-0 text-xs font-normal text-muted group-open:hidden">
           Abrir
         </span>
+        <span className="hidden shrink-0 text-xs font-normal text-muted group-open:inline">
+          Cerrar
+        </span>
       </summary>
 
       <form action={formAction} className="mt-5 grid gap-3 sm:grid-cols-2">

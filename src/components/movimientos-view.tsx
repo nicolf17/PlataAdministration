@@ -46,6 +46,7 @@ type MovimientosViewProps = {
   accounts: AccountOption[];
   cards: CardOption[];
   categories: CategoryOption[];
+  rules: Array<{ pattern: string; categoryId: string }>;
   today: string;
   initialType?: TxType;
   editing?: MovementEdit | null;
@@ -60,6 +61,7 @@ export function MovimientosView({
   accounts,
   cards,
   categories,
+  rules,
   today,
   initialType,
   editing,
@@ -151,6 +153,7 @@ export function MovimientosView({
         accounts={accounts}
         cards={cards}
         categories={categories}
+        rules={rules}
         today={today}
         initialType={initialType}
         editing={editing}

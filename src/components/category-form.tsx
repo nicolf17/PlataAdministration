@@ -7,9 +7,9 @@ import { type ActionState } from "@/lib/action-utils";
 
 type CategoryType = "EXPENSE" | "INCOME";
 
-const TYPES: Array<{ value: CategoryType; label: string }> = [
-  { value: "EXPENSE", label: "Gasto" },
-  { value: "INCOME", label: "Ingreso" },
+const TYPES: Array<{ value: CategoryType; label: string; active: string }> = [
+  { value: "EXPENSE", label: "Gasto", active: "bg-danger/15 text-danger" },
+  { value: "INCOME", label: "Ingreso", active: "bg-accent-soft text-accent" },
 ];
 
 export function CategoryForm() {
@@ -39,10 +39,11 @@ export function CategoryForm() {
             <button
               key={option.value}
               type="button"
+              aria-pressed={type === option.value}
               onClick={() => setType(option.value)}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
                 type === option.value
-                  ? "bg-surface-2 text-foreground"
+                  ? option.active
                   : "text-muted hover:text-foreground"
               }`}
             >

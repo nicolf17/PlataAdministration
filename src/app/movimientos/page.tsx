@@ -53,6 +53,7 @@ export default async function MovementsPage({
       accounts={formData.accounts}
       cards={formData.cards}
       categories={formData.categories}
+      rules={formData.rules}
       today={toInputDate(new Date())}
       initialType={activeFilter?.type ?? "EXPENSE"}
       editing={editing}

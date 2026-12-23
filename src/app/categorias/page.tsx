@@ -29,11 +29,13 @@ export default async function CategoriesPage() {
       <div className="mt-4 space-y-4">
         <CategorySection
           title="Gastos"
+          tone="text-danger"
           items={expenses}
           empty="Todavía no hay categorías de gasto."
         />
         <CategorySection
           title="Ingresos"
+          tone="text-accent"
           items={incomes}
           empty="Todavía no hay categorías de ingreso."
         />
@@ -48,7 +50,8 @@ export default async function CategoriesPage() {
         <div className="border-b border-line/70 px-4 py-3">
           <h2 className="text-sm font-semibold">Reglas automáticas</h2>
           <p className="mt-0.5 text-xs text-muted">
-            Se aplican a los movimientos nuevos que guardes sin elegir categoría.
+            Al escribir la descripción de un movimiento, la categoría se elige sola. Ya reconoce lo
+            común (Uber, gasolina, arriendo, Netflix…); agrega aquí lo que sea propio tuyo.
           </p>
         </div>
         <RuleForm
@@ -89,17 +92,19 @@ type CategoryItem = Awaited<
 
 function CategorySection({
   title,
+  tone,
   items,
   empty,
 }: {
   title: string;
+  tone: string;
   items: CategoryItem[];
   empty: string;
 }) {
   return (
     <section className="card overflow-hidden">
       <div className="flex items-center justify-between border-b border-line/70 px-4 py-3">
-        <h2 className="text-sm font-semibold">{title}</h2>
+        <h2 className={`text-sm font-semibold ${tone}`}>{title}</h2>
         <span className="text-xs text-muted">
           {items.length} {items.length === 1 ? "categoría" : "categorías"}
         </span>
