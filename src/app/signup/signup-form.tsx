@@ -85,7 +85,10 @@ export function SignupForm() {
             Empieza a llevar tus finanzas. Te mandamos un código para confirmar tu correo.
           </p>
 
+          {/* `key` distinta en cada paso: sin ella React reutiliza la casilla del
+              correo como la del código, con el correo adentro. */}
           <form
+            key="signup"
             action={signupProps.action}
             onSubmit={(event) => {
               handleSubmit("signup");
@@ -128,6 +131,7 @@ export function SignupForm() {
           </p>
 
           <form
+            key="verify"
             action={verifyAction}
             onSubmit={() => handleSubmit("verify")}
             className="card mt-6 space-y-4 p-4"

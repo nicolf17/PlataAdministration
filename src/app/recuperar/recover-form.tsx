@@ -27,7 +27,7 @@ export function RecoverForm() {
       </p>
 
       {step === "email" ? (
-        <form {...request.formProps} className="card mt-6 space-y-4 p-4">
+        <form key="request" {...request.formProps} className="card mt-6 space-y-4 p-4">
           <div>
             <label className="label" htmlFor="email">
               Email
@@ -50,7 +50,7 @@ export function RecoverForm() {
         </form>
       ) : (
         <>
-          <form {...reset.formProps} className="card mt-6 space-y-4 p-4">
+          <form key="reset" {...reset.formProps} className="card mt-6 space-y-4 p-4">
             <input type="hidden" name="email" value={email} />
             <div>
               <label className="label" htmlFor="code">
