@@ -62,5 +62,9 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)"],
+  matcher: [
+    "/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)",
+    // Una acción se puede enviar a cualquier dirección: que ninguna se salte el freno.
+    { source: "/:path*", has: [{ type: "header", key: "next-action" }] },
+  ],
 };

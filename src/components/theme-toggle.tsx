@@ -36,7 +36,7 @@ export function ThemeToggle({ variant = "icon" }: { variant?: "icon" | "full" })
     <button
       type="button"
       onClick={toggle}
-      aria-label="Cambiar entre modo claro y oscuro"
+      aria-label={variant === "full" ? undefined : "Cambiar entre modo claro y oscuro"}
       title="Cambiar entre modo claro y oscuro"
       className={
         variant === "full"
