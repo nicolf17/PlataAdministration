@@ -289,7 +289,7 @@ export function TransactionForm({
         {state?.ok ? null : <FormStatus state={state} className="mb-3" />}
         <button
           type="submit"
-          className="btn btn-primary w-full sm:w-auto"
+          className="btn btn-primary min-h-12 w-full text-[15px]"
           disabled={pending}
         >
           {editing ? null : <IconPlus className="size-4" />}

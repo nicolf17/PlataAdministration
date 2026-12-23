@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import { deleteTransaction } from "@/app/actions/transactions";
 import { MonthPicker } from "@/components/month-picker";
 import { FormDialog } from "@/components/form-dialog";
+import { IconClose, IconSearch } from "@/components/icons";
 import { notify } from "@/components/notice";
 import { PageHeader } from "@/components/page-header";
 import { TransactionForm } from "@/components/transaction-form";
@@ -83,6 +84,7 @@ export function MovimientosView({
   ];
 
   const router = useRouter();
+  const searchRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState(globalSearch);
   const [seenSearch, setSeenSearch] = useState(globalSearch);
   if (seenSearch !== globalSearch) {
@@ -95,6 +97,12 @@ export function MovimientosView({
   const backHref = `/movimientos?${query}`;
   const term = search.trim();
   const visible = term ? transactions.filter((row) => matchesSearch(row, term)) : transactions;
+
+  function clearSearch() {
+    setSearch("");
+    searchRef.current?.focus();
+    if (globalSearch) router.push(`/movimientos?mes=${month}${filters}`);
+  }
 
   function searchAllMonths(event: FormEvent) {
     event.preventDefault();
@@ -159,19 +167,38 @@ export function MovimientosView({
       ) : null}
 
       <form role="search" onSubmit={searchAllMonths}>
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          aria-label="Buscar movimientos"
-          placeholder="Buscar por nombre, categoría o monto"
-          maxLength={60}
-          enterKeyHint="search"
-          className="input"
-        />
+        <div className="relative">
+          <IconSearch
+            aria-hidden
+            className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-accent"
+            strokeWidth={2.2}
+          />
+          <input
+            ref={searchRef}
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            aria-label="Buscar movimientos"
+            placeholder="Buscar nombre, categoría o monto"
+            maxLength={60}
+            enterKeyHint="search"
+            className="input min-h-12 border-line-strong bg-surface pl-11 pr-11 [&::-webkit-search-cancel-button]:hidden"
+          />
+          {search ? (
+            <button
+              type="button"
+              onClick={clearSearch}
+              aria-label="Borrar búsqueda"
+              className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-xl text-muted hover:text-foreground"
+            >
+              <IconClose className="size-4" />
+            </button>
+          ) : null}
+        </div>
         {term && term !== globalSearch ? (
-          <button type="submit" className="py-2 text-[13px] font-semibold text-info hover:underline">
-            Buscar «{term}» en todos los meses
+          <button type="submit" className="btn btn-soft mt-2 w-full sm:w-auto">
+            <IconSearch className="size-4 shrink-0" />
+            Buscar en todos los meses
           </button>
         ) : null}
       </form>
@@ -206,8 +233,8 @@ export function MovimientosView({
               }`}
               className={`rounded-full border px-4 py-2 text-[13px] font-medium transition-colors ${
                 active
-                  ? "border-accent/40 bg-accent-soft text-accent"
-                  : "border-line text-muted hover:border-line hover:bg-surface-2 hover:text-foreground"
+                  ? "border-accent bg-accent-soft font-semibold text-accent"
+                  : "border-line-strong text-foreground hover:bg-surface-2"
               }`}
             >
               {filter.label}
@@ -246,7 +273,7 @@ export function MovimientosView({
             <a
               href={`/api/export?mes=${month}`}
               download
-              className="py-1 text-xs font-semibold text-info hover:underline"
+              className="btn min-h-10 px-3 py-1.5 text-xs text-info"
             >
               Descargar para Excel
             </a>

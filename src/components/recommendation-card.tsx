@@ -67,7 +67,7 @@ export function RecommendationCard({ item }: { item: Recommendation }) {
           {item.action && item.href ? (
             <Link
               href={item.href}
-              className={`mt-2 inline-flex items-center gap-1 text-xs font-semibold ${style.text} hover:underline`}
+              className={`btn mt-2.5 min-h-10 px-3 py-1.5 text-xs ${style.border} ${style.text}`}
             >
               {item.action} <IconArrowUp className="size-3 rotate-45" />
             </Link>

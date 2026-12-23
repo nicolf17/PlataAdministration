@@ -203,7 +203,7 @@ export default async function DashboardPage({
               </h2>
               <Link
                 href="/cuentas"
-                className="-my-2 py-2 text-xs font-medium text-muted hover:text-foreground"
+                className="-my-2 py-2 text-xs font-semibold text-info hover:text-info/80"
               >
                 Gestionar
               </Link>

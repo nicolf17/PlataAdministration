@@ -24,7 +24,7 @@ export function PayCardForm({
 
   return (
     <details className="group mt-3">
-      <summary className="btn btn-ghost w-full list-none">
+      <summary className="btn btn-soft w-full list-none">
         <span className="group-open:hidden">Pagar tarjeta</span>
         <span className="hidden group-open:inline">Cerrar</span>
       </summary>

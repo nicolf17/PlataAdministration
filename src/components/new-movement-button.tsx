@@ -18,8 +18,8 @@ export function NewMovementButton({ variant }: { variant: "bar" | "sidebar" }) {
 
   if (variant === "sidebar") {
     return (
-      <Link href="/movimientos#nuevo" onClick={onClick} className="btn btn-primary mb-4 w-full">
-        <IconPlus className="size-4" />
+      <Link href="/movimientos#nuevo" onClick={onClick} className="btn btn-primary mb-4 min-h-12 w-full text-[15px] shadow-lg shadow-accent/25">
+        <IconPlus className="size-5" strokeWidth={2.4} />
         Nuevo movimiento
       </Link>
     );
@@ -30,10 +30,10 @@ export function NewMovementButton({ variant }: { variant: "bar" | "sidebar" }) {
       href="/movimientos#nuevo"
       onClick={onClick}
       aria-label="Nuevo movimiento"
-      className="flex flex-col items-center gap-0.5 py-1 text-xs font-semibold text-accent"
+      className="flex flex-col items-center gap-0.5 py-1 text-xs font-bold text-accent"
     >
-      <span className="-mt-5 grid size-12 place-items-center rounded-full bg-accent text-on-accent shadow-lg ring-4 ring-background transition-transform active:scale-95">
-        <IconPlus className="size-6" />
+      <span className="-mt-7 grid size-14 place-items-center rounded-full bg-accent text-on-accent shadow-lg shadow-accent/35 ring-4 ring-background transition-transform active:scale-95">
+        <IconPlus className="size-7" strokeWidth={2.4} />
       </span>
       Nuevo
     </Link>

@@ -167,7 +167,7 @@ export function RecentList({ rows, month }: { rows: TransactionRow[]; month: str
       <TransactionList rows={rows} showDelete={false} grouped={false} />
       <Link
         href={`/movimientos?mes=${month}`}
-        className="block pt-2 text-center text-xs font-medium text-muted hover:text-foreground"
+        className="btn btn-soft mt-2 w-full"
       >
         Ver todos los movimientos
       </Link>

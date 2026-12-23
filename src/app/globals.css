@@ -258,6 +258,18 @@
     border-color: var(--color-line-strong);
   }
 
+  /* Acción frecuente que no es la principal de la pantalla. */
+  .btn-soft {
+    border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+  }
+
+  .btn-soft:hover {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  }
+
   .btn:disabled {
     opacity: 0.55;
     cursor: not-allowed;

@@ -3,7 +3,7 @@
 import { FormStatus } from "@/components/alert";
 import { createAccount } from "@/app/actions/accounts";
 import { AmountInput } from "@/components/amount-input";
-import { IconWallet } from "@/components/icons";
+import { IconPlus, IconWallet } from "@/components/icons";
 import { useFormAction } from "@/components/use-form-action";
 
 export function AccountForm() {
@@ -18,17 +18,18 @@ export function AccountForm() {
           </span>
           <span className="min-w-0">
             <span className="block text-base font-semibold leading-tight sm:text-lg">
-              Agregar tarjeta débito
+              Tarjeta débito
             </span>
             <span className="mt-0.5 block text-[11.5px] font-normal text-muted">
               Cuenta de ahorros
             </span>
           </span>
         </span>
-        <span className="shrink-0 text-xs font-normal text-muted group-open:hidden">
-          Abrir
+        <span className="btn btn-soft shrink-0 px-3 group-open:hidden">
+          <IconPlus className="size-4" />
+          Agregar
         </span>
-        <span className="hidden shrink-0 text-xs font-normal text-muted group-open:inline">
+        <span className="btn btn-ghost hidden shrink-0 px-3 group-open:inline-flex">
           Cerrar
         </span>
       </summary>
