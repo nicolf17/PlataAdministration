@@ -69,14 +69,16 @@ export function TransactionForm({
     null,
   );
   const initialTypeResolved: TxType =
-    initialType === "INCOME" || initialType === "EXPENSE" || initialType === "TRANSFER"
-      ? initialType
-      : "EXPENSE";
+    initialType === "INCOME" ? "INCOME" : "EXPENSE";
   const initialTypeValue: TxType = editing ? editing.type : initialTypeResolved;
   const [type, setType] = useState<TxType>(initialTypeValue);
   const [description, setDescription] = useState(editing?.description ?? "");
   // Lo que la persona eligió a mano; mientras sea null manda la detección.
   const [manualCategory, setManualCategory] = useState(editing?.categoryId ?? null);
+  // Ya no se crean transferencias; las que existen se pueden seguir editando.
+  const types = TYPES.filter(
+    (option) => option.value !== "TRANSFER" || editing?.type === "TRANSFER",
+  );
   const formRef = useRef<HTMLFormElement>(null);
   const submitted = useRef<FormData | null>(null);
   const router = useRouter();
@@ -195,8 +197,8 @@ export function TransactionForm({
         <span className="text-xs text-muted">Se guarda al instante</span>
       </div>
 
-      <div className="grid grid-cols-3 gap-1 rounded-xl border border-line bg-inset p-1">
-        {TYPES.map((option) => (
+      <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl border border-line bg-inset p-1">
+        {types.map((option) => (
           <button
             key={option.value}
             type="button"
