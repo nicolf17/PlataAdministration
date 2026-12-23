@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { getSessionUser } from "@/lib/auth";
 import { IconInfo } from "@/components/icons";
+import { MainScroll } from "@/components/main-scroll";
 import { BottomNav, NavLinks } from "@/components/nav-links";
 import { NewMovementButton } from "@/components/new-movement-button";
 import { NewMovementDialog } from "@/components/new-movement-dialog";
@@ -57,7 +58,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-dvh md:flex">
+    <div className="flex h-dvh flex-col md:h-auto md:min-h-dvh md:flex-row">
       <NoticeHost />
       <PushSync />
       <Suspense fallback={null}>
@@ -105,7 +106,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
       {/* Mismo color que el fondo de la app y la barra de estado: sin
           transparencia ni blur, así en la PWA instalada no queda una banda
           lavada arriba. */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-background px-3 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.625rem)] md:hidden">
+      <header className="z-30 flex shrink-0 items-center justify-between border-b border-line bg-background px-3 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.625rem)] md:hidden">
         <Link href="/" className="flex items-center gap-2">
           <span className="grid size-7 place-items-center rounded-lg bg-accent text-xs font-black text-on-accent">
             P
@@ -129,16 +130,17 @@ export async function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="flex-1 pb-28 md:pb-12">
+      <MainScroll>
         <div className="mx-auto w-full max-w-6xl px-3 pt-3 sm:px-4 sm:pt-5 md:px-8 md:pt-10">
           {children}
           <p className="pb-1 pt-10 text-xs tracking-wide text-muted/70 md:hidden">
             by Nicolás López Forero
           </p>
         </div>
-      </main>
+      </MainScroll>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-background pb-[max(0.25rem,env(safe-area-inset-bottom))] md:hidden">
+      {/* Debajo de la zona que se desliza, no encima: así nunca se mueve. */}
+      <div className="z-30 shrink-0 border-t border-line bg-background pb-[max(0.25rem,env(safe-area-inset-bottom))] md:hidden">
         <BottomNav name={user.name} email={user.email} />
       </div>
     </div>

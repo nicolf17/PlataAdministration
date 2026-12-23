@@ -159,7 +159,7 @@ export function MovimientosView({
         <FormDialog
           key={editing.id}
           open
-          onClose={() => router.replace(backHref)}
+          onClose={() => router.replace(backHref, { scroll: false })}
           label="Editar movimiento"
         >
           <TransactionForm
@@ -168,15 +168,15 @@ export function MovimientosView({
             categories={categories}
             rules={rules}
             editing={editing}
-            onSaved={() => router.replace(backHref)}
+            onSaved={() => router.replace(backHref, { scroll: false })}
             onRepeat={(draft) => {
-              router.replace(backHref);
+              router.replace(backHref, { scroll: false });
               openNewMovement(draft);
             }}
-            onClose={() => router.replace(backHref)}
+            onClose={() => router.replace(backHref, { scroll: false })}
             onDelete={async (id) => {
               await handleDelete(id);
-              router.replace(backHref);
+              router.replace(backHref, { scroll: false });
             }}
           />
         </FormDialog>

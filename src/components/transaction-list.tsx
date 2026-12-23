@@ -135,6 +135,7 @@ export function TransactionList({
 
                     <Link
                       href={`/movimientos?${query ?? `mes=${monthKey(row.date)}`}&editar=${row.id}`}
+                      scroll={false}
                       aria-label={`Editar ${row.description}`}
                       className="icon-btn icon-btn-edit"
                     >
