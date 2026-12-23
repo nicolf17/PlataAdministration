@@ -97,19 +97,16 @@ async function validateTransaction(
   }
 
   if (type.data === "TRANSFER") {
-    if (payer.cash) {
-      return { ok: false, message: "Las transferencias se hacen entre cuentas o tarjetas." };
+    if (payer.cash && !destination.cardId) {
+      return { ok: false, message: "Desde efectivo solo se puede pagar una tarjeta." };
     }
-    if (!payer.accountId) {
+    if (!payer.accountId && !payer.cash) {
       return { ok: false, message: "Elige la cuenta de origen." };
     }
     if (!destination.accountId && !destination.cardId) {
       return { ok: false, message: "Elige el destino de la transferencia." };
     }
-    if (
-      destination.accountId === payer.accountId ||
-      (destination.cardId && payer.cardId === destination.cardId)
-    ) {
+    if (destination.accountId && destination.accountId === payer.accountId) {
       return { ok: false, message: "El origen y el destino no pueden ser iguales." };
     }
   }

@@ -30,7 +30,7 @@ export async function getTransactions(filters: { month: string; type?: Transacti
     notes: tx.notes,
     accountName:
       tx.account?.name ??
-      (tx.type !== "TRANSFER" && !tx.creditCardId ? "Efectivo" : null),
+      (tx.type === "TRANSFER" || !tx.creditCardId ? "Efectivo" : null),
     transferAccountName: tx.transferAccount?.name ?? null,
     cardName: tx.creditCard?.name ?? null,
     categoryName: tx.category?.name ?? null,
@@ -72,7 +72,7 @@ export async function getTransactionById(id: string) {
       tx.type === "TRANSFER"
         ? tx.accountId
           ? `account:${tx.accountId}`
-          : ""
+          : "cash"
         : tx.accountId && tx.account?.type !== "CASH"
           ? `account:${tx.accountId}`
           : tx.creditCardId

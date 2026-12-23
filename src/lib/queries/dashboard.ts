@@ -104,7 +104,7 @@ export async function getDashboard(month: string) {
       notes: tx.notes,
       accountName:
         tx.account?.name ??
-        (tx.type !== "TRANSFER" && !tx.creditCardId ? "Efectivo" : null),
+        (tx.type === "TRANSFER" || !tx.creditCardId ? "Efectivo" : null),
       transferAccountName: tx.transferAccount?.name ?? null,
       cardName: tx.creditCard?.name ?? null,
       categoryName: tx.category?.name ?? null,

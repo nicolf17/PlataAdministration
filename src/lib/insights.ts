@@ -36,7 +36,8 @@ export type Insights = {
 export function netWorthEffect(tx: InsightTx): number {
   const amount = tx.amountMinor;
   if (tx.type === "TRANSFER") {
-    const out = tx.account && !tx.account.archived ? amount : 0;
+    // Sin cuenta de origen, la plata salió del efectivo.
+    const out = tx.account?.archived ? 0 : amount;
     const target = tx.transferAccount ?? tx.creditCard;
     return (target && !target.archived ? amount : 0) - out;
   }

@@ -40,6 +40,8 @@ export async function getMoneySnapshot(userId: string): Promise<MoneySnapshot> {
           creditCardId: null,
           type: { in: ["INCOME", "EXPENSE"] },
         },
+        // Pago de tarjeta en efectivo.
+        { accountId: null, creditCardId: { not: null }, type: "TRANSFER" },
         ...(cashAccountIds.length > 0
           ? [
               { accountId: { in: cashAccountIds } },
@@ -88,9 +90,9 @@ export async function getMoneySnapshot(userId: string): Promise<MoneySnapshot> {
     } else if (row.type === "INCOME") {
       cashIncomeMinor += row.amountMinor;
     } else if (row.type === "TRANSFER") {
-      // Desde una cuenta de efectivo legada: sale plata del bolsillo.
+      // Sin cuenta (pago de tarjeta) o desde una de efectivo legada: sale plata del bolsillo.
       // Hacia una cuenta de efectivo legada: entra plata al bolsillo.
-      if (row.accountId && cashAccountIds.includes(row.accountId)) {
+      if (!row.accountId || cashAccountIds.includes(row.accountId)) {
         cashSpentMinor += row.amountMinor;
       } else {
         cashIncomeMinor += row.amountMinor;

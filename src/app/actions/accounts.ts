@@ -1,8 +1,10 @@
 "use server";
 
 import { z } from "zod";
+import { parseInputDate } from "@/lib/dates";
 import { prisma } from "@/lib/db";
-import { parseAmountToMinor } from "@/lib/money";
+import { formatMoney, parseAmountToMinor } from "@/lib/money";
+import { getMoneySnapshot } from "@/lib/queries";
 import { requireUserId } from "@/lib/auth";
 import { str, refreshAll, type ActionState } from "@/lib/action-utils";
 
@@ -137,3 +139,53 @@ export async function deleteCreditCard(
   return { ok: true, message: "Tarjeta eliminada." };
 }
 
+
+/**
+ * Pago de tarjeta: baja la deuda y el saldo de donde salió la plata. No es un
+ * gasto (la compra ya se contó), por eso se guarda como TRANSFER.
+ */
+export async function payCreditCard(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const amountMinor = parseAmountToMinor(str(formData, "amount"));
+  if (!amountMinor) return { ok: false, message: "Ingresa un monto mayor a cero." };
+
+  const date = parseInputDate(str(formData, "date"));
+  if (Number.isNaN(date.getTime())) return { ok: false, message: "La fecha no es válida." };
+
+  const userId = await requireUserId();
+  const { cards, accounts } = await getMoneySnapshot(userId);
+
+  const card = cards.find(({ id }) => id === str(formData, "cardId"));
+  if (!card) return { ok: false, message: "Esa tarjeta ya no existe." };
+  if (amountMinor > card.debtMinor) {
+    return { ok: false, message: `La deuda es de ${formatMoney(card.debtMinor)}: no puedes pagar más.` };
+  }
+
+  // Sin cuenta de origen el pago sale del efectivo.
+  const payer = str(formData, "payer");
+  const account = accounts.find(({ id }) => `account:${id}` === payer);
+  if (!account && payer !== "cash") {
+    return { ok: false, message: "Elige de dónde salió la plata." };
+  }
+
+  await prisma.transaction.create({
+    data: {
+      userId,
+      type: "TRANSFER",
+      amountMinor,
+      date,
+      description: `Pago ${card.name}`,
+      accountId: account?.id ?? null,
+      creditCardId: card.id,
+    },
+  });
+
+  await refreshAll();
+  const left = card.debtMinor - amountMinor;
+  return {
+    ok: true,
+    message: left > 0 ? `Pago registrado. Te quedan ${formatMoney(left)}.` : "Pago registrado. Quedaste sin deuda.",
+  };
+}

@@ -7,7 +7,7 @@ import { DatabaseSync } from "node:sqlite";
 import { previousMonths } from "../src/lib/dates";
 import { categoryEmoji } from "../src/lib/category-emoji";
 import { goalProgress } from "../src/lib/goals";
-import { buildInsights, type InsightTx } from "../src/lib/insights";
+import { buildInsights, netWorthEffect, type InsightTx } from "../src/lib/insights";
 import { formatMoney, parseAmountToMinor, toMajor } from "../src/lib/money";
 import { buildRecommendations } from "../src/lib/recommendations";
 import { detectCategory, matchRule, normalizeText } from "../src/lib/rules";
@@ -55,6 +55,13 @@ test("las migraciones crean todas las columnas de schema.prisma", () => {
       if (scalars.has(type)) assert.ok(columns.includes(field), `falta ${model}.${field}`);
     }
   }
+});
+
+test("pagar la tarjeta no cambia el patrimonio, ni desde efectivo", () => {
+  const active = { archived: false };
+  const pay = { date: new Date(), type: "TRANSFER" as const, amountMinor: 50, transferAccount: null, creditCard: active, category: null };
+  assert.equal(netWorthEffect({ ...pay, account: active }), 0);
+  assert.equal(netWorthEffect({ ...pay, account: null }), 0);
 });
 
 test("insights: saldo por día, calendario y comparación hasta el mismo día", () => {

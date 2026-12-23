@@ -321,7 +321,7 @@ export function TransactionForm({
         >
           <option value="">Elegir…</option>
           {/* El efectivo es nativo: siempre está disponible y no se configura. */}
-          {type !== "TRANSFER" ? <option value="cash">Efectivo</option> : null}
+          <option value="cash">Efectivo</option>
           {accounts.length > 0 ? (
             <optgroup label="Débito / Ahorros">
               {accounts.map((account) => (

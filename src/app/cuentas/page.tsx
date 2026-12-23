@@ -6,7 +6,9 @@ import { CardForm } from "@/components/card-form";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { IconCreditCard, IconWallet } from "@/components/icons";
 import { PageHeader } from "@/components/page-header";
+import { PayCardForm } from "@/components/pay-card-form";
 import { ProgressBar } from "@/components/progress-bar";
+import { toInputDate } from "@/lib/dates";
 import { ACCOUNT_TYPE_LABEL } from "@/lib/labels";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { getAccountsPageData } from "@/lib/queries";
@@ -122,7 +124,7 @@ export default async function AccountsPage() {
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <section className="card p-5">
+        <section className="card min-w-0 p-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-base font-semibold">
               <IconWallet className="size-4.5 text-muted" />
@@ -177,7 +179,7 @@ export default async function AccountsPage() {
           )}
         </section>
 
-        <section className="card p-5">
+        <section className="card min-w-0 p-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-base font-semibold">
               <IconCreditCard className="size-4.5 text-muted" />
@@ -230,6 +232,12 @@ export default async function AccountsPage() {
                       color={card.utilization >= 0.8 ? "#f87171" : "#60a5fa"}
                     />
                   </div>
+                  <PayCardForm
+                    card={{ id: card.id, name: card.name, debtMinor: card.debtMinor }}
+                    accounts={accounts}
+                    cashMinor={cash.balanceMinor}
+                    today={toInputDate(new Date())}
+                  />
                 </li>
               ))}
             </ul>
