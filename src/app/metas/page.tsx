@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { deleteGoal } from "@/app/actions/goals";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { ContributionForm, GoalForm } from "@/components/goal-form";
+import { IconPencil } from "@/components/icons";
 import { PageHeader } from "@/components/page-header";
 import { ProgressBar } from "@/components/progress-bar";
 import { formatDate, parseInputDate } from "@/lib/dates";
@@ -45,22 +46,25 @@ export default async function GoalsPage({
                   <p className="text-xs text-muted">
                     {goal.targetDate
                       ? `Para el ${formatDate(parseInputDate(goal.targetDate))}`
-                      : "Sin fecha límite"}{" "}
-                    ·{" "}
-                    <Link
-                      href={`/metas?editar=${goal.id}#meta-form`}
-                      className="font-semibold text-info hover:underline"
-                    >
-                      Editar
-                    </Link>
+                      : "Sin fecha límite"}
                   </p>
                 </div>
+                <div className="flex shrink-0 gap-2">
+                <Link
+                  href={`/metas?editar=${goal.id}#meta-form`}
+                  aria-label={`Editar ${goal.name}`}
+                  title={`Editar ${goal.name}`}
+                  className="icon-btn icon-btn-edit"
+                >
+                  <IconPencil className="size-4" />
+                </Link>
                 <ConfirmDeleteButton
                   action={deleteGoal}
                   id={goal.id}
                   label={goal.name}
                   description="Se borran la meta y sus aportes. El saldo de tus cuentas no cambia."
                 />
+                </div>
               </div>
 
               <div className="mb-1.5 flex items-baseline justify-between gap-2 text-xs tabular-nums text-muted">

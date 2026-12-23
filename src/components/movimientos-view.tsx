@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { deleteTransaction } from "@/app/actions/transactions";
 import { MonthPicker } from "@/components/month-picker";
+import { OPEN_FORM_EVENT } from "@/components/new-movement-button";
 import { PageHeader } from "@/components/page-header";
 import { TransactionForm } from "@/components/transaction-form";
 import { TransactionList } from "@/components/transaction-list";
@@ -79,15 +81,28 @@ export function MovimientosView({
     { value: "INCOME", label: "Ingresos", type: "INCOME" },
   ];
 
+  const router = useRouter();
   const [formOpen, setFormOpen] = useState(false);
   // Los accesos "Nuevo movimiento" llegan con #nuevo: abren el formulario.
   useEffect(() => {
+    const open = () => {
+      setFormOpen(true);
+      // Espera a que el formulario se muestre para enfocarlo.
+      requestAnimationFrame(() => {
+        document.getElementById("nuevo")?.scrollIntoView({ block: "start" });
+        document.getElementById("amount")?.focus({ preventScroll: true });
+      });
+    };
     const sync = () => {
-      if (window.location.hash === "#nuevo") setFormOpen(true);
+      if (window.location.hash === "#nuevo") open();
     };
     sync();
     window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
+    window.addEventListener(OPEN_FORM_EVENT, open);
+    return () => {
+      window.removeEventListener("hashchange", sync);
+      window.removeEventListener(OPEN_FORM_EVENT, open);
+    };
   }, []);
   const showForm = formOpen || Boolean(editing);
 
@@ -134,17 +149,7 @@ export function MovimientosView({
         <MonthPicker month={month} basePath="/movimientos" />
       </PageHeader>
 
-      {editing ? null : (
-        <button
-          type="button"
-          className="btn btn-primary w-full sm:w-auto"
-          aria-expanded={showForm}
-          onClick={() => setFormOpen((open) => !open)}
-        >
-          {showForm ? "Cerrar formulario" : "Nuevo movimiento"}
-        </button>
-      )}
-      <div className={showForm ? "mt-3" : "hidden"}>
+      <div className={showForm ? "" : "hidden"}>
       <TransactionForm
         key={editing?.id ?? "nuevo"}
         accounts={accounts}
@@ -155,6 +160,11 @@ export function MovimientosView({
         initialType={initialType}
         editing={editing}
         onSaved={handleSaved}
+        onClose={() => setFormOpen(false)}
+        onDelete={async (id) => {
+          await handleDelete(id);
+          router.replace("/movimientos");
+        }}
       />
       </div>
 
@@ -184,7 +194,7 @@ export function MovimientosView({
             <Link
               key={filter.value}
               href={`/movimientos?mes=${month}${filter.value ? `&tipo=${filter.value}` : ""}`}
-              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`rounded-full border px-4 py-2 text-[13px] font-medium transition-colors ${
                 active
                   ? "border-accent/40 bg-accent-soft text-accent"
                   : "border-line text-muted hover:border-line hover:bg-surface-2 hover:text-foreground"

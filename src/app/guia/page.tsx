@@ -59,7 +59,7 @@ const TOPICS: Array<{
     items: [
       {
         q: "¿Cómo registro un gasto o un ingreso?",
-        a: "Toca «Nuevo movimiento», elige Gasto o Ingreso, escribe el monto y la descripción, y di con qué pagaste o dónde entró la plata.",
+        a: "Toca «Nuevo» (abajo en el celular, en el menú lateral en el computador), elige Gasto o Ingreso, escribe el monto y la descripción, y di con qué pagaste o dónde entró la plata.",
       },
       {
         q: "¿Cómo se elige la categoría?",
@@ -67,7 +67,7 @@ const TOPICS: Array<{
       },
       {
         q: "¿Cómo corrijo o borro un movimiento?",
-        a: "En la lista de Movimientos, el lápiz lo edita y la caneca lo borra. Los saldos se recalculan solos.",
+        a: "En la lista de Movimientos, el lápiz lo edita. En el computador la caneca lo borra; en el celular, «Eliminar» está dentro de la edición. Los saldos se recalculan solos.",
       },
       {
         q: "¿Puedo llevar mis movimientos a Excel?",

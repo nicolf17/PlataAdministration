@@ -41,7 +41,7 @@ export function ConfirmDeleteButton({
             disabled={pending}
             aria-label={`Eliminar ${label}`}
             title={`Eliminar ${label}`}
-            className="grid size-9 place-items-center rounded-lg border border-danger/30 bg-danger/10 text-danger transition-colors hover:bg-danger/20 disabled:opacity-50"
+            className="icon-btn icon-btn-delete"
           >
             <IconTrash className="size-4" />
           </button>

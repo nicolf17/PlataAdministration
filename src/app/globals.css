@@ -74,6 +74,19 @@
     overscroll-behavior-y: none;
   }
 
+  /* Tailwind deja los botones con cursor de flecha. */
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  /* Foco visible al navegar con teclado; no aparece con mouse ni al tocar. */
+  :where(a, button, summary):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 0.6rem;
+  }
+
   ::selection {
     background: #134e3c;
     color: #d1fae5;
@@ -141,19 +154,86 @@
     justify-content: center;
     gap: 0.4rem;
     border-radius: 0.8rem;
-    border: 1px solid transparent;
+    border: 1px solid var(--color-line-strong);
     padding: 0.55rem 1rem;
     font-size: 0.875rem;
     font-weight: 600;
     transition:
       background-color 120ms ease,
       border-color 120ms ease,
+      transform 120ms ease,
       opacity 120ms ease;
-    cursor: pointer;
+    white-space: nowrap;
     user-select: none;
   }
 
+  .btn:hover {
+    background: var(--color-surface-2);
+  }
+
+  .btn:active:not(:disabled),
+  .icon-btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  /* Opción de menú: ocupa el ancho y alinea ícono y texto a la izquierda. */
+  .btn-menu {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 0.6rem;
+    padding-inline: 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  /* Botón de solo ícono: 40 px en todos lados para acertar con el dedo. */
+  .icon-btn {
+    display: inline-grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-line-strong);
+    color: var(--color-muted);
+    transition:
+      background-color 120ms ease,
+      transform 120ms ease;
+  }
+
+  .icon-btn:hover {
+    background: var(--color-surface-2);
+    color: var(--color-foreground);
+  }
+
+  .icon-btn-edit {
+    border-color: color-mix(in srgb, var(--color-info) 30%, transparent);
+    background: color-mix(in srgb, var(--color-info) 10%, transparent);
+    color: var(--color-info);
+  }
+
+  .icon-btn-edit:hover {
+    background: color-mix(in srgb, var(--color-info) 22%, transparent);
+    color: var(--color-info);
+  }
+
+  .icon-btn-delete {
+    border-color: color-mix(in srgb, var(--color-danger) 30%, transparent);
+    background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+    color: var(--color-danger);
+  }
+
+  .icon-btn-delete:hover {
+    background: color-mix(in srgb, var(--color-danger) 22%, transparent);
+    color: var(--color-danger);
+  }
+
+  .icon-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
   .btn-primary {
+    border-color: transparent;
     background: var(--color-accent);
     color: var(--color-on-accent);
   }
@@ -206,6 +286,20 @@
   }
 }
 
+/* Panel «Más» del celular: sube desde el borde inferior. */
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.animate-sheet-in {
+  animation: sheet-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 .animate-dialog-in {
   animation: dialog-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -244,7 +338,8 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-toast-in,
   .animate-toast-out,
-  .animate-dialog-in {
+  .animate-dialog-in,
+  .animate-sheet-in {
     animation-duration: 1ms;
   }
 }
@@ -391,7 +486,8 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-toast-in,
   .animate-toast-out,
-  .animate-dialog-in {
+  .animate-dialog-in,
+  .animate-sheet-in {
     animation-duration: 1ms;
   }
 }

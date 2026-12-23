@@ -7,7 +7,6 @@ import {
   IconChevronRight,
   IconFlag,
   IconInfo,
-  IconPlus,
   IconTarget,
   IconWallet,
 } from "@/components/icons";
@@ -56,10 +55,6 @@ export default async function DashboardPage({
         description={`Resumen de ${monthLabel(month)}`}
       >
         <MonthPicker month={month} basePath="/" />
-        <Link href="/movimientos#nuevo" className="btn btn-primary">
-          <IconPlus className="size-4" />
-          Nuevo movimiento
-        </Link>
       </PageHeader>
 
       {/* Usuario nuevo: sin cuentas ni movimientos el panel está vacío y no
@@ -149,7 +144,7 @@ export default async function DashboardPage({
               <h2 className="text-sm font-semibold">Últimos movimientos</h2>
               <Link
                 href={`/movimientos?mes=${month}`}
-                className="text-xs font-medium text-muted hover:text-foreground"
+                className="-my-2 py-2 text-xs font-medium text-muted hover:text-foreground"
               >
                 {monthLabel(month)}
               </Link>
@@ -162,7 +157,7 @@ export default async function DashboardPage({
               <h2 className="text-sm font-semibold">Gastos por categoría</h2>
               <Link
                 href={`/movimientos?mes=${month}`}
-                className="text-xs font-medium text-muted hover:text-foreground"
+                className="-my-2 py-2 text-xs font-medium text-muted hover:text-foreground"
               >
                 Ver movimientos
               </Link>
@@ -208,7 +203,7 @@ export default async function DashboardPage({
               </h2>
               <Link
                 href="/cuentas"
-                className="text-xs font-medium text-muted hover:text-foreground"
+                className="-my-2 py-2 text-xs font-medium text-muted hover:text-foreground"
               >
                 Gestionar
               </Link>
@@ -266,7 +261,7 @@ export default async function DashboardPage({
               </h2>
               <Link
                 href="/metas"
-                className="text-xs font-semibold text-info hover:text-info/80"
+                className="-my-2 py-2 text-xs font-semibold text-info hover:text-info/80"
               >
                 {goals.length === 0 ? "Crear" : "Ver todas"}
               </Link>
@@ -333,7 +328,7 @@ export default async function DashboardPage({
               </h2>
               <Link
                 href={`/presupuestos?mes=${month}`}
-                className="text-xs font-semibold text-info hover:text-info/80"
+                className="-my-2 py-2 text-xs font-semibold text-info hover:text-info/80"
               >
                 Editar
               </Link>

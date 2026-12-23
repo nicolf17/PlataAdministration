@@ -11,55 +11,67 @@ import {
   IconTransactions,
   IconWallet,
 } from "@/components/icons";
+import { MoreMenu } from "@/components/more-menu";
+import { NewMovementButton } from "@/components/new-movement-button";
 
 const ITEMS = [
   { href: "/", label: "Panel", Icon: IconDashboard },
   { href: "/movimientos", label: "Movimientos", Icon: IconTransactions },
   { href: "/presupuestos", label: "Presupuesto", Icon: IconTarget },
-  // En el celular no caben seis: se llega desde la tarjeta «Metas» del panel.
-  { href: "/metas", label: "Metas", Icon: IconFlag, sidebarOnly: true },
+  { href: "/metas", label: "Metas", Icon: IconFlag },
   { href: "/cuentas", label: "Métodos", Icon: IconWallet },
   { href: "/categorias", label: "Categorías", Icon: IconTag },
 ];
 
-export function NavLinks({
-  variant = "sidebar",
+function NavLink({
+  item: { href, label, Icon },
+  variant,
 }: {
-  variant?: "sidebar" | "mobile";
+  item: (typeof ITEMS)[number];
+  variant: "sidebar" | "mobile";
 }) {
   const pathname = usePathname();
+  const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <nav
-      className={
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={[
+        "flex items-center rounded-xl transition-colors",
         variant === "sidebar"
-          ? "flex flex-col gap-1"
-          : "grid grid-cols-5 gap-0.5 px-1"
-      }
+          ? "gap-3 px-3 py-2.5 text-sm"
+          : "flex-col gap-0.5 px-1 py-2 text-[11px] min-[360px]:text-xs",
+        active
+          ? "bg-accent-soft text-accent"
+          : "text-muted hover:bg-surface-2 hover:text-foreground",
+      ].join(" ")}
     >
-      {ITEMS.filter((item) => variant === "sidebar" || !item.sidebarOnly).map(({ href, label, Icon }) => {
-        const active =
-          href === "/" ? pathname === "/" : pathname.startsWith(href);
+      <Icon className={variant === "sidebar" ? "size-4.5" : "size-5"} />
+      <span className="max-w-full truncate font-medium">{label}</span>
+    </Link>
+  );
+}
 
-        return (
-          <Link
-            key={href}
-            href={href}
-            className={[
-              "flex items-center rounded-xl transition-colors",
-              variant === "sidebar"
-                ? "gap-3 px-3 py-2.5 text-sm"
-                : "flex-col gap-0.5 px-0.5 py-2 text-xs",
-              active
-                ? "bg-accent-soft text-accent"
-                : "text-muted hover:bg-surface-2 hover:text-foreground",
-            ].join(" ")}
-          >
-            <Icon className={variant === "sidebar" ? "size-4.5" : "size-5"} />
-            <span className="truncate font-medium">{label}</span>
-          </Link>
-        );
-      })}
+export function NavLinks() {
+  return (
+    <nav className="flex flex-col gap-1">
+      {ITEMS.map((item) => (
+        <NavLink key={item.href} item={item} variant="sidebar" />
+      ))}
+    </nav>
+  );
+}
+
+/** Barra inferior del celular: lo diario a un toque y el resto en «Más». */
+export function BottomNav({ name, email }: { name: string; email: string }) {
+  return (
+    <nav className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-end px-1">
+      <NavLink item={ITEMS[0]} variant="mobile" />
+      <NavLink item={ITEMS[1]} variant="mobile" />
+      <NewMovementButton variant="bar" />
+      <NavLink item={ITEMS[2]} variant="mobile" />
+      <MoreMenu name={name} email={email} />
     </nav>
   );
 }

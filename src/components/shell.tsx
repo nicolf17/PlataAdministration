@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { getSessionUser } from "@/lib/auth";
 import { IconInfo } from "@/components/icons";
-import { NavLinks } from "@/components/nav-links";
+import { BottomNav, NavLinks } from "@/components/nav-links";
 import { NewMovementButton } from "@/components/new-movement-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
@@ -52,6 +52,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
           <span className="text-lg font-semibold tracking-tight">plata.</span>
         </Link>
 
+        <NewMovementButton variant="sidebar" />
         <NavLinks />
 
         <div className="mt-auto shrink-0 rounded-xl border border-line bg-surface/60 p-3">
@@ -70,8 +71,10 @@ export async function Shell({ children }: { children: React.ReactNode }) {
           <p className="mb-3 text-xs leading-relaxed text-muted">
             Solo tú ves tus datos.
           </p>
-          <ThemeToggle variant="full" />
-          <UserMenu variant="full" />
+          <div className="space-y-2">
+            <ThemeToggle variant="full" />
+            <UserMenu />
+          </div>
         </div>
 
         <p className="mt-3 px-1 text-xs tracking-wide text-muted/70">
@@ -97,14 +100,12 @@ export async function Shell({ children }: { children: React.ReactNode }) {
             href="/guia"
             aria-label="Guía de uso"
             title="Guía de uso"
-            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-accent/50 bg-accent-soft px-2.5 text-xs font-bold text-accent transition-colors hover:border-accent"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-accent/50 bg-accent-soft px-2.5 text-xs font-bold text-accent transition-colors hover:border-accent"
           >
             <IconInfo className="size-4" />
-            <span className="max-[374px]:hidden">Guía</span>
+            Guía
           </Link>
-          <NewMovementButton />
           <ThemeToggle />
-          <UserMenu name={user.name} />
         </div>
       </header>
 
@@ -118,7 +119,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
       </main>
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-background pb-[max(0.25rem,env(safe-area-inset-bottom))] md:hidden">
-        <NavLinks variant="mobile" />
+        <BottomNav name={user.name} email={user.email} />
       </div>
     </div>
   );

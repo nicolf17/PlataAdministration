@@ -125,24 +125,23 @@ export function TransactionList({
                       {formatMoney(row.amountMinor)}
                     </span>
 
+                    <Link
+                      href={`/movimientos?editar=${row.id}#nuevo`}
+                      aria-label={`Editar ${row.description}`}
+                      className="icon-btn icon-btn-edit"
+                    >
+                      <IconPencil className="size-4" />
+                    </Link>
                     {showDelete ? (
                       <button
                         type="button"
                         onClick={() => setToDelete(row)}
                         aria-label={`Eliminar ${row.description}`}
-                        className="grid size-8 min-w-8 place-items-center rounded-md border border-danger/30 bg-danger/10 text-danger transition-colors hover:bg-danger/20"
+                        className="icon-btn icon-btn-delete max-md:hidden"
                       >
                         <IconTrash className="size-4" />
                       </button>
                     ) : null}
-
-                    <Link
-                      href={`/movimientos?editar=${row.id}#nuevo`}
-                      aria-label={`Editar ${row.description}`}
-                      className="grid size-8 min-w-8 place-items-center rounded-md border border-info/30 bg-info/10 text-info transition-colors hover:bg-info/20"
-                    >
-                      <IconPencil className="size-4" />
-                    </Link>
                   </li>
                 );
               })}

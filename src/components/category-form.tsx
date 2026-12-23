@@ -49,7 +49,7 @@ export function CategoryForm() {
             type="button"
             aria-pressed={type === option.value}
             onClick={() => setType(option.value)}
-            className={`rounded-lg py-2 text-[12px] font-semibold transition-colors ${
+            className={`rounded-lg py-2.5 text-[13px] font-semibold transition-colors ${
               type === option.value ? option.active : "text-muted hover:text-foreground"
             }`}
           >

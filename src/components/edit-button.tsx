@@ -52,7 +52,7 @@ export function EditButton({
         }}
         aria-label={`Editar ${label}`}
         title={`Editar ${label}`}
-        className="grid size-9 place-items-center rounded-lg border border-info/30 bg-info/10 text-info transition-colors hover:bg-info/20"
+        className="icon-btn icon-btn-edit"
       >
         <IconPencil className="size-4" />
       </button>

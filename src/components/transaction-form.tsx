@@ -7,6 +7,7 @@ import { startTransition, useActionState, useEffect, useRef, useState, type Form
 import { createTransaction, updateTransaction } from "@/app/actions/transactions";
 import { type ActionState } from "@/lib/action-utils";
 import { AmountInput } from "@/components/amount-input";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { IconPlus } from "@/components/icons";
 import { formatAmountInput, parseAmountToMinor } from "@/lib/money";
 import { categoryEmoji } from "@/lib/category-emoji";
@@ -53,6 +54,8 @@ export function TransactionForm({
   initialType = "EXPENSE",
   editing = null,
   onSaved,
+  onClose,
+  onDelete,
 }: {
   accounts: AccountOption[];
   cards: CardOption[];
@@ -62,7 +65,10 @@ export function TransactionForm({
   initialType?: TxType;
   editing?: MovementEdit | null;
   onSaved?: (row: TransactionRow, mode: "create" | "update") => void;
+  onClose?: () => void;
+  onDelete?: (id: string) => Promise<void>;
 }) {
+  const [confirming, setConfirming] = useState(false);
   const action = editing ? updateTransaction : createTransaction;
   const [state, formAction, pending] = useActionState<ActionState, FormData>(
     action,
@@ -194,7 +200,15 @@ export function TransactionForm({
         <h2 className="text-sm font-semibold">
           {editing ? "Editar movimiento" : "Nuevo movimiento"}
         </h2>
-        <span className="text-xs text-muted">Se guarda al instante</span>
+        {editing ? null : (
+          <button
+            type="button"
+            onClick={onClose}
+            className="-my-2 -mr-2 px-2 py-2 text-[13px] font-semibold text-muted hover:text-foreground"
+          >
+            Cerrar
+          </button>
+        )}
       </div>
 
       <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl border border-line bg-inset p-1">
@@ -204,7 +218,7 @@ export function TransactionForm({
             type="button"
             aria-pressed={type === option.value}
             onClick={() => changeType(option.value)}
-            className={`rounded-lg py-2 text-[12px] font-semibold transition-colors ${
+            className={`rounded-lg py-2.5 text-[13px] font-semibold transition-colors ${
               type === option.value
                 ? option.active
                 : "text-muted hover:text-foreground"
@@ -383,7 +397,7 @@ export function TransactionForm({
           className="btn btn-primary w-full sm:w-auto"
           disabled={pending}
         >
-          <IconPlus className="size-4" />
+          {editing ? null : <IconPlus className="size-4" />}
           {pending
             ? "Guardando…"
             : editing
@@ -412,9 +426,28 @@ export function TransactionForm({
         ) : null}
 
         {editing ? (
-          <Link href="/movimientos" className="btn mt-2 w-full sm:w-auto">
-            Cancelar
-          </Link>
+          <div className="mt-2 flex gap-2">
+            <Link href="/movimientos" className="btn btn-ghost flex-1 sm:flex-none">
+              Cancelar
+            </Link>
+            <button
+              type="button"
+              onClick={() => setConfirming(true)}
+              className="btn flex-1 border-danger/40 text-danger hover:bg-danger/15 sm:flex-none"
+            >
+              Eliminar
+            </button>
+            <ConfirmDialog
+              open={confirming}
+              title={`¿Eliminar "${editing.description}"?`}
+              description="No se puede deshacer y tus saldos se recalculan."
+              onCancel={() => setConfirming(false)}
+              onConfirm={() => {
+                setConfirming(false);
+                void onDelete?.(editing.id);
+              }}
+            />
+          </div>
         ) : null}
 
         {state ? (

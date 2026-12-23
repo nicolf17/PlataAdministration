@@ -5,6 +5,7 @@ import { BudgetForm } from "@/components/budget-form";
 import { removeBudget } from "@/app/actions/budgets";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { CategoryIcon } from "@/components/category-icon";
+import { IconPencil } from "@/components/icons";
 import { MonthPicker } from "@/components/month-picker";
 import { PageHeader } from "@/components/page-header";
 import { ProgressBar } from "@/components/progress-bar";
@@ -134,6 +135,14 @@ export default async function BudgetsPage({
                     >
                       {formatPercent(budget.ratio)}
                     </span>
+                      <Link
+                        href={`/presupuestos?mes=${month}&editar=${budget.categoryId}#presupuesto-form`}
+                        aria-label={`Editar límite de ${budget.categoryName}`}
+                        title="Editar límite"
+                        className="icon-btn icon-btn-edit"
+                      >
+                        <IconPencil className="size-4" />
+                      </Link>
                       <ConfirmDeleteButton
                         action={removeBudget}
                         id={`${budget.categoryId}:${month}`}
@@ -162,12 +171,6 @@ export default async function BudgetsPage({
                           ? `${formatMoney(Math.abs(remaining))} de más`
                           : `${formatMoney(remaining)} libres`}
                       </span>
-                      <Link
-                        href={`/presupuestos?mes=${month}&editar=${budget.categoryId}#presupuesto-form`}
-                        className="font-semibold text-info underline-offset-2 hover:text-info/80 hover:underline"
-                      >
-                        Editar
-                      </Link>
                     </span>
                   </div>
                 </article>

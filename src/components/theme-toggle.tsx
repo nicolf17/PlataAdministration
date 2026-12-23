@@ -40,8 +40,8 @@ export function ThemeToggle({ variant = "icon" }: { variant?: "icon" | "full" })
       title="Cambiar entre modo claro y oscuro"
       className={
         variant === "full"
-          ? "mb-2 flex w-full items-center gap-2 rounded-lg border border-line px-2.5 py-2 text-[12px] font-medium text-muted transition-colors hover:border-line-strong hover:bg-surface-2 hover:text-foreground"
-          : "grid size-9 min-w-9 place-items-center rounded-md border border-line-strong bg-surface text-foreground/75 transition-colors hover:bg-surface-2 hover:text-foreground"
+          ? "btn btn-ghost btn-menu"
+          : "icon-btn"
       }
     >
       <IconSun className="size-4 light:hidden" />

@@ -35,7 +35,7 @@ export function MonthPicker({
       <Link
         href={`${basePath}?mes=${previous}`}
         aria-label="Mes anterior"
-        className="grid size-9 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-foreground"
+        className="grid size-10 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-foreground"
       >
         <IconChevronLeft className="size-4" />
       </Link>
@@ -47,7 +47,7 @@ export function MonthPicker({
       <Link
         href={`${basePath}?mes=${next}`}
         aria-label="Mes siguiente"
-        className="grid size-9 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-foreground"
+        className="grid size-10 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-foreground"
       >
         <IconChevronRight className="size-4" />
       </Link>
