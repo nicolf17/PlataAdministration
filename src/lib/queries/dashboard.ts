@@ -2,6 +2,7 @@ import { requireUserId } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { monthRange, previousMonths } from "@/lib/dates";
 import { buildRecommendations } from "@/lib/recommendations";
+import { getInsights } from "./insights";
 import { getMoneySnapshot } from "./money-snapshot";
 import { getBudgetProgress, getCategorySpending } from "./spending";
 
@@ -32,7 +33,10 @@ export async function getDashboard(month: string) {
     getMoneySnapshot(userId),
     getCategorySpending(month),
   ]);
-  const budgets = await getBudgetProgress(userId, month, spending.slices);
+  const [budgets, insights] = await Promise.all([
+    getBudgetProgress(userId, month, spending.slices),
+    getInsights(userId, month, snapshot.netWorthMinor),
+  ]);
 
   // Promedio de los 3 meses anteriores, por categoría.
   const history = await Promise.all(
@@ -90,6 +94,7 @@ export async function getDashboard(month: string) {
     budgets,
     state,
     recommendations,
+    insights,
     recent: recent.map((tx) => ({
       id: tx.id,
       date: tx.date,

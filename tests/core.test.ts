@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { DatabaseSync } from "node:sqlite";
 
 import { previousMonths } from "../src/lib/dates";
+import { buildInsights, type InsightTx } from "../src/lib/insights";
 import { formatMoney, parseAmountToMinor, toMajor } from "../src/lib/money";
 import { buildRecommendations } from "../src/lib/recommendations";
 import { createSessionToken, verifySessionToken } from "../src/lib/session-token";
@@ -51,4 +52,35 @@ test("las migraciones crean todas las columnas de schema.prisma", () => {
       if (scalars.has(type)) assert.ok(columns.includes(field), `falta ${model}.${field}`);
     }
   }
+});
+
+test("insights: saldo por día, calendario y comparación hasta el mismo día", () => {
+  const tx = (date: string, amountMinor: number, extra: Partial<InsightTx> = {}): InsightTx => ({
+    date: new Date(`${date}T12:00:00Z`), type: "EXPENSE", amountMinor,
+    account: null, transferAccount: null, creditCard: null,
+    category: { id: "c", name: "Comida", color: "#fff" }, ...extra,
+  });
+  const active = { archived: false };
+  const result = buildInsights({
+    month: "2026-03", today: "2026-03-03", netWorthMinor: 1000,
+    txs: [
+      tx("2026-02-02", 10), tx("2026-02-20", 999),
+      tx("2026-03-01", 500, { type: "INCOME", category: null }),
+      tx("2026-03-02", 40), tx("2026-03-02", 60, { creditCard: active }),
+      tx("2026-03-03", 300, { type: "TRANSFER", account: active, creditCard: active }),
+      tx("2026-03-02", 77, { account: { archived: true } }),
+      tx("2026-03-30", 50), tx("2026-04-01", 100, { type: "INCOME" }),
+    ],
+  });
+  // Lo futuro (30 mar, 1 abr) se descuenta: hoy hay 1000 + 50 - 100.
+  assert.deepEqual(result.balance.map((p) => p.balanceMinor), [550, 1050, 950, 950]);
+  assert.equal(result.days[1].spentMinor, 177);
+  assert.equal(result.days.length, 31);
+  assert.deepEqual(
+    [result.changes[0].previousMinor, result.changes[0].currentMinor],
+    [10, 177],
+  );
+  const past = buildInsights({ month: "2026-02", today: "2026-03-03", netWorthMinor: 0, txs: [tx("2026-02-20", 9)] });
+  assert.equal(past.throughDay, null);
+  assert.equal(past.balance.length, 29);
 });

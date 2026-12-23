@@ -10,14 +10,17 @@ import {
   IconTarget,
   IconWallet,
 } from "@/components/icons";
+import { BalanceTrend } from "@/components/balance-trend";
+import { MonthComparison } from "@/components/month-comparison";
 import { MonthPicker } from "@/components/month-picker";
 import { PageHeader } from "@/components/page-header";
 import { ProgressBar } from "@/components/progress-bar";
 import { RecommendationsPanel } from "@/components/recommendation-card";
+import { SpendingCalendar } from "@/components/spending-calendar";
 import { StatCard } from "@/components/stat-card";
 import { Toast } from "@/components/toast";
 import { RecentList } from "@/components/transaction-list";
-import { currentMonthKey, isValidMonthKey, monthLabel } from "@/lib/dates";
+import { currentMonthKey, isValidMonthKey, monthLabel, monthRange } from "@/lib/dates";
 import { ACCOUNT_TYPE_LABEL } from "@/lib/labels";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { getDashboard } from "@/lib/queries";
@@ -37,6 +40,8 @@ export default async function DashboardPage({
   const topCategories = data.categories.slice(0, 8);
   const maxSpend = topCategories[0]?.spentMinor ?? 1;
   const budgets = data.budgets.slice(0, 4);
+  const monthName = monthLabel(month).split(" ")[0];
+  const firstWeekday = (monthRange(month).start.getUTCDay() + 6) % 7;
 
   return (
     <>
@@ -114,8 +119,28 @@ export default async function DashboardPage({
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        <div className="space-y-4 lg:col-span-2">
+        <div className="min-w-0 space-y-4 lg:col-span-2">
           <RecommendationsPanel items={data.recommendations} />
+
+          <section className="card p-4">
+            <h2 className="mb-3 text-sm font-semibold">Tendencia del patrimonio</h2>
+            <BalanceTrend
+              key={month}
+              points={data.insights.balance}
+              daysInMonth={data.insights.days.length}
+              monthName={monthName}
+            />
+          </section>
+
+          <section className="card p-4">
+            <h2 className="mb-1 text-sm font-semibold">Calendario de gastos</h2>
+            <SpendingCalendar
+              key={month}
+              days={data.insights.days}
+              firstWeekday={firstWeekday}
+              monthName={monthName}
+            />
+          </section>
 
           <section className="card p-4">
             <div className="mb-3 flex items-center justify-between">
@@ -173,7 +198,9 @@ export default async function DashboardPage({
           </section>
         </div>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
+          <MonthComparison insights={data.insights} />
+
           <section className="card p-4">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-sm font-semibold">

@@ -4,3 +4,4 @@ export * from "./spending";
 export * from "./dashboard";
 export * from "./transactions";
 export * from "./pages";
+export * from "./insights";
