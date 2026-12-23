@@ -4,6 +4,7 @@ import { getSessionUser } from "@/lib/auth";
 import { IconInfo } from "@/components/icons";
 import { NavLinks } from "@/components/nav-links";
 import { NewMovementButton } from "@/components/new-movement-button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
 
 export async function Shell({ children }: { children: React.ReactNode }) {
@@ -45,7 +46,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh md:flex">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line/80 px-4 py-6 md:flex">
         <Link href="/" className="mb-8 flex items-center gap-2 px-2">
-          <span className="grid size-8 place-items-center rounded-xl bg-accent text-sm font-black text-[#04231b]">
+          <span className="grid size-8 place-items-center rounded-xl bg-accent text-sm font-black text-on-accent">
             P
           </span>
           <span className="text-lg font-semibold tracking-tight">plata.</span>
@@ -69,6 +70,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
           <p className="mb-3 text-xs leading-relaxed text-muted">
             Tus datos en un servidor privado propio, en SQLite.
           </p>
+          <ThemeToggle variant="full" />
           <UserMenu variant="full" />
         </div>
 
@@ -80,9 +82,9 @@ export async function Shell({ children }: { children: React.ReactNode }) {
       {/* Mismo color que el fondo de la app y la barra de estado: sin
           transparencia ni blur, así en la PWA instalada no queda una banda
           lavada arriba. */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-[#070b10] px-3 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.625rem)] md:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-background px-3 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.625rem)] md:hidden">
         <Link href="/" className="flex items-center gap-2">
-          <span className="grid size-7 place-items-center rounded-lg bg-accent text-xs font-black text-[#04231b]">
+          <span className="grid size-7 place-items-center rounded-lg bg-accent text-xs font-black text-on-accent">
             P
           </span>
           <span className="text-[15px] font-semibold tracking-tight">plata.</span>
@@ -95,12 +97,13 @@ export async function Shell({ children }: { children: React.ReactNode }) {
             href="/guia"
             aria-label="Guía de uso"
             title="Guía de uso"
-            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#243447] bg-[#0d141d] px-2.5 text-xs font-semibold text-foreground/80 transition-colors hover:border-[#2f4358] hover:bg-surface-2 hover:text-foreground"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-line-strong bg-surface px-2.5 text-xs font-semibold text-foreground/80 transition-colors hover:border-line-strong hover:bg-surface-2 hover:text-foreground"
           >
             <IconInfo className="size-3.5" />
-            Guía
+            <span className="max-[374px]:hidden">Guía</span>
           </Link>
           <NewMovementButton />
+          <ThemeToggle />
           <UserMenu name={user.name} />
         </div>
       </header>
@@ -114,7 +117,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[#070b10] pb-[max(0.25rem,env(safe-area-inset-bottom))] md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-background pb-[max(0.25rem,env(safe-area-inset-bottom))] md:hidden">
         <NavLinks variant="mobile" />
       </div>
     </div>

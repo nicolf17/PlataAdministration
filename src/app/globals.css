@@ -1,10 +1,16 @@
 @import "tailwindcss";
 
+@custom-variant light (&:where([data-theme="light"] *));
+
 @theme {
   --color-background: #070b10;
   --color-surface: #0d141d;
   --color-surface-2: #111b26;
   --color-line: #1d2a38;
+  --color-line-strong: #2a3d50;
+  /* Fondo hundido: campos, selectores y rieles de barras. */
+  --color-inset: #0a1119;
+  --color-on-accent: #04231b;
   --color-foreground: #e8eef6;
   --color-muted: #8ba0b4;
   --color-accent: #34d399;
@@ -20,6 +26,34 @@
 @layer base {
   :root {
     color-scheme: dark;
+    --glow-a: #0d2a24;
+    --glow-b: #101b33;
+    --auth-glow-a: #0b3a30;
+    --auth-glow-b: #14243f;
+  }
+
+  /* Modo claro: mismos nombres, otros valores. Los tonos de texto (acento,
+     peligro, info…) son más oscuros para leerse sobre blanco. */
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --color-background: #f3f6f9;
+    --color-surface: #ffffff;
+    --color-surface-2: #e9eef4;
+    --color-line: #d5dde6;
+    --color-line-strong: #b9c5d2;
+    --color-inset: #edf1f6;
+    --color-on-accent: #ffffff;
+    --color-foreground: #0f1b2a;
+    --color-muted: #526477;
+    --color-accent: #047857;
+    --color-accent-soft: #d8f3e8;
+    --color-danger: #c02626;
+    --color-warning: #8a5a00;
+    --color-info: #1d5fc4;
+    --glow-a: #d9f3e9;
+    --glow-b: #dfe9fb;
+    --auth-glow-a: #c4eddd;
+    --auth-glow-b: #d3e1fa;
   }
 
   html {
@@ -29,8 +63,8 @@
 
   body {
     background:
-      radial-gradient(40rem 30rem at 10% -10%, #0d2a24 0%, transparent 55%),
-      radial-gradient(36rem 26rem at 100% 0%, #101b33 0%, transparent 50%),
+      radial-gradient(40rem 30rem at 10% -10%, var(--glow-a) 0%, transparent 55%),
+      radial-gradient(36rem 26rem at 100% 0%, var(--glow-b) 0%, transparent 50%),
       var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
@@ -73,7 +107,7 @@
     min-height: 2.9rem;
     border-radius: 0.8rem;
     border: 1px solid var(--color-line);
-    background: #0a1119;
+    background: var(--color-inset);
     padding: 0.6rem 0.8rem;
     color: var(--color-foreground);
     outline: none;
@@ -83,7 +117,7 @@
   }
 
   .input::placeholder {
-    color: #5a6b7d;
+    color: color-mix(in srgb, var(--color-muted) 70%, transparent);
   }
 
   .input:focus {
@@ -121,11 +155,11 @@
 
   .btn-primary {
     background: var(--color-accent);
-    color: #04231b;
+    color: var(--color-on-accent);
   }
 
   .btn-primary:hover {
-    background: #6ee7b7;
+    background: color-mix(in srgb, var(--color-accent) 80%, white);
   }
 
   .btn-ghost {
@@ -136,7 +170,7 @@
 
   .btn-ghost:hover {
     background: var(--color-surface-2);
-    border-color: #2a3d50;
+    border-color: var(--color-line-strong);
   }
 
   .btn:disabled {
@@ -220,9 +254,9 @@
    que se desplaza. Da profundidad sin restar legibilidad al formulario. */
 .auth-bg {
   background:
-    radial-gradient(50rem 36rem at 50% -10%, #0b3a30 0%, transparent 60%),
-    radial-gradient(40rem 30rem at 100% 100%, #14243f 0%, transparent 55%),
-    #070b10;
+    radial-gradient(50rem 36rem at 50% -10%, var(--auth-glow-a) 0%, transparent 60%),
+    radial-gradient(40rem 30rem at 100% 100%, var(--auth-glow-b) 0%, transparent 55%),
+    var(--color-background);
 }
 
 .auth-orb {

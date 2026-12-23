@@ -38,7 +38,7 @@ export function UserMenu({
         <button
           type="submit"
           disabled={pending}
-          className="flex w-full items-center gap-2 rounded-lg border border-line px-2.5 py-2 text-[12px] font-medium text-muted transition-colors hover:border-[#2f4358] hover:bg-surface-2 hover:text-foreground active:bg-surface-2 disabled:opacity-60"
+          className="flex w-full items-center gap-2 rounded-lg border border-line px-2.5 py-2 text-[12px] font-medium text-muted transition-colors hover:border-line-strong hover:bg-surface-2 hover:text-foreground active:bg-surface-2 disabled:opacity-60"
           aria-label="Cerrar sesión"
           title="Cerrar sesión"
         >
@@ -58,7 +58,7 @@ export function UserMenu({
         <button
           type="submit"
           disabled={pending}
-          className="grid size-9 min-w-9 place-items-center rounded-md border border-[#243447] bg-[#0d141d] text-foreground/75 transition-colors hover:border-[#2f4358] hover:bg-surface-2 hover:text-foreground active:bg-surface-2 disabled:opacity-60"
+          className="grid size-9 min-w-9 place-items-center rounded-md border border-line-strong bg-surface text-foreground/75 transition-colors hover:border-line-strong hover:bg-surface-2 hover:text-foreground active:bg-surface-2 disabled:opacity-60"
           aria-label="Cerrar sesión"
           title="Cerrar sesión"
         >

@@ -8,6 +8,8 @@ import { PwaRegister } from "@/components/pwa-register";
 import { Shell } from "@/components/shell";
 import { WebVitals } from "@/components/web-vitals";
 
+import { THEME_BAR, THEME_SCRIPT } from "@/lib/theme";
+
 import "./globals.css";
 
 const geistSans = Geist({
@@ -49,7 +51,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#070b10",
+  themeColor: THEME_BAR.dark,
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -63,9 +65,14 @@ export default function RootLayout({
   return (
     <html
       lang="es"
+      // El script de abajo agrega data-theme antes de que React hidrate.
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`
       }
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-full">
         <ErrorDiagnostics />
         <ErrorBoundary>

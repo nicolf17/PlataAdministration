@@ -8,7 +8,7 @@ export function ProgressBar({
   const clamped = Math.max(0, Math.min(1, ratio));
 
   return (
-    <div className="h-2 w-full overflow-hidden rounded-full bg-[#0a1119]">
+    <div className="h-2 w-full overflow-hidden rounded-full bg-inset">
       <div
         className="h-full rounded-full transition-all"
         style={{

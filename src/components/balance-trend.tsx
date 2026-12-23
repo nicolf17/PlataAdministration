@@ -83,14 +83,14 @@ export function BalanceTrend({
                 x2={W}
                 y1={y(value)}
                 y2={y(value)}
-                stroke="#1d2a38"
+                stroke="var(--color-line)"
                 vectorEffect="non-scaling-stroke"
               />
             ))}
             <polyline
               points={points.map((p) => `${x(p.day)},${y(p.balanceMinor)}`).join(" ")}
               fill="none"
-              stroke="#60a5fa"
+              stroke="var(--color-info)"
               strokeWidth={2}
               strokeLinejoin="round"
               strokeLinecap="round"
@@ -102,7 +102,7 @@ export function BalanceTrend({
                 x2={x(shown.day)}
                 y1={0}
                 y2={H}
-                stroke="#8ba0b4"
+                stroke="var(--color-muted)"
                 vectorEffect="non-scaling-stroke"
               />
             ) : null}

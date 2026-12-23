@@ -17,7 +17,7 @@ const EMOJIS: Array<[emoji: string, words: string[]]> = [
   ["🛵", ["domicilio", "delivery", "rappi"]],
   ["🍰", ["postre", "dulce", "helado", "panaderia", "antojo", "snack", "mecato"]],
   ["🍻", ["cerveza", "trago", "licor", "bar", "rumba", "fiesta", "discoteca", "alcohol"]],
-  ["🍽️", ["alimentacion", "comida", "alimento", "restaurante", "almuerzo", "cena", "desayuno"]],
+  ["🍲", ["alimentacion", "comida", "alimento", "restaurante", "almuerzo", "cena", "desayuno"]],
   ["💡", ["servicio", "luz", "energia", "electricidad"]],
   ["💧", ["agua", "acueducto"]],
   ["🔥", ["gas"]],

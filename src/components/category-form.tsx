@@ -42,7 +42,7 @@ export function CategoryForm() {
 
       <h2 className="mb-3 text-sm font-semibold">Nueva categoría</h2>
 
-      <div className="mb-3 grid grid-cols-2 gap-1 rounded-xl border border-line bg-[#0a1119] p-1">
+      <div className="mb-3 grid grid-cols-2 gap-1 rounded-xl border border-line bg-inset p-1">
         {TYPES.map((option) => (
           <button
             key={option.value}

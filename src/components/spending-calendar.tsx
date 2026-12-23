@@ -59,7 +59,7 @@ export function SpendingCalendar({
               backgroundColor:
                 day.spentMinor > 0
                   ? `rgb(96 165 250 / ${(0.12 + (day.spentMinor / max) * 0.38).toFixed(2)})`
-                  : "#0a1119",
+                  : "var(--color-inset)",
             }}
           >
             <span className={day.spentMinor > 0 ? "font-semibold" : "text-muted"}>{day.day}</span>

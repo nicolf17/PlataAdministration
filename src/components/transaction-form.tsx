@@ -195,7 +195,7 @@ export function TransactionForm({
         <span className="text-xs text-muted">Se guarda al instante</span>
       </div>
 
-      <div className="grid grid-cols-3 gap-1 rounded-xl border border-line bg-[#0a1119] p-1">
+      <div className="grid grid-cols-3 gap-1 rounded-xl border border-line bg-inset p-1">
         {TYPES.map((option) => (
           <button
             key={option.value}

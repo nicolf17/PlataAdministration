@@ -120,7 +120,7 @@ test("detecta la categoría por la descripción", () => {
 
 test("cada categoría recibe un emoji según su nombre", () => {
   const expected = {
-    Mercado: "🛒", Compras: "🛍️", Alimentación: "🍽️", Transporte: "🚌", Hogar: "🏠", Servicios: "💡",
+    Mercado: "🛒", Compras: "🛍️", Alimentación: "🍲", Transporte: "🚌", Hogar: "🏠", Servicios: "💡",
     Salud: "💊", Entretenimiento: "🎬", Ropa: "👕", Educación: "🎓", Suscripciones: "📺",
     Salario: "💼", Mascotas: "🐾", "Sin categoría": "❔", Xyz: "🏷️",
   };
