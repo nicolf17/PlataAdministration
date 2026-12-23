@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 
 import {
   IconAlert,
@@ -11,6 +14,8 @@ import type {
   Recommendation,
   RecommendationSeverity,
 } from "@/lib/recommendations";
+
+const MOBILE_LIMIT = 2;
 
 const STYLES: Record<
   RecommendationSeverity,
@@ -78,6 +83,10 @@ export function RecommendationsPanel({
 }: {
   items: Recommendation[];
 }) {
+  // En el celular se ven las más importantes; el resto, a pedido.
+  const [expanded, setExpanded] = useState(false);
+  const hidden = items.length - MOBILE_LIMIT;
+
   return (
     <section className="card p-4">
       <div className="mb-3 flex items-center gap-2">
@@ -88,10 +97,22 @@ export function RecommendationsPanel({
         </span>
       </div>
       <div className="grid gap-2">
-        {items.map((item) => (
-          <RecommendationCard key={item.id} item={item} />
+        {items.map((item, index) => (
+          <div key={item.id} className={expanded || index < MOBILE_LIMIT ? "" : "max-md:hidden"}>
+            <RecommendationCard item={item} />
+          </div>
         ))}
       </div>
+      {hidden > 0 ? (
+        <button
+          type="button"
+          onClick={() => setExpanded(!expanded)}
+          aria-expanded={expanded}
+          className="btn btn-ghost mt-2 w-full md:hidden"
+        >
+          {expanded ? "Ver menos" : `Ver ${hidden} más`}
+        </button>
+      ) : null}
     </section>
   );
 }

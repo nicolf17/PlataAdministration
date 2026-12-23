@@ -65,6 +65,10 @@ export async function deleteAccount(
     };
   }
 
+  if (await prisma.recurringExpense.count({ where: { userId, accountId: id } })) {
+    return { ok: false, message: "La usa un gasto fijo. Cámbialo o quítalo primero." };
+  }
+
   const deleted = await prisma.account.deleteMany({ where: { id, userId } });
   if (deleted.count === 0) return { ok: false, message: "Esa cuenta ya no existe." };
   await refreshAll();
@@ -131,6 +135,10 @@ export async function deleteCreditCard(
       ok: false,
       message: "Tiene movimientos. No se puede eliminar sin perder historial.",
     };
+  }
+
+  if (await prisma.recurringExpense.count({ where: { userId, creditCardId: id } })) {
+    return { ok: false, message: "La usa un gasto fijo. Cámbialo o quítalo primero." };
   }
 
   const deleted = await prisma.creditCard.deleteMany({ where: { id, userId } });

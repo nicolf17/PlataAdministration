@@ -6,6 +6,7 @@ import { useActionState, useEffect, useLayoutEffect, useState } from "react";
 
 import { resendSignupCode, signup, verifySignup } from "@/app/actions/auth";
 import { type ActionState } from "@/lib/action-utils";
+import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { PasswordInput } from "@/components/password-input";
 import { useFormAction } from "@/components/use-form-action";
 import { Toast, type ToastTone } from "@/components/toast";
@@ -108,8 +109,8 @@ export function SignupForm() {
               <label className="label" htmlFor="password">
                 Contraseña
               </label>
-              <PasswordInput autoComplete="new-password" minLength={6} />
-              <p className="mt-1 text-xs text-muted">Mínimo 6 caracteres.</p>
+              <PasswordInput autoComplete="new-password" minLength={MIN_PASSWORD_LENGTH} />
+              <p className="mt-1 text-xs text-muted">Mínimo {MIN_PASSWORD_LENGTH} caracteres.</p>
             </div>
 
             <button type="submit" className="btn btn-primary w-full" disabled={signupPending}>

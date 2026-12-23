@@ -1,11 +1,12 @@
 "use client";
 
 import { changePassword } from "@/app/actions/auth";
+import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { useFormAction } from "@/components/use-form-action";
 
 const FIELDS = [
   { name: "current", label: "Contraseña actual", autoComplete: "current-password" },
-  { name: "next", label: "Nueva contraseña (mínimo 10 caracteres)", autoComplete: "new-password" },
+  { name: "next", label: `Nueva contraseña (mínimo ${MIN_PASSWORD_LENGTH} caracteres)`, autoComplete: "new-password" },
   { name: "confirm", label: "Repite la nueva contraseña", autoComplete: "new-password" },
 ];
 

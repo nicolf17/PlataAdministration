@@ -2,6 +2,8 @@
 // No es "magia": cada recomendación nace de un número que el usuario puede auditar.
 // Al ser una función pura, se puede testear sin base de datos.
 
+import { daysBetween, nextDueDate } from "@/lib/recurring";
+
 export type RecommendationSeverity = "success" | "info" | "warning" | "danger";
 
 export type Recommendation = {
@@ -25,6 +27,7 @@ export type CardUsage = {
   name: string;
   limitMinor: number;
   debtMinor: number;
+  dueDay?: number;
 };
 
 export type BudgetUsage = {
@@ -36,6 +39,8 @@ export type BudgetUsage = {
 
 export type RecommendationInput = {
   month: string;
+  /** "YYYY-MM-DD", solo si se mira el mes en curso: activa los avisos de pago. */
+  today?: string;
   incomeMinor: number;
   expenseMinor: number;
   spendingByCategory: CategorySpending[];
@@ -50,6 +55,9 @@ const SEVERITY_ORDER: Record<RecommendationSeverity, number> = {
   success: 3,
 };
 
+// Con cuántos días de anticipación se avisa el pago de una tarjeta.
+const REMINDER_DAYS = 5;
+
 // Por debajo de esto, una variación no justifica una alerta (ruido).
 const SPIKE_FLOOR_MINOR = 50_000;
 
@@ -58,6 +66,25 @@ export function buildRecommendations(
 ): Recommendation[] {
   const out: Recommendation[] = [];
   const { incomeMinor, expenseMinor, month } = input;
+
+  // 0. Tarjetas que se pagan en estos días
+  for (const card of input.today ? input.cards : []) {
+    if (!input.today || !card.dueDay || card.debtMinor <= 0) continue;
+    const date = nextDueDate(input.today, card.dueDay);
+    const days = daysBetween(input.today, date);
+    if (days > REMINDER_DAYS) continue;
+    const when = days === 0 ? "hoy" : days === 1 ? "mañana" : `en ${days} días`;
+    out.push({
+      id: `due-${card.id}`,
+      severity: days <= 1 ? "danger" : "warning",
+      title: `${card.name} se paga ${when}`,
+      detail: `El día de pago es el ${Number(date.slice(8))}. Tienes ${formatShort(
+        card.debtMinor,
+      )} de deuda registrada; revisa en tu extracto cuánto te cobran este mes.`,
+      action: "Pagar tarjeta",
+      href: `/cuentas#tarjeta-${card.id}`,
+    });
+  }
 
   // 1. Tasa de ahorro
   const savedMinor = incomeMinor - expenseMinor;

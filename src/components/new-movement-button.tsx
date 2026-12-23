@@ -1,20 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import type { MouseEvent } from "react";
 
 import { IconPlus } from "@/components/icons";
 
-/** Avisa a Movimientos que abra el formulario cuando ya se está en esa pantalla. */
+/** Pide abrir «Nuevo movimiento». Quien la atiende la cancela con preventDefault. */
 export const OPEN_FORM_EVENT = "plata:nuevo-movimiento";
 
 /** `bar`: botón central de la barra inferior (celular). `sidebar`: menú lateral (PC). */
 export function NewMovementButton({ variant }: { variant: "bar" | "sidebar" }) {
-  const pathname = usePathname();
-
-  // En la misma pantalla el hash puede no cambiar y nadie se enteraría del toque.
-  const onClick = () => {
-    if (pathname === "/movimientos") window.dispatchEvent(new Event(OPEN_FORM_EVENT));
+  // Si la ventana todavía no cargó, el enlace lleva a Movimientos y se abre allá.
+  const onClick = (event: MouseEvent) => {
+    const attended = !window.dispatchEvent(new Event(OPEN_FORM_EVENT, { cancelable: true }));
+    if (attended) event.preventDefault();
   };
 
   if (variant === "sidebar") {

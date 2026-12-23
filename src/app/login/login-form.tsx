@@ -53,6 +53,12 @@ export function LoginForm({ loggedOut = false, registroExitoso = false }: { logg
             Contraseña
           </label>
           <PasswordInput autoComplete="current-password" />
+          <Link
+            href="/recuperar"
+            className="mt-1 inline-block py-1.5 text-[13px] font-medium text-accent hover:underline"
+          >
+            ¿Olvidaste tu contraseña?
+          </Link>
         </div>
 
         {state && !state.ok && !pending ? (

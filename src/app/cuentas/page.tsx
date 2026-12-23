@@ -92,40 +92,18 @@ export default async function AccountsPage() {
             </span>
           </div>
 
-          <div className="mt-4 grid gap-2 sm:grid-cols-3">
-            <div className="rounded-xl border border-line/70 bg-surface-2/50 p-3">
-              <p className="text-xs uppercase tracking-wider text-muted">
-                Gastado en efectivo
-              </p>
-              <p className="mt-1 text-lg font-semibold tabular-nums lg:text-xl text-danger">
-                {formatMoney(cash.spentMinor)}
-              </p>
-            </div>
-            <div className="rounded-xl border border-line/70 bg-surface-2/50 p-3">
-              <p className="text-xs uppercase tracking-wider text-muted">
-                Ingresado en efectivo
-              </p>
-              <p className="mt-1 text-lg font-semibold tabular-nums lg:text-xl text-accent">
-                {formatMoney(cash.incomeMinor)}
-              </p>
-            </div>
-            <div className="rounded-xl border border-line/70 bg-surface-2/50 p-3">
-              <p className="text-xs uppercase tracking-wider text-muted">
-                Balance en efectivo
-              </p>
-              <p
-                className={`mt-1 text-lg font-semibold tabular-nums lg:text-xl ${
-                  cash.balanceMinor < 0 ? "text-danger" : "text-foreground"
-                }`}
-              >
-                {formatMoney(cash.balanceMinor)}
-              </p>
-            </div>
-          </div>
+          <p className="mt-4 text-xs uppercase tracking-wider text-muted">Tienes en efectivo</p>
+          <p
+            className={`mt-1 text-2xl font-semibold tabular-nums ${
+              cash.balanceMinor < 0 ? "text-danger" : "text-foreground"
+            }`}
+          >
+            {formatMoney(cash.balanceMinor)}
+          </p>
 
           <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
             Cada movimiento que registras como «Efectivo» cae acá. No se configura
-            y no tiene límite: sirve para ver cuánto y en qué gastas el efectivo.
+            y no tiene límite.
           </p>
         </section>
       </div>

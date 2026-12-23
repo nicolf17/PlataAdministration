@@ -1,6 +1,6 @@
 import { requireUserId } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { monthRange, previousMonths } from "@/lib/dates";
+import { currentMonthKey, monthRange, previousMonths, todayKey } from "@/lib/dates";
 import { buildRecommendations } from "@/lib/recommendations";
 import { getInsights } from "./insights";
 import { getMoneySnapshot } from "./money-snapshot";
@@ -51,6 +51,7 @@ export async function getDashboard(month: string) {
 
   const recommendations = buildRecommendations({
     month,
+    today: month === currentMonthKey() ? todayKey() : undefined,
     incomeMinor,
     expenseMinor,
     spendingByCategory: spending.slices.map((slice) => ({

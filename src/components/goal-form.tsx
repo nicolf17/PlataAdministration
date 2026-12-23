@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import { addContribution, saveGoal } from "@/app/actions/goals";
 import { type ActionState } from "@/lib/action-utils";
 import { AmountInput } from "@/components/amount-input";
+import { notify } from "@/components/notice";
 import { useFormAction } from "@/components/use-form-action";
 
 function Status({ state }: { state: ActionState }) {
@@ -26,7 +27,10 @@ export function GoalForm({
 }: {
   editing?: { id: string; name: string; targetMinor: number; targetDate: string | null };
 }) {
-  const { state, pending, formRef, formProps } = useFormAction(saveGoal);
+  const { state, pending, formRef, formProps } = useFormAction(saveGoal, (saved) => {
+    // Al editar, el formulario se cierra y no alcanza a mostrar el mensaje.
+    if (editing) notify(saved);
+  });
   const router = useRouter();
 
   useEffect(() => {

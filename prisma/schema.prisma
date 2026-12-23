@@ -53,6 +53,8 @@ model User {
   rules          CategoryRule[]
   goals          SavingsGoal[]
   sessions       Session[]
+  recurring      RecurringExpense[]
+  passwordReset  PasswordReset?
 }
 
 model Session {
@@ -108,6 +110,7 @@ model Account {
 
   transactions  Transaction[] @relation("AccountSource")
   transfersIn   Transaction[] @relation("AccountDestination")
+  recurring     RecurringExpense[]
 
   @@index([userId, archived])
 }
@@ -125,6 +128,7 @@ model CreditCard {
   user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   transactions Transaction[]
+  recurring    RecurringExpense[]
 
   @@index([userId, archived])
 }
@@ -146,6 +150,7 @@ model Category {
   transactions Transaction[]
   budgets      Budget[]
   rules        CategoryRule[]
+  recurring    RecurringExpense[]
 
   @@unique([userId, name, type, parentId])
   @@index([userId, type])
@@ -241,4 +246,41 @@ model GoalContribution {
   goal SavingsGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
 
   @@index([goalId])
+}
+
+// Gasto fijo: se registra solo cada mes el día `day`. Ver src/lib/apply-recurring.ts.
+// Sin cuenta ni tarjeta se paga en efectivo.
+model RecurringExpense {
+  id           String   @id @default(cuid())
+  userId       String
+  description  String
+  amountMinor  Int
+  day          Int
+  nextDate     DateTime // Próximo registro pendiente.
+  categoryId   String
+  accountId    String?
+  creditCardId String?
+  createdAt    DateTime @default(now())
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category   Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  account    Account?    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  creditCard CreditCard? @relation(fields: [creditCardId], references: [id], onDelete: Cascade)
+
+  @@index([userId, nextDate])
+}
+
+// Código para recuperar la contraseña. Uno por persona; `sends` y `windowStart`
+// limitan cuántos se pueden pedir por día.
+model PasswordReset {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  codeHash    String
+  attempts    Int      @default(0)
+  expiresAt   DateTime
+  lastSentAt  DateTime
+  sends       Int      @default(1)
+  windowStart DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

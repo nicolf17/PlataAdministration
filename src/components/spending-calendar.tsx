@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { categoryEmoji } from "@/lib/category-emoji";
 import type { DaySpending } from "@/lib/insights";
 import { formatMoney, formatMoneyCompact } from "@/lib/money";
 
@@ -27,9 +28,9 @@ export function SpendingCalendar({
       <p className="mb-3 text-[12px] text-muted" aria-live="polite">
         {detail
           ? `${detail.day} de ${monthName}: ${
-              detail.count === 0
+              detail.items.length === 0
                 ? "sin gastos"
-                : `${formatMoney(detail.spentMinor)} en ${detail.count} ${detail.count === 1 ? "gasto" : "gastos"}`
+                : `${formatMoney(detail.spentMinor)} en ${detail.items.length} ${detail.items.length === 1 ? "gasto" : "gastos"}`
             }`
           : max > 0
             ? `El día que más gastaste fue el ${top.day}: ${formatMoney(max)}`
@@ -71,6 +72,22 @@ export function SpendingCalendar({
           </button>
         ))}
       </div>
+
+      {detail && detail.items.length > 0 ? (
+        <ul className="mt-3 divide-y divide-line/60 border-t border-line/60">
+          {[...detail.items]
+            .sort((a, b) => b.amountMinor - a.amountMinor)
+            .map((item, index) => (
+              <li key={index} className="flex items-center gap-2.5 py-2 text-[13px]">
+                <span aria-hidden>{categoryEmoji(item.categoryName)}</span>
+                <span className="min-w-0 flex-1 truncate">{item.description}</span>
+                <span className="shrink-0 font-semibold tabular-nums">
+                  {formatMoney(item.amountMinor)}
+                </span>
+              </li>
+            ))}
+        </ul>
+      ) : null}
     </div>
   );
 }

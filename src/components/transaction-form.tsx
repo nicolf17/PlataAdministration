@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useId, useState } from "react";
 
 import { createTransaction, updateTransaction } from "@/app/actions/transactions";
 import { AmountInput } from "@/components/amount-input";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { notify } from "@/components/notice";
+import { PayerOptions } from "@/components/payer-options";
 import { useFormAction } from "@/components/use-form-action";
 import { IconPlus } from "@/components/icons";
+import { todayKey } from "@/lib/dates";
 import { formatAmountInput } from "@/lib/money";
 import { categoryEmoji } from "@/lib/category-emoji";
 import { detectCategory } from "@/lib/rules";
@@ -49,10 +51,9 @@ export function TransactionForm({
   cards,
   categories,
   rules,
-  today,
   initialType = "EXPENSE",
   editing = null,
-  backHref,
+  onSaved,
   onClose,
   onDelete,
 }: {
@@ -60,17 +61,19 @@ export function TransactionForm({
   cards: CardOption[];
   categories: CategoryOption[];
   rules: Array<{ pattern: string; categoryId: string }>;
-  today: string;
   initialType?: TxType;
   editing?: MovementEdit | null;
-  /** Lista de la que se vino: ahí se vuelve al guardar o cancelar. */
-  backHref: string;
-  onClose?: () => void;
+  onSaved: () => void;
+  onClose: () => void;
   onDelete?: (id: string) => Promise<void>;
 }) {
   const [confirming, setConfirming] = useState(false);
   const action = editing ? updateTransaction : createTransaction;
-  const { state, pending, formRef, formProps } = useFormAction(action);
+  const { state, pending, formRef, formProps } = useFormAction(action, (saved) => {
+    notify(saved);
+    onSaved();
+  });
+  const uid = useId();
   const initialTypeResolved: TxType =
     initialType === "INCOME" ? "INCOME" : "EXPENSE";
   const initialTypeValue: TxType = editing ? editing.type : initialTypeResolved;
@@ -82,24 +85,6 @@ export function TransactionForm({
   const types = TYPES.filter(
     (option) => option.value !== "TRANSFER" || editing?.type === "TRANSFER",
   );
-  const router = useRouter();
-
-  // Después de guardar, el formulario queda listo para otro movimiento.
-  const [seenState, setSeenState] = useState(state);
-  if (state !== seenState) {
-    setSeenState(state);
-    if (state?.ok && !editing) {
-      setDescription("");
-      setManualCategory(null);
-    }
-  }
-
-  // La action ya trae la lista actualizada; al editar solo falta cerrar.
-  useEffect(() => {
-    if (state?.ok && editing) router.replace(backHref);
-    // `editing` cambia de identidad con cada refresh; solo importa el resultado.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, router]);
 
   function changeType(next: TxType) {
     if (next === type) return;
@@ -118,10 +103,9 @@ export function TransactionForm({
 
   return (
     <form
-      id="nuevo"
       ref={formRef}
       {...formProps}
-      className="card scroll-mt-20 p-4 sm:p-5"
+      className="p-4 sm:p-5"
     >
       <input type="hidden" name="id" value={editing?.id ?? ""} />
       <input type="hidden" name="type" value={type} />
@@ -130,15 +114,13 @@ export function TransactionForm({
         <h2 className="text-sm font-semibold">
           {editing ? "Editar movimiento" : "Nuevo movimiento"}
         </h2>
-        {editing ? null : (
-          <button
-            type="button"
-            onClick={onClose}
-            className="-my-2 -mr-2 px-2 py-2 text-[13px] font-semibold text-muted hover:text-foreground"
-          >
-            Cerrar
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={onClose}
+          className="-my-2 -mr-2 px-2 py-2 text-[13px] font-semibold text-muted hover:text-foreground"
+        >
+          Cerrar
+        </button>
       </div>
 
       <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl border border-line bg-inset p-1">
@@ -160,7 +142,7 @@ export function TransactionForm({
       </div>
 
       <div className="mt-3">
-        <label className="label" htmlFor="amount">
+        <label className="label" htmlFor={`${uid}-amount`}>
           Monto
         </label>
         <div className="relative">
@@ -168,7 +150,7 @@ export function TransactionForm({
             $
           </span>
           <AmountInput
-            id="amount"
+            id={`${uid}-amount`}
             name="amount"
             defaultValue={editing ? formatAmountInput(String(editing.amountMinor)) : undefined}
             placeholder="0"
@@ -180,11 +162,11 @@ export function TransactionForm({
       </div>
 
       <div className="mt-3">
-        <label className="label" htmlFor="description">
+        <label className="label" htmlFor={`${uid}-description`}>
           Descripción
         </label>
         <input
-          id="description"
+          id={`${uid}-description`}
           name="description"
           defaultValue={editing?.description ?? ""}
           onChange={(event) => setDescription(event.target.value)}
@@ -200,14 +182,14 @@ export function TransactionForm({
           iOS no baja de su ancho intrínseco y en dos columnas se desbordaba. */}
       <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="min-w-0">
-          <label className="label" htmlFor="date">
+          <label className="label" htmlFor={`${uid}-date`}>
             Fecha
           </label>
           <input
-            id="date"
+            id={`${uid}-date`}
             name="date"
             type="date"
-            defaultValue={editing?.date ?? today}
+            defaultValue={editing?.date ?? todayKey()}
             className="input w-full min-w-0"
             required
           />
@@ -215,11 +197,11 @@ export function TransactionForm({
 
         {type !== "TRANSFER" ? (
           <div className="min-w-0">
-            <label className="label" htmlFor="categoryId">
+            <label className="label" htmlFor={`${uid}-categoryId`}>
               Categoría
             </label>
             <select
-              id="categoryId"
+              id={`${uid}-categoryId`}
               name="categoryId"
               className="input w-full min-w-0 truncate"
               value={categoryId}
@@ -238,7 +220,7 @@ export function TransactionForm({
             ) : detected.missing && visibleCategories.length > 0 ? (
               <p className="mt-1 text-xs text-warning">
                 Parece de «{detected.missing}», pero no tienes esa categoría.{" "}
-                <Link href="/categorias" className="underline">
+                <Link href="/categorias" onClick={onClose} className="underline">
                   Crearla
                 </Link>
               </p>
@@ -248,7 +230,7 @@ export function TransactionForm({
       </div>
 
       <div className="mt-3">
-        <label className="label" htmlFor="payer">
+        <label className="label" htmlFor={`${uid}-payer`}>
           {type === "TRANSFER"
             ? "Desde"
             : type === "INCOME"
@@ -256,44 +238,24 @@ export function TransactionForm({
               : "¿Con qué pagaste?"}
         </label>
         <select
-          id="payer"
+          id={`${uid}-payer`}
           name="payer"
           className="input"
           key={type}
           defaultValue={editing?.payer ?? ""}
           required
         >
-          <option value="">Elegir…</option>
-          {/* El efectivo es nativo: siempre está disponible y no se configura. */}
-          <option value="cash">Efectivo</option>
-          {accounts.length > 0 ? (
-            <optgroup label="Débito / Ahorros">
-              {accounts.map((account) => (
-                <option key={account.id} value={`account:${account.id}`}>
-                  {account.name}
-                </option>
-              ))}
-            </optgroup>
-          ) : null}
-          {type !== "INCOME" && cards.length > 0 ? (
-            <optgroup label="Crédito">
-              {cards.map((card) => (
-                <option key={card.id} value={`card:${card.id}`}>
-                  {card.name}
-                </option>
-              ))}
-            </optgroup>
-          ) : null}
+          <PayerOptions accounts={accounts} cards={type === "INCOME" ? [] : cards} />
         </select>
       </div>
 
       {type === "TRANSFER" ? (
         <div className="mt-3">
-          <label className="label" htmlFor="destination">
+          <label className="label" htmlFor={`${uid}-destination`}>
             Hacia
           </label>
           <select
-            id="destination"
+            id={`${uid}-destination`}
             name="destination"
             className="input"
             key={type}
@@ -323,12 +285,10 @@ export function TransactionForm({
 
       <div className="mt-4">
         {/* Arriba del botón: abajo lo tapaba la barra del celular. */}
-        {state ? (
+        {state && !state.ok ? (
           <p
-            role="status"
-            className={`mb-3 text-[13px] font-medium ${
-              state.ok ? "text-accent" : "text-danger"
-            }`}
+            role="alert"
+            className="mb-3 text-[13px] font-medium text-danger"
           >
             {state.message}
           </p>
@@ -360,7 +320,7 @@ export function TransactionForm({
           <p className="mt-1 text-xs text-warning">
             No tienes categorías de{" "}
             {type === "EXPENSE" ? "gasto" : "ingreso"}.{" "}
-            <Link href="/categorias" className="underline">
+            <Link href="/categorias" onClick={onClose} className="underline">
               Crear una
             </Link>
           </p>
@@ -368,9 +328,9 @@ export function TransactionForm({
 
         {editing ? (
           <div className="mt-2 flex gap-2">
-            <Link href={backHref} className="btn btn-ghost flex-1 sm:flex-none">
+            <button type="button" onClick={onClose} className="btn btn-ghost flex-1 sm:flex-none">
               Cancelar
-            </Link>
+            </button>
             <button
               type="button"
               onClick={() => setConfirming(true)}
@@ -381,7 +341,7 @@ export function TransactionForm({
             <ConfirmDialog
               open={confirming}
               title={`¿Eliminar "${editing.description}"?`}
-              description="No se puede deshacer y tus saldos se recalculan."
+              description="Tus saldos se recalculan."
               onCancel={() => setConfirming(false)}
               onConfirm={() => {
                 setConfirming(false);

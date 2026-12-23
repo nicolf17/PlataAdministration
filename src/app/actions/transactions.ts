@@ -6,27 +6,11 @@ import { prisma } from "@/lib/db";
 import { formatMoney, parseAmountToMinor } from "@/lib/money";
 import { getMoneySnapshot } from "@/lib/queries";
 import { requireUserId } from "@/lib/auth";
+import { parsePayer } from "@/lib/payer";
+import { SNAPSHOT_SELECT, undoSchema, type Undo } from "@/lib/undo";
 import { str, refreshAll, type ActionState } from "@/lib/action-utils";
 
 const transactionTypes = ["INCOME", "EXPENSE", "TRANSFER"] as const;
-
-/** "cash" | "account:abc" | "card:xyz" | "" -> partes */
-function parsePayer(value: string): {
-  accountId?: string;
-  cardId?: string;
-  cash?: boolean;
-} {
-  if (value === "cash") {
-    return { cash: true };
-  }
-  if (value.startsWith("account:")) {
-    return { accountId: value.slice("account:".length) };
-  }
-  if (value.startsWith("card:")) {
-    return { cardId: value.slice("card:".length) };
-  }
-  return {};
-}
 
 type ValidatedTransaction = {
   type: (typeof transactionTypes)[number];
@@ -162,7 +146,8 @@ export async function createTransaction(
   const parsed = await validateTransaction(formData);
   if (!parsed.ok) return { ok: false, message: parsed.message };
 
-  await prisma.transaction.create({
+  const created = await prisma.transaction.create({
+    select: { id: true },
     data: {
       type: parsed.data.type,
       amountMinor: parsed.data.amountMinor,
@@ -186,6 +171,7 @@ export async function createTransaction(
       month === currentMonthKey()
         ? "Movimiento registrado."
         : `Movimiento registrado en ${monthLabel(month)}.`,
+    undo: { remove: created.id },
   };
 }
 
@@ -201,7 +187,7 @@ export async function updateTransaction(
 
   const existing = await prisma.transaction.findFirst({
     where: { id, userId: parsed.data.userId },
-    select: { type: true, creditCardId: true, amountMinor: true },
+    select: SNAPSHOT_SELECT,
   });
   if (!existing) {
     return { ok: false, message: "Ese movimiento ya no existe." };
@@ -240,17 +226,55 @@ export async function updateTransaction(
   });
 
   await refreshAll();
-  return { ok: true, message: "Movimiento actualizado." };
+  return { ok: true, message: "Cambios guardados.", undo: { restore: existing } };
 }
 
-export async function deleteTransaction(formData: FormData): Promise<void> {
+/** Devuelve lo necesario para deshacer el borrado. */
+export async function deleteTransaction(formData: FormData): Promise<Undo | null> {
   const id = str(formData, "id");
-  if (!id) return;
+  if (!id) return null;
   const userId = await requireUserId();
 
-  await prisma.transaction.deleteMany({
+  const existing = await prisma.transaction.findFirst({
     where: { id, userId },
+    select: SNAPSHOT_SELECT,
   });
+  await prisma.transaction.deleteMany({ where: { id, userId } });
   await refreshAll();
+  return existing ? { restore: existing } : null;
 }
 
+export async function undoTransaction(input: Undo): Promise<ActionState> {
+  const userId = await requireUserId();
+  const failed: ActionState = { ok: false, message: "No se pudo deshacer." };
+  // Llega desde el navegador: se valida igual que un formulario.
+  const parsed = undoSchema.safeParse(input);
+  if (!parsed.success) return failed;
+
+  if ("remove" in parsed.data) {
+    await prisma.transaction.deleteMany({ where: { id: parsed.data.remove, userId } });
+  } else {
+    const { id, ...data } = parsed.data.restore;
+    const accountIds = [
+      ...new Set([data.accountId, data.transferAccountId].filter((value) => value !== null)),
+    ];
+    const [accounts, cards, categories] = await Promise.all([
+      prisma.account.count({ where: { id: { in: accountIds }, userId } }),
+      data.creditCardId
+        ? prisma.creditCard.count({ where: { id: data.creditCardId, userId } })
+        : 1,
+      data.categoryId ? prisma.category.count({ where: { id: data.categoryId, userId } }) : 1,
+    ]);
+    if (accounts !== accountIds.length || cards === 0 || categories === 0) return failed;
+
+    const updated = await prisma.transaction.updateMany({ where: { id, userId }, data });
+    if (updated.count === 0) {
+      // Un id que ya usa otra persona no se puede tomar.
+      if (await prisma.transaction.findUnique({ where: { id }, select: { id: true } })) return failed;
+      await prisma.transaction.create({ data: { ...data, id, userId } });
+    }
+  }
+
+  await refreshAll();
+  return { ok: true, message: "Listo, se deshizo." };
+}

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   IconDashboard,
   IconFlag,
+  IconRepeat,
   IconTag,
   IconTarget,
   IconTransactions,
@@ -18,6 +19,7 @@ const ITEMS = [
   { href: "/", label: "Panel", Icon: IconDashboard },
   { href: "/movimientos", label: "Movimientos", Icon: IconTransactions },
   { href: "/presupuestos", label: "Presupuesto", Icon: IconTarget },
+  { href: "/fijos", label: "Gastos fijos", Icon: IconRepeat },
   { href: "/metas", label: "Metas", Icon: IconFlag },
   { href: "/cuentas", label: "Métodos", Icon: IconWallet },
   { href: "/categorias", label: "Categorías", Icon: IconTag },

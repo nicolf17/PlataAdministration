@@ -4,7 +4,8 @@ import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { generateVerificationCode, hashVerificationCode, verificationCodeMatches, CODE_TTL_MINUTES, MAX_CODE_ATTEMPTS, RESEND_COOLDOWN_SECONDS, codeExpiresAt } from "@/lib/verification";
 import { prisma } from "@/lib/db";
-import { sendVerificationEmail } from "@/lib/email";
+import { sendCodeEmail } from "@/lib/email";
+import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { clearSession, createSession, hashPassword, requireUserId, verifyPassword } from "@/lib/auth";
 import { clientIp } from "@/lib/request-ip";
 import { consume, reset, waitMessage } from "@/lib/rate-limit";
@@ -21,7 +22,7 @@ export async function signup(_prev: ActionState, formData: FormData): Promise<Ac
   const password = str(formData, "password");
   if (name.trim().length < 2) return { ok: false, message: "Pon tu nombre." };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, message: "Pon un email válido." };
-  if (password.length < 6) return { ok: false, message: "La contraseña debe tener al menos 6 caracteres." };
+  if (password.length < MIN_PASSWORD_LENGTH) return { ok: false, message: `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.` };
 
   // Validación temprana: verificar si el correo ya está registrado
   const existingUser = await prisma.user.findUnique({ where: { email } });
@@ -50,7 +51,7 @@ export async function signup(_prev: ActionState, formData: FormData): Promise<Ac
     update: { name: name.trim(), passwordHash, codeHash, attempts: 0, expiresAt, lastSentAt },
   });
 
-  const sent = await sendVerificationEmail(email, name.trim(), code, CODE_TTL_MINUTES);
+  const sent = await sendCodeEmail("signup", email, name.trim(), code, CODE_TTL_MINUTES);
   if (!sent.ok) {
     await prisma.pendingSignup.deleteMany({ where: { email } });
     return { ok: false, message: sent.message };
@@ -165,7 +166,7 @@ export async function resendSignupCode(
     },
   });
 
-  const sent = await sendVerificationEmail(email, pending.name, code, CODE_TTL_MINUTES);
+  const sent = await sendCodeEmail("signup", email, pending.name, code, CODE_TTL_MINUTES);
   if (!sent.ok) return { ok: false, step: "verify", email, message: sent.message };
 
   return {
@@ -215,7 +216,7 @@ export async function changePassword(_prev: ActionState, formData: FormData): Pr
 
   const limit = consume(`password:${userId}`, 5, 15 * 60 * 1000);
   if (!limit.ok) return { ok: false, message: waitMessage(limit.retryAfterMs) };
-  if (next.length < 10) return { ok: false, message: "La nueva contraseña debe tener al menos 10 caracteres." };
+  if (next.length < MIN_PASSWORD_LENGTH) return { ok: false, message: `La nueva contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.` };
   if (next !== str(formData, "confirm")) return { ok: false, message: "Las contraseñas no coinciden." };
 
   const user = await prisma.user.findUnique({ where: { id: userId } });

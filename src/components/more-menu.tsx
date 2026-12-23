@@ -10,6 +10,7 @@ import {
   IconInfo,
   IconLock,
   IconMore,
+  IconRepeat,
   IconTag,
   IconWallet,
 } from "@/components/icons";
@@ -19,6 +20,7 @@ import { UserMenu } from "@/components/user-menu";
 const ITEMS = [
   { href: "/cuentas", label: "Métodos de pago", hint: "Cuentas, tarjetas y pagos", Icon: IconWallet },
   { href: "/categorias", label: "Categorías", hint: "Y reglas automáticas", Icon: IconTag },
+  { href: "/fijos", label: "Gastos fijos", hint: "Se registran solos cada mes", Icon: IconRepeat },
   { href: "/metas", label: "Metas de ahorro", hint: "Aportes y avance", Icon: IconFlag },
   { href: "/guia", label: "Guía de uso", hint: "Primeros pasos y dudas", Icon: IconInfo },
   { href: "/seguridad", label: "Seguridad", hint: "Cambiar contraseña", Icon: IconLock },
@@ -51,7 +53,7 @@ export function MoreMenu({ name, email }: { name: string; email: string }) {
         onClick={(event) => {
           if (event.target === dialogRef.current) close();
         }}
-        className="mx-0 mb-0 mt-auto w-full max-w-none rounded-t-3xl border-t border-line bg-surface p-0 text-foreground backdrop:bg-black/60 open:animate-sheet-in"
+        className="mx-0 mb-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-3xl border-t border-line bg-surface p-0 text-foreground backdrop:bg-black/60 open:animate-sheet-in"
       >
         <div className="px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-4">
           <div className="mb-2 flex items-center justify-between gap-3">
@@ -71,7 +73,7 @@ export function MoreMenu({ name, email }: { name: string; email: string }) {
                 href={href}
                 onClick={close}
                 aria-current={pathname.startsWith(href) ? "page" : undefined}
-                className="flex items-center gap-3 py-3"
+                className="flex items-center gap-3 py-2.5"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
                   <Icon className="size-5" />

@@ -113,7 +113,7 @@ export function MovementsSkeleton() {
     <div role="status" aria-live="polite">
       <span className="sr-only">Cargando movimientos…</span>
       <HeaderSkeleton />
-      <FormSkeleton />
+      <Skeleton className="h-11 w-full" />
       <div className="mt-4">
         <StatCardsSkeleton count={3} />
       </div>

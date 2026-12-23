@@ -5,6 +5,7 @@ import { useState } from "react";
 import { type ActionState } from "@/lib/action-utils";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { IconTrash } from "@/components/icons";
+import { notify } from "@/components/notice";
 import { useFormAction } from "@/components/use-form-action";
 
 type DeleteAction = (
@@ -24,7 +25,7 @@ export function ConfirmDeleteButton({
   /** Texto del diálogo: explica qué pasa si se confirma. */
   description?: string;
 }) {
-  const { state, pending, formRef, formProps } = useFormAction(action);
+  const { state, pending, formRef, formProps } = useFormAction(action, notify);
   const [open, setOpen] = useState(false);
 
   return (

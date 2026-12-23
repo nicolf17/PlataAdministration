@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 
 import { MovimientosView } from "@/components/movimientos-view";
-import { currentMonthKey, isValidMonthKey, todayKey } from "@/lib/dates";
+import { currentMonthKey, isValidMonthKey } from "@/lib/dates";
 import { getTransactionById, getTransactionFormData, getTransactions } from "@/lib/queries";
 import type { TransactionType } from "@/generated/prisma/client";
 
@@ -16,17 +16,18 @@ const FILTERS: Array<{ value: string; label: string; type?: TransactionType }> =
 export default async function MovementsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ mes?: string; tipo?: string; categoria?: string; editar?: string }>;
+  searchParams: Promise<{ mes?: string; tipo?: string; categoria?: string; editar?: string; q?: string }>;
 }) {
   const params = await searchParams;
   await connection();
   const month = isValidMonthKey(params.mes) ? params.mes : currentMonthKey();
   const activeFilter = FILTERS.find((f) => f.value === (params.tipo ?? ""));
   const categoryId = params.categoria;
+  const search = String(params.q ?? "").trim().slice(0, 60);
 
   const [formData, rows] = await Promise.all([
     getTransactionFormData(),
-    getTransactions({ month, type: activeFilter?.type, categoryId }),
+    getTransactions({ month, type: activeFilter?.type, categoryId, search }),
   ]);
   const editing = params.editar
     ? await getTransactionById(params.editar)
@@ -55,8 +56,7 @@ export default async function MovementsPage({
       cards={formData.cards}
       categories={formData.categories}
       rules={formData.rules}
-      today={todayKey()}
-      initialType={activeFilter?.type ?? "EXPENSE"}
+      globalSearch={search}
       editing={editing}
     />
   );

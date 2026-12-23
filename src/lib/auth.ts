@@ -3,6 +3,8 @@ import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { applyRecurring } from "@/lib/apply-recurring";
+import { parseInputDate, todayKey } from "@/lib/dates";
 import { prisma } from "@/lib/db";
 import {
   SESSION_COOKIE,
@@ -64,7 +66,19 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     where: { sid: session.sid },
     select: {
       expiresAt: true,
-      user: { select: { id: true, email: true, name: true, onboardingCompleted: true } },
+      user: {
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          onboardingCompleted: true,
+          recurring: {
+            where: { nextDate: { lte: parseInputDate(todayKey()) } },
+            select: { id: true },
+            take: 1,
+          },
+        },
+      },
     },
   });
   if (!row || row.user.id !== session.userId) return null;
@@ -79,7 +93,15 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
       data: { expiresAt: new Date(Date.now() + SESSION_TTL_SECONDS * 1000) },
     });
   }
-  return row.user;
+
+  const { recurring, ...user } = row.user;
+  // Toda pantalla pasa por acá antes de leer datos: ya los ve registrados.
+  if (recurring.length > 0) {
+    await applyRecurring(user.id).catch((error) => {
+      console.error("[plata] no se pudieron registrar los gastos fijos:", error);
+    });
+  }
+  return user;
 });
 
 /** Sin terminar el asistente inicial solo se puede usar el asistente (`onboarding`). */

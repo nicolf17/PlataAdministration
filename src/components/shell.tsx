@@ -1,11 +1,19 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { getSessionUser } from "@/lib/auth";
 import { IconInfo } from "@/components/icons";
 import { BottomNav, NavLinks } from "@/components/nav-links";
 import { NewMovementButton } from "@/components/new-movement-button";
+import { NewMovementDialog } from "@/components/new-movement-dialog";
+import { NoticeHost } from "@/components/notice";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
+import { getTransactionFormData } from "@/lib/queries";
+
+async function NewMovement() {
+  return <NewMovementDialog {...await getTransactionFormData()} />;
+}
 
 export async function Shell({ children }: { children: React.ReactNode }) {
   const user = await getSessionUser();
@@ -49,6 +57,10 @@ export async function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-dvh md:flex">
+      <NoticeHost />
+      <Suspense fallback={null}>
+        <NewMovement />
+      </Suspense>
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col overflow-y-auto border-r border-line/80 px-4 py-6 md:flex">
         <Link href="/" className="mb-8 flex items-center gap-2 px-2">
           <span className="grid size-8 place-items-center rounded-xl bg-accent text-sm font-black text-on-accent">

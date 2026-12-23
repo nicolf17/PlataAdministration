@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState, type FormEvent } from "react";
 
 import { deleteTransaction } from "@/app/actions/transactions";
 import { MonthPicker } from "@/components/month-picker";
-import { OPEN_FORM_EVENT } from "@/components/new-movement-button";
+import { FormDialog } from "@/components/form-dialog";
+import { notify } from "@/components/notice";
 import { PageHeader } from "@/components/page-header";
 import { TransactionForm } from "@/components/transaction-form";
 import { TransactionList } from "@/components/transaction-list";
 import { formatMoney } from "@/lib/money";
 import { monthLabel } from "@/lib/dates";
+import { MAX_RESULTS, matchesSearch } from "@/lib/search";
 import type { TransactionRow } from "@/lib/queries";
 import type { TransactionType } from "@/generated/prisma/client";
 
@@ -48,8 +50,8 @@ type MovimientosViewProps = {
   cards: CardOption[];
   categories: CategoryOption[];
   rules: Array<{ pattern: string; categoryId: string }>;
-  today: string;
-  initialType?: TxType;
+  /** Búsqueda en todos los meses (?q=), vacía si se está viendo un mes. */
+  globalSearch: string;
   editing?: MovementEdit | null;
 };
 
@@ -62,8 +64,7 @@ export function MovimientosView({
   cards,
   categories,
   rules,
-  today,
-  initialType,
+  globalSearch,
   editing,
 }: MovimientosViewProps) {
   const [transactions, setTransactions] = useState<TransactionRow[]>(rows);
@@ -83,32 +84,23 @@ export function MovimientosView({
 
   const router = useRouter();
   const [deleteFailed, setDeleteFailed] = useState(false);
-  const [formOpen, setFormOpen] = useState(false);
-  // Los accesos "Nuevo movimiento" llegan con #nuevo: abren el formulario.
-  useEffect(() => {
-    const open = () => {
-      setFormOpen(true);
-      // Espera a que el formulario se muestre para enfocarlo.
-      requestAnimationFrame(() => {
-        document.getElementById("nuevo")?.scrollIntoView({ block: "start" });
-        document.getElementById("amount")?.focus({ preventScroll: true });
-      });
-    };
-    const sync = () => {
-      if (window.location.hash === "#nuevo") open();
-    };
-    sync();
-    window.addEventListener("hashchange", sync);
-    window.addEventListener(OPEN_FORM_EVENT, open);
-    return () => {
-      window.removeEventListener("hashchange", sync);
-      window.removeEventListener(OPEN_FORM_EVENT, open);
-    };
-  }, []);
-  const showForm = formOpen || Boolean(editing);
+  const [search, setSearch] = useState(globalSearch);
+  const [seenSearch, setSeenSearch] = useState(globalSearch);
+  if (seenSearch !== globalSearch) {
+    setSeenSearch(globalSearch);
+    setSearch(globalSearch);
+  }
 
   const filters = `${filterValue ? `&tipo=${filterValue}` : ""}${category ? `&categoria=${category.id}` : ""}`;
-  const query = `mes=${month}${filters}`;
+  const query = `mes=${month}${filters}${globalSearch ? `&q=${encodeURIComponent(globalSearch)}` : ""}`;
+  const backHref = `/movimientos?${query}`;
+  const term = search.trim();
+  const visible = term ? transactions.filter((row) => matchesSearch(row, term)) : transactions;
+
+  function searchAllMonths(event: FormEvent) {
+    event.preventDefault();
+    if (term) router.push(`/movimientos?mes=${month}${filters}&q=${encodeURIComponent(term)}`);
+  }
 
   const handleDelete = async (id: string) => {
     setDeleteFailed(false);
@@ -117,7 +109,8 @@ export function MovimientosView({
     try {
       const fd = new FormData();
       fd.append("id", id);
-      await deleteTransaction(fd);
+      const undo = await deleteTransaction(fd);
+      notify({ message: "Movimiento eliminado.", undo });
     } catch {
       // Si el server falla, la lista vuelve a como estaba.
       setTransactions(rows);
@@ -125,10 +118,10 @@ export function MovimientosView({
     }
   };
 
-  const incomeSum = transactions
+  const incomeSum = visible
     .filter((row) => row.type === "INCOME")
     .reduce((sum, row) => sum + row.amountMinor, 0);
-  const expenseSum = transactions
+  const expenseSum = visible
     .filter((row) => row.type === "EXPENSE")
     .reduce((sum, row) => sum + row.amountMinor, 0);
 
@@ -141,29 +134,51 @@ export function MovimientosView({
         <MonthPicker month={month} basePath="/movimientos" query={filters} />
       </PageHeader>
 
-      <div className={showForm ? "" : "hidden"}>
-      <TransactionForm
-        key={editing?.id ?? "nuevo"}
-        accounts={accounts}
-        cards={cards}
-        categories={categories}
-        rules={rules}
-        today={today}
-        initialType={initialType}
-        editing={editing}
-        backHref={`/movimientos?${query}`}
-        onClose={() => setFormOpen(false)}
-        onDelete={async (id) => {
-          await handleDelete(id);
-          router.replace(`/movimientos?${query}`);
-        }}
-      />
-      </div>
+      {editing ? (
+        <FormDialog
+          key={editing.id}
+          open
+          onClose={() => router.replace(backHref)}
+          label="Editar movimiento"
+        >
+          <TransactionForm
+            accounts={accounts}
+            cards={cards}
+            categories={categories}
+            rules={rules}
+            editing={editing}
+            onSaved={() => router.replace(backHref)}
+            onClose={() => router.replace(backHref)}
+            onDelete={async (id) => {
+              await handleDelete(id);
+              router.replace(backHref);
+            }}
+          />
+        </FormDialog>
+      ) : null}
+
+      <form role="search" onSubmit={searchAllMonths}>
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          aria-label="Buscar movimientos"
+          placeholder="Buscar por nombre, categoría o monto"
+          maxLength={60}
+          enterKeyHint="search"
+          className="input"
+        />
+        {term && term !== globalSearch ? (
+          <button type="submit" className="py-2 text-[13px] font-semibold text-info hover:underline">
+            Buscar «{term}» en todos los meses
+          </button>
+        ) : null}
+      </form>
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <div className="card col-span-2 p-3 sm:col-span-1">
           <p className="text-xs uppercase tracking-wider text-muted">Movimientos</p>
-          <p className="mt-1 text-lg font-semibold tabular-nums">{transactions.length}</p>
+          <p className="mt-1 text-lg font-semibold tabular-nums">{visible.length}</p>
         </div>
         <div className="card p-3">
           <p className="text-xs uppercase tracking-wider text-muted">Ingresos</p>
@@ -185,7 +200,9 @@ export function MovimientosView({
           return (
             <Link
               key={filter.value}
-              href={`/movimientos?mes=${month}${filter.value ? `&tipo=${filter.value}` : ""}`}
+              href={`/movimientos?mes=${month}${filter.value ? `&tipo=${filter.value}` : ""}${
+                globalSearch ? `&q=${encodeURIComponent(globalSearch)}` : ""
+              }`}
               className={`rounded-full border px-4 py-2 text-[13px] font-medium transition-colors ${
                 active
                   ? "border-accent/40 bg-accent-soft text-accent"
@@ -206,26 +223,51 @@ export function MovimientosView({
             <span aria-hidden>×</span>
           </Link>
         ) : null}
+
+        {globalSearch ? (
+          <Link
+            href={`/movimientos?mes=${month}${filters}`}
+            className="ml-1 inline-flex min-w-0 items-center gap-1.5 rounded-full border border-warning/40 bg-warning/10 px-3 py-1.5 text-xs font-medium text-warning"
+          >
+            <span className="truncate">Todos los meses: «{globalSearch}»</span>
+            <span aria-hidden>×</span>
+          </Link>
+        ) : null}
       </div>
 
       <section className="card mt-3 p-4">
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-sm font-semibold capitalize">{monthLabel(month)}</h2>
+          <h2 className="text-sm font-semibold first-letter:uppercase">
+            {globalSearch ? "Resultados" : monthLabel(month)}
+          </h2>
           {/* Descarga el mes completo, sin importar el filtro. */}
-          <a
-            href={`/api/export?mes=${month}`}
-            download
-            className="py-1 text-xs font-semibold text-info hover:underline"
-          >
-            Descargar para Excel
-          </a>
+          {globalSearch ? null : (
+            <a
+              href={`/api/export?mes=${month}`}
+              download
+              className="py-1 text-xs font-semibold text-info hover:underline"
+            >
+              Descargar para Excel
+            </a>
+          )}
         </div>
         {deleteFailed ? (
           <p role="alert" className="mb-2 text-xs font-medium text-danger">
             No se pudo eliminar. Revisa tu internet y vuelve a intentarlo.
           </p>
         ) : null}
-        <TransactionList rows={transactions} query={query} onDelete={handleDelete} />
+        <TransactionList
+          rows={visible}
+          query={query}
+          showYear={Boolean(globalSearch)}
+          emptyText={term ? `Nada coincide con «${term}».` : undefined}
+          onDelete={handleDelete}
+        />
+        {globalSearch && rows.length === MAX_RESULTS ? (
+          <p className="mt-2 text-center text-xs text-muted">
+            Se muestran los {MAX_RESULTS} más recientes.
+          </p>
+        ) : null}
       </section>
     </>
   );

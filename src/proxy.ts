@@ -8,7 +8,7 @@ import {
   verifySessionToken,
 } from "@/lib/session-token";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/api/health", "/manifest.webmanifest", "/sw.js", "/offline.html"];
+const PUBLIC_PATHS = ["/login", "/signup", "/recuperar", "/api/health", "/manifest.webmanifest", "/sw.js", "/offline.html"];
 
 export async function proxy(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;

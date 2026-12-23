@@ -7,6 +7,7 @@ import {
   IconDashboard,
   IconFlag,
   IconInfo,
+  IconRepeat,
   IconTag,
   IconTarget,
   IconTransactions,
@@ -59,7 +60,7 @@ const TOPICS: Array<{
     items: [
       {
         q: "¿Cómo registro un gasto o un ingreso?",
-        a: "Toca «Nuevo» (abajo en el celular, en el menú lateral en el computador), elige Gasto o Ingreso, escribe el monto y la descripción, y di con qué pagaste o dónde entró la plata.",
+        a: "Toca «Nuevo» (abajo en el celular, en el menú lateral en el computador): se abre sobre la pantalla en la que estés. Elige Gasto o Ingreso, escribe el monto y la descripción, y di con qué pagaste o dónde entró la plata.",
       },
       {
         q: "¿Cómo se elige la categoría?",
@@ -67,7 +68,11 @@ const TOPICS: Array<{
       },
       {
         q: "¿Cómo corrijo o borro un movimiento?",
-        a: "En la lista de Movimientos, el lápiz lo edita. En el computador la caneca lo borra; en el celular, «Eliminar» está dentro de la edición. Los saldos se recalculan solos.",
+        a: "En la lista de Movimientos, el lápiz lo edita. En el computador la caneca lo borra; en el celular, «Eliminar» está dentro de la edición. Si te equivocas, toca «Deshacer» en el aviso que sale arriba.",
+      },
+      {
+        q: "¿Cómo busco un movimiento?",
+        a: "En Movimientos, escribe el nombre, la categoría o el monto. Filtra el mes que ves; con «Buscar en todos los meses» revisa todo tu historial.",
       },
       {
         q: "¿Puedo llevar mis movimientos a Excel?",
@@ -87,6 +92,10 @@ const TOPICS: Array<{
       {
         q: "¿Cómo registro el pago de mi tarjeta?",
         a: "En Métodos, dentro de la tarjeta, usa «Pagar tarjeta». Baja la deuda y la cuenta de donde salió la plata. No cuenta como gasto: la compra ya se registró.",
+      },
+      {
+        q: "¿Me avisa cuándo pagar la tarjeta?",
+        a: "Sí. Si tienes deuda, desde cinco días antes del día de pago aparece un aviso en las recomendaciones del Panel.",
       },
       {
         q: "¿Y si el saldo no coincide con mi banco?",
@@ -129,6 +138,21 @@ const TOPICS: Array<{
     ],
   },
   {
+    title: "Gastos fijos",
+    Icon: IconRepeat,
+    href: "/fijos",
+    items: [
+      {
+        q: "¿Para qué sirven?",
+        a: "Para lo que pagas todos los meses, como el arriendo o Netflix. Eliges el día y se registra solo; si no entras ese día, aparece con su fecha cuando vuelvas.",
+      },
+      {
+        q: "¿Y si un mes cambia el valor?",
+        a: "Edita ese movimiento en la lista. Si cambia para siempre, edita el gasto fijo: vale desde el próximo.",
+      },
+    ],
+  },
+  {
     title: "Metas de ahorro",
     Icon: IconFlag,
     href: "/metas",
@@ -150,7 +174,7 @@ const TOPICS: Array<{
     items: [
       {
         q: "¿Cómo leo la tendencia y el calendario?",
-        a: "La línea muestra tu patrimonio día a día. En el calendario, un color más fuerte es un día de más gasto: toca el día para ver el total.",
+        a: "La línea muestra tu patrimonio día a día. En el calendario, un color más fuerte es un día de más gasto: toca el día para ver sus gastos.",
       },
       {
         q: "¿Cómo se compara con el mes anterior?",
@@ -165,7 +189,11 @@ const TOPICS: Array<{
     items: [
       {
         q: "¿Cómo cambio mi contraseña?",
-        a: "Con la sesión abierta, en «Seguridad». Todavía no se puede recuperar por correo, así que guárdala bien.",
+        a: "Con la sesión abierta, en «Seguridad».",
+      },
+      {
+        q: "¿Y si olvido mi contraseña?",
+        a: "En la pantalla de ingreso toca «¿Olvidaste tu contraseña?». Te llega un código al correo para poner una nueva.",
       },
       {
         q: "¿Cómo cambio entre modo claro y oscuro?",

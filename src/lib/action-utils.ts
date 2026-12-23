@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
+import type { Undo } from "@/lib/undo";
 
 export type ActionState = {
   ok: boolean;
@@ -9,6 +10,8 @@ export type ActionState = {
   email?: string;
   /** Solo en desarrollo, para poder probar sin servidor de correo configurado. */
   devCode?: string;
+  /** Con qué se revierte lo que se acaba de hacer: habilita «Deshacer». */
+  undo?: Undo;
 } | null;
 
 export function str(formData: FormData, key: string): string {

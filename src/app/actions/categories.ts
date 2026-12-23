@@ -80,6 +80,11 @@ export async function deleteCategory(
   if (!id) return { ok: false, message: "Categoría inválida." };
   const userId = await requireUserId();
 
+  // Sin categoría, el gasto fijo no se podría registrar.
+  if (await prisma.recurringExpense.count({ where: { userId, categoryId: id } })) {
+    return { ok: false, message: "La usa un gasto fijo. Cámbialo o quítalo primero." };
+  }
+
   const used = await prisma.transaction.count({
     where: { userId, categoryId: id },
   });
@@ -90,7 +95,7 @@ export async function deleteCategory(
     ok: true,
     message:
       used > 0
-        ? `Categoría eliminada. ${used} movimientos quedaron sin categoría.`
+        ? `Categoría eliminada. ${used} ${used === 1 ? "movimiento quedó" : "movimientos quedaron"} sin categoría.`
         : "Categoría eliminada.",
   };
 }

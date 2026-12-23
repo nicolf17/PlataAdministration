@@ -1,15 +1,16 @@
 import { requireUserId } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { monthRange, toInputDate } from "@/lib/dates";
+import { MAX_RESULTS, matchesSearch } from "@/lib/search";
 import type { TransactionRow, TransactionType } from "./types";
 
-export async function getTransactions(filters: { month: string; type?: TransactionType; categoryId?: string }) {
+export async function getTransactions(filters: { month: string; type?: TransactionType; categoryId?: string; /** Busca en todos los meses. */ search?: string }) {
   const { start, end } = monthRange(filters.month);
   const userId = await requireUserId();
   const txs = await prisma.transaction.findMany({
     where: {
       userId,
-      date: { gte: start, lt: end },
+      ...(filters.search ? {} : { date: { gte: start, lt: end } }),
       ...(filters.type ? { type: filters.type } : {}),
       // "uncategorized" es el id que usan los reportes para los gastos sin categoría.
       ...(filters.categoryId === "uncategorized"
@@ -26,7 +27,7 @@ export async function getTransactions(filters: { month: string; type?: Transacti
       category: { select: { name: true, color: true } },
     },
   });
-  return (txs.map((tx) => ({
+  const rows = (txs.map((tx) => ({
     id: tx.id,
     date: tx.date,
     type: tx.type,
@@ -41,6 +42,10 @@ export async function getTransactions(filters: { month: string; type?: Transacti
     categoryName: tx.category?.name ?? null,
     categoryColor: tx.category?.color ?? null,
   })) as TransactionRow[]);
+
+  // Se filtra acá y no en SQL: SQLite no ignora las tildes.
+  const { search } = filters;
+  return search ? rows.filter((row) => matchesSearch(row, search)).slice(0, MAX_RESULTS) : rows;
 }
 
 export async function getTransactionById(id: string) {
@@ -122,3 +127,15 @@ export async function getTransactionFormData() {
   return { accounts, cards, categories, rules };
 }
 
+export async function getRecurring() {
+  const userId = await requireUserId();
+  return prisma.recurringExpense.findMany({
+    where: { userId },
+    orderBy: [{ nextDate: "asc" }, { createdAt: "asc" }],
+    include: {
+      category: { select: { name: true, color: true } },
+      account: { select: { name: true } },
+      creditCard: { select: { name: true } },
+    },
+  });
+}

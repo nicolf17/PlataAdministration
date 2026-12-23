@@ -6,7 +6,7 @@ import { useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { IconArrowDown, IconArrowUp, IconPencil, IconTrash } from "@/components/icons";
 import { categoryEmoji } from "@/lib/category-emoji";
-import { formatDayMonth, monthKey, weekdayLabel } from "@/lib/dates";
+import { formatDate, formatDayMonth, monthKey, weekdayLabel } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import type { TransactionRow } from "@/lib/queries";
 
@@ -25,6 +25,9 @@ type TransactionListProps = {
   grouped?: boolean;
   /** Filtros de la pantalla, para volver a la misma lista después de editar. */
   query?: string;
+  /** Resultados de varios meses: la fecha lleva el año. */
+  showYear?: boolean;
+  emptyText?: string;
   onDelete?: (id: string) => Promise<void>;
 };
 
@@ -33,6 +36,8 @@ export function TransactionList({
   showDelete = true,
   grouped = true,
   query,
+  showYear = false,
+  emptyText = "No hay movimientos para este período.",
   onDelete,
 }: TransactionListProps) {
   const [toDelete, setToDelete] = useState<TransactionRow | null>(null);
@@ -40,7 +45,7 @@ export function TransactionList({
   if (rows.length === 0) {
     return (
       <p className="py-8 text-center text-sm text-muted">
-        No hay movimientos para este período.
+        {emptyText}
       </p>
     );
   }
@@ -58,7 +63,7 @@ export function TransactionList({
       <ConfirmDialog
         open={toDelete !== null}
         title={`¿Eliminar "${toDelete?.description ?? ""}"?`}
-        description={`${formatMoney(toDelete?.amountMinor ?? 0)}. No se puede deshacer y tus saldos se recalculan.`}
+        description={`${formatMoney(toDelete?.amountMinor ?? 0)}. Tus saldos se recalculan.`}
         onCancel={() => setToDelete(null)}
         onConfirm={() => {
           if (toDelete) void onDelete?.(toDelete.id);
@@ -75,7 +80,7 @@ export function TransactionList({
                   {weekdayLabel(new Date(`${key}T12:00:00.000Z`))}
                 </span>
                 <span className="text-xs text-muted">
-                  {formatDayMonth(new Date(`${key}T12:00:00.000Z`))}
+                  {(showYear ? formatDate : formatDayMonth)(new Date(`${key}T12:00:00.000Z`))}
                 </span>
               </div>
             ) : null}
@@ -129,7 +134,7 @@ export function TransactionList({
                     </span>
 
                     <Link
-                      href={`/movimientos?${query ?? `mes=${monthKey(row.date)}`}&editar=${row.id}#nuevo`}
+                      href={`/movimientos?${query ?? `mes=${monthKey(row.date)}`}&editar=${row.id}`}
                       aria-label={`Editar ${row.description}`}
                       className="icon-btn icon-btn-edit"
                     >

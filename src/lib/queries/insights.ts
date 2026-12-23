@@ -10,6 +10,7 @@ export async function getInsights(userId: string, month: string, netWorthMinor: 
       date: true,
       type: true,
       amountMinor: true,
+      description: true,
       account: archived,
       transferAccount: archived,
       creditCard: archived,

@@ -11,6 +11,8 @@ import { goalProgress } from "../src/lib/goals";
 import { buildInsights, netWorthEffect, type InsightTx } from "../src/lib/insights";
 import { formatAmountInput, formatMoney, parseAmountToMinor, toMajor } from "../src/lib/money";
 import { buildRecommendations } from "../src/lib/recommendations";
+import { dateInMonth, nextDueDate } from "../src/lib/recurring";
+import { matchesSearch } from "../src/lib/search";
 import { detectCategory, matchRule, normalizeText } from "../src/lib/rules";
 import { createSessionToken, verifySessionToken } from "../src/lib/session-token";
 
@@ -158,4 +160,29 @@ test("presupuestos: se repiten hasta que cambian o se quitan", () => {
   assert.deepEqual(at("2026-11"), [["b", 500], ["a", 100]]);
   assert.deepEqual(at("2026-12"), [["b", 500], ["a", 150]]);
   assert.deepEqual(at("2027-03"), [["a", 150]]);
+});
+
+test("gastos fijos: el día se ajusta al mes y no se salta ninguno", () => {
+  assert.equal(dateInMonth("2027-02", 31), "2027-02-28");
+  assert.equal(nextDueDate("2026-12-23", 23), "2026-12-23");
+  assert.equal(nextDueDate("2026-12-23", 5), "2027-01-05");
+  assert.equal(nextDueDate("2027-02-28", 31), "2027-02-28");
+});
+
+test("avisa el pago de la tarjeta solo si hay deuda y falta poco", () => {
+  const base = { month: "2026-12", incomeMinor: 100, expenseMinor: 85, spendingByCategory: [], budgets: [] };
+  const card = { id: "c", name: "Visa", limitMinor: 1000, debtMinor: 10, dueDay: 2 };
+  const ids = (today: string | undefined, debtMinor = 10) =>
+    buildRecommendations({ ...base, today, cards: [{ ...card, debtMinor }] }).map((item) => item.id);
+  assert.ok(ids("2026-12-28").includes("due-c"));
+  assert.ok(!ids("2026-12-27").includes("due-c"));
+  assert.ok(!ids("2026-12-28", 0).includes("due-c"));
+  assert.ok(!ids(undefined).includes("due-c"));
+});
+
+test("la búsqueda ignora tildes y encuentra por monto", () => {
+  const row = { description: "Éxito Laureles", amountMinor: 45_000, categoryName: "Alimentación", accountName: "Nequi", cardName: null };
+  assert.ok(matchesSearch(row, "exito nequi"));
+  assert.ok(matchesSearch(row, "45.000"));
+  assert.ok(!matchesSearch(row, "exito visa"));
 });

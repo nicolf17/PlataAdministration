@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
 import { IconPencil } from "@/components/icons";
+import { notify } from "@/components/notice";
 import { useFormAction } from "@/components/use-form-action";
 import { type ActionState } from "@/lib/action-utils";
 
@@ -18,7 +19,7 @@ export function EditButton({
   label: string;
   children: ReactNode;
 }) {
-  const { state, pending, formRef, formProps } = useFormAction(action);
+  const { state, pending, formRef, formProps } = useFormAction(action, notify);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -48,7 +49,7 @@ export function EditButton({
         onClick={(event) => {
           if (event.target === dialogRef.current) dialogRef.current?.close();
         }}
-        className="m-auto w-[calc(100vw-2rem)] max-w-sm rounded-2xl border border-line bg-surface p-0 text-left text-foreground shadow-[0_28px_70px_-16px_rgba(0,0,0,0.9)] backdrop:bg-black/70 open:animate-dialog-in"
+        className="m-auto max-h-[calc(100dvh-2rem)] overflow-y-auto w-[calc(100vw-2rem)] max-w-sm rounded-2xl border border-line bg-surface p-0 text-left text-foreground shadow-[0_28px_70px_-16px_rgba(0,0,0,0.9)] backdrop:bg-black/70 open:animate-dialog-in"
       >
         <form ref={formRef} {...formProps} className="space-y-3 p-5">
           <h2 id={titleId} className="text-[15px] font-semibold">

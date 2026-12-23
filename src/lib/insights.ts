@@ -4,6 +4,7 @@ export type InsightTx = {
   date: Date;
   type: "INCOME" | "EXPENSE" | "TRANSFER";
   amountMinor: number;
+  description?: string;
   account: { archived: boolean } | null;
   transferAccount: { archived: boolean } | null;
   creditCard: { archived: boolean } | null;
@@ -11,7 +12,11 @@ export type InsightTx = {
 };
 
 export type BalancePoint = { day: number; balanceMinor: number };
-export type DaySpending = { day: number; spentMinor: number; count: number };
+export type DaySpending = {
+  day: number;
+  spentMinor: number;
+  items: Array<{ description: string; amountMinor: number; categoryName: string }>;
+};
 export type CategoryChange = {
   id: string;
   name: string;
@@ -72,7 +77,7 @@ export function buildInsights({
   const days: DaySpending[] = Array.from({ length: daysInMonth }, (_, i) => ({
     day: i + 1,
     spentMinor: 0,
-    count: 0,
+    items: [],
   }));
   const changes = new Map<string, CategoryChange>();
   let openingMinor = netWorthMinor;
@@ -87,7 +92,11 @@ export function buildInsights({
       effectByDay[day] += netWorthEffect(tx);
       if (tx.type === "EXPENSE") {
         days[day - 1].spentMinor += tx.amountMinor;
-        days[day - 1].count += 1;
+        days[day - 1].items.push({
+          description: tx.description ?? "",
+          amountMinor: tx.amountMinor,
+          categoryName: tx.category?.name ?? "Sin categoría",
+        });
       }
     }
 

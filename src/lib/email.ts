@@ -40,18 +40,35 @@ function parseFrom(raw: string): { name: string; email: string } {
   return { name: name || "Plata", email };
 }
 
-function renderText(name: string, code: string, minutes: number): string {
+type CodeKind = "signup" | "reset";
+
+const COPY: Record<CodeKind, { subject: string; title: string; text: string; html: string }> = {
+  signup: {
+    subject: "Tu código de confirmación de Plata",
+    title: "Confirma tu cuenta",
+    text: "Tu código para confirmar la cuenta en Plata es",
+    html: "este es tu código para terminar el registro:",
+  },
+  reset: {
+    subject: "Tu código para recuperar la contraseña de Plata",
+    title: "Recupera tu contraseña",
+    text: "Tu código para poner una contraseña nueva en Plata es",
+    html: "este es tu código para poner una contraseña nueva:",
+  },
+};
+
+function renderText(kind: CodeKind, name: string, code: string, minutes: number): string {
   return [
     `Hola ${name}:`,
     "",
-    `Tu código para confirmar la cuenta en Plata es: ${code}`,
+    `${COPY[kind].text}: ${code}`,
     `Vence en ${minutes} minutos.`,
     "",
-    "Si no fuiste vos, ignora este correo y no compartas el código con nadie.",
+    "Si no fuiste tú, ignora este correo y no compartas el código con nadie.",
   ].join("\n");
 }
 
-function renderHtml(name: string, code: string, minutes: number): string {
+function renderHtml(kind: CodeKind, name: string, code: string, minutes: number): string {
   const safeName = escapeHtml(name);
   return `<!doctype html>
 <html lang="es">
@@ -59,16 +76,16 @@ function renderHtml(name: string, code: string, minutes: number): string {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px;">
       <tr><td>
         <p style="margin:0 0 4px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#64748b;">Plata</p>
-        <h1 style="margin:0 0 16px;font-size:19px;">Confirma tu cuenta</h1>
+        <h1 style="margin:0 0 16px;font-size:19px;">${COPY[kind].title}</h1>
         <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#334155;">
-          Hola ${safeName}, este es tu código para terminar el registro:
+          Hola ${safeName}, ${COPY[kind].html}
         </p>
         <p style="margin:0 0 18px;font-size:34px;font-weight:700;letter-spacing:10px;color:#0f172a;background:#f1f5f9;border-radius:12px;padding:14px 0;text-align:center;">${code}</p>
         <p style="margin:0 0 8px;font-size:13px;line-height:1.6;color:#64748b;">
           Vence en ${minutes} minutos.
         </p>
         <p style="margin:0;font-size:13px;line-height:1.6;color:#64748b;">
-          Si no fuiste vos, ignora este correo y no compartas el código con nadie.
+          Si no fuiste tú, ignora este correo y no compartas el código con nadie.
         </p>
       </td></tr>
     </table>
@@ -76,7 +93,8 @@ function renderHtml(name: string, code: string, minutes: number): string {
 </html>`;
 }
 
-export async function sendVerificationEmail(
+export async function sendCodeEmail(
+  kind: CodeKind,
   to: string,
   name: string,
   code: string,
@@ -107,9 +125,9 @@ export async function sendVerificationEmail(
     };
   }
 
-  const subject = "Tu código de confirmación de Plata";
-  const text = renderText(name, code, minutes);
-  const html = renderHtml(name, code, minutes);
+  const { subject } = COPY[kind];
+  const text = renderText(kind, name, code, minutes);
+  const html = renderHtml(kind, name, code, minutes);
 
   try {
     if (mode === "resend") {

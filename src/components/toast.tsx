@@ -18,11 +18,13 @@ export function Toast({
   message,
   tone = "success",
   duration,
+  action,
   onClose,
 }: {
   message: string | null;
   tone?: ToastTone;
   duration?: number;
+  action?: { label: string; onClick: () => void };
   onClose?: () => void;
 }) {
   const [leaving, setLeaving] = useState(false);
@@ -59,11 +61,24 @@ export function Toast({
       <div
         role={tone === "error" ? "alert" : "status"}
         aria-live={tone === "error" ? "assertive" : "polite"}
-        className={`pointer-events-auto w-full max-w-sm rounded-xl border p-3 text-center text-[13px] font-medium ${palette} ${
+        className={`pointer-events-auto w-full max-w-sm rounded-xl border p-3 text-[13px] ${action ? "flex items-center justify-between gap-3" : "text-center"} font-medium ${palette} ${
           leaving ? "animate-toast-out" : "animate-toast-in"
         }`}
       >
-        {message}
+        {action ? (
+          <>
+            <span className="min-w-0">{message}</span>
+            <button
+              type="button"
+              onClick={action.onClick}
+              className="-my-2 -mr-1 shrink-0 rounded-lg px-3 py-2.5 font-bold text-info hover:bg-info/10"
+            >
+              {action.label}
+            </button>
+          </>
+        ) : (
+          message
+        )}
       </div>
     </div>
   );
