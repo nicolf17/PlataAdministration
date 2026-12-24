@@ -57,14 +57,16 @@ export function OnboardingForm() {
           // Enter no debe enviar el asistente antes del último paso.
           if (event.key === "Enter" && !last) event.preventDefault();
         }}
-        className="card p-5"
+        className="card p-4 sm:p-5"
       >
         <p className="text-xs text-muted">Paso {step + 1} de {TITLES.length}</p>
         <h2 className="mb-4 text-lg font-semibold">{TITLES[step]}</h2>
 
         <div className={panel(0)}>
-          <label className="label" htmlFor="ingreso">¿Cuánto ingresaste este mes?</label>
-          <AmountInput id="ingreso" name="ingreso" placeholder="Ej: 2.000.000" className="input" />
+          <div>
+            <label className="label" htmlFor="ingreso">¿Cuánto ingresaste este mes?</label>
+            <AmountInput id="ingreso" name="ingreso" placeholder="Ej: 2.000.000" />
+          </div>
         </div>
 
         <div className={panel(1)}>
@@ -89,7 +91,8 @@ export function OnboardingForm() {
               </label>
             ))}
           </div>
-          <label className="label" htmlFor="custom">Otra (opcional)</label>
+          <div>
+            <label className="label" htmlFor="custom">Otra (opcional)</label>
           <input
             id="custom"
             name="categoriaPersonalizada"
@@ -98,26 +101,29 @@ export function OnboardingForm() {
             value={custom}
             onChange={(event) => setCustom(event.target.value)}
           />
+          </div>
         </div>
 
         <div className={panel(2)}>
           <p className="text-[13px] text-muted">El efectivo ya está incluido.</p>
-          <label className="label" htmlFor="metodoPago">Método principal</label>
+          <div>
+            <label className="label" htmlFor="metodoPago">Método principal</label>
           <select id="metodoPago" name="metodoPago" className="input" value={method} onChange={(e) => setMethod(e.target.value)}>
             <option value="ahorro">Cuenta de ahorros / débito</option>
             <option value="tarjeta">Tarjeta de crédito</option>
             <option value="efectivo">Solo efectivo</option>
           </select>
+          </div>
           {method !== "efectivo" ? (
-            <>
+            <div>
               <label className="label" htmlFor="nombreMetodo">Nombre (opcional)</label>
               <input id="nombreMetodo" name="nombreMetodo" className="input" maxLength={30} />
-            </>
+            </div>
           ) : null}
           {method === "tarjeta" ? (
             <div ref={limitRef}>
               <label className="label" htmlFor="cupo">Cupo de la tarjeta</label>
-              <AmountInput id="cupo" name="cupo" className="input" />
+              <AmountInput id="cupo" name="cupo" />
               {missingLimit ? (
                 <Alert tone="error" className="mt-2">
                   Escribe el cupo para crear la tarjeta, o elige «Solo efectivo».
@@ -134,7 +140,7 @@ export function OnboardingForm() {
             names.map((name) => (
               <div key={name}>
                 <label className="label" htmlFor={`limite:${name}`}>Límite mensual: {name}</label>
-                <AmountInput id={`limite:${name}`} name={`limite:${name}`} className="input" />
+                <AmountInput id={`limite:${name}`} name={`limite:${name}`} />
               </div>
             ))
           )}

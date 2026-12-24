@@ -11,6 +11,7 @@ import { IconClose, IconSearch } from "@/components/icons";
 import { openNewMovement } from "@/components/new-movement-button";
 import { notify } from "@/components/notice";
 import { PageHeader } from "@/components/page-header";
+import { StatCard } from "@/components/stat-card";
 import { TransactionForm } from "@/components/transaction-form";
 import { TransactionList } from "@/components/transaction-list";
 import { formatMoney } from "@/lib/money";
@@ -198,7 +199,7 @@ export function MovimientosView({
             placeholder="Buscar nombre, categoría o monto"
             maxLength={60}
             enterKeyHint="search"
-            className="input min-h-12 border-line-strong bg-surface pl-11 pr-11 [&::-webkit-search-cancel-button]:hidden"
+            className="input border-line-strong bg-surface pl-11 pr-11 [&::-webkit-search-cancel-button]:hidden"
           />
           {search ? (
             <button
@@ -220,48 +221,39 @@ export function MovimientosView({
       </form>
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <div className="card hidden p-3 sm:block">
-          <p className="text-xs uppercase tracking-wider text-muted">Movimientos</p>
-          <p className="mt-1 text-lg font-semibold tabular-nums">{visible.length}</p>
+        <div className="hidden sm:block">
+          <StatCard label="Movimientos" value={String(visible.length)} />
         </div>
-        <div className="card p-3">
-          <p className="text-xs uppercase tracking-wider text-muted">Ingresos</p>
-          <p className="mt-0.5 truncate text-base font-semibold tabular-nums sm:mt-1 sm:text-lg text-accent">
-            {formatMoney(incomeSum)}
-          </p>
-        </div>
-        <div className="card p-3">
-          <p className="text-xs uppercase tracking-wider text-muted">Gastos</p>
-          <p className="mt-0.5 truncate text-base font-semibold tabular-nums sm:mt-1 sm:text-lg text-danger">
-            {formatMoney(expenseSum)}
-          </p>
-        </div>
+        <StatCard label="Ingresos" value={formatMoney(incomeSum)} tone="positive" />
+        <StatCard label="Gastos" value={formatMoney(expenseSum)} tone="negative" />
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-1.5">
-        {FILTERS.map((filter) => {
-          const active = filterValue === filter.value;
-          return (
-            <Link
-              key={filter.value}
-              href={hrefWith({ tipo: filter.value, categoria: "" })}
-              className={`rounded-full border px-4 py-2 text-[13px] font-medium transition-colors ${
-                active
-                  ? "border-accent bg-accent-soft font-semibold text-accent"
-                  : "border-line-strong text-foreground hover:bg-surface-2"
-              }`}
-            >
-              {filter.label}
-            </Link>
-          );
-        })}
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-3 gap-2 max-sm:w-full">
+          {FILTERS.map((filter) => {
+            const active = filterValue === filter.value;
+            return (
+              <Link
+                key={filter.value}
+                href={hrefWith({ tipo: filter.value, categoria: "" })}
+                className={`pill transition-colors ${
+                  active
+                    ? "border-accent bg-accent-soft font-semibold text-accent"
+                    : "text-foreground hover:bg-surface-2"
+                }`}
+              >
+                {filter.label}
+              </Link>
+            );
+          })}
+        </div>
 
         <select
           value={method}
           onChange={(event) => router.push(hrefWith({ metodo: event.target.value }))}
           aria-label="Filtrar por método de pago"
-          className={`h-[2.4rem] min-w-0 max-w-full truncate rounded-full border bg-surface px-3 text-[13px] font-medium max-sm:w-full ${
-            method ? "border-accent font-semibold text-accent" : "border-line-strong text-foreground"
+          className={`pill select-pill truncate max-sm:w-full ${
+            method ? "border-accent font-semibold text-accent" : "text-foreground"
           }`}
         >
           <option value="">Todos los métodos</option>
@@ -281,7 +273,7 @@ export function MovimientosView({
         {category ? (
           <Link
             href={hrefWith({ categoria: "" })}
-            className="ml-1 inline-flex items-center gap-1.5 rounded-full border border-warning/40 bg-warning/10 px-3 py-1.5 text-xs font-medium text-warning"
+            className="pill border-warning/40 bg-warning/10 text-warning"
           >
             Categoría: {category.name}
             <span aria-hidden>×</span>
@@ -291,7 +283,7 @@ export function MovimientosView({
         {globalSearch ? (
           <Link
             href={hrefWith({ q: "" })}
-            className="ml-1 inline-flex min-w-0 items-center gap-1.5 rounded-full border border-warning/40 bg-warning/10 px-3 py-1.5 text-xs font-medium text-warning"
+            className="pill max-w-full border-warning/40 bg-warning/10 text-warning"
           >
             <span className="truncate">Todos los meses: «{globalSearch}»</span>
             <span aria-hidden>×</span>

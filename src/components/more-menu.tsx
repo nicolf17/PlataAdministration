@@ -4,6 +4,7 @@ import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 
+import { CloseButton } from "@/components/form-dialog";
 import {
   IconChevronRight,
   IconFlag,
@@ -62,9 +63,7 @@ export function MoreMenu({ name, email }: { name: string; email: string }) {
               <p className="truncate text-[15px] font-semibold">{name}</p>
               <p className="truncate text-xs text-muted">{email}</p>
             </div>
-            <button type="button" onClick={close} className="btn btn-ghost">
-              Cerrar
-            </button>
+            <CloseButton onClick={close} />
           </div>
 
           <nav className="divide-y divide-line/60">

@@ -93,7 +93,7 @@ export function RecommendationsPanel({
         <IconSparkles className="size-4 text-accent" />
         <h2 className="text-sm font-semibold">Recomendaciones</h2>
         <span className="ml-auto text-xs text-muted">
-          Reglas sobre tus últimos 4 meses
+          Tus últimos 4 meses
         </span>
       </div>
       <div className="grid gap-2">

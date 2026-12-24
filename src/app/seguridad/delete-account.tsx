@@ -43,7 +43,7 @@ function DeleteForm({ onCancel }: { onCancel: () => void }) {
 export function DeleteAccount() {
   const [open, setOpen] = useState(false);
   return (
-    <section className="card mt-4 space-y-3 p-4">
+    <section className="card mt-4 flex flex-col gap-3 p-4">
       <div>
         <h2 className="text-sm font-semibold">Eliminar mi cuenta</h2>
         <p className="mt-1 text-[13px] leading-relaxed text-muted">

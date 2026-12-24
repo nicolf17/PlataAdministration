@@ -48,7 +48,7 @@ export default async function BudgetsPage({
         <MonthPicker month={month} basePath="/presupuestos" />
       </PageHeader>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 max-sm:[&>:first-child]:col-span-2 sm:grid-cols-3">
         <StatCard
           label="Presupuestado"
           value={formatMoney(totalLimit)}

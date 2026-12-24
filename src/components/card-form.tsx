@@ -10,17 +10,17 @@ export function CardForm() {
   const { state, pending, formRef, formProps } = useFormAction(createCreditCard);
 
   return (
-    <details className="card group p-5 open:pb-6">
+    <details className="card group p-4">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
         <span className="flex min-w-0 items-center gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-info/15 text-info">
             <IconCreditCard className="size-5" />
           </span>
           <span className="min-w-0">
-            <span className="block text-base font-semibold leading-tight sm:text-lg">
+            <span className="block text-[15px] font-semibold leading-tight">
               Tarjeta de crédito
             </span>
-            <span className="mt-0.5 block text-[11.5px] font-normal text-muted">
+            <span className="mt-0.5 block text-xs font-normal text-muted">
               Cupo, corte y pago
             </span>
           </span>
@@ -34,7 +34,7 @@ export function CardForm() {
         </span>
       </summary>
 
-      <form ref={formRef} {...formProps} className="mt-5 grid gap-3 sm:grid-cols-2">
+      <form ref={formRef} {...formProps} className="mt-4 grid gap-3 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label className="label" htmlFor="card-name">
             Nombre
@@ -57,7 +57,6 @@ export function CardForm() {
             id="card-limit"
             name="limit"
             placeholder="3.000.000"
-            className="input tabular-nums"
             required
           />
         </div>

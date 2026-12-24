@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
 import { FormStatus } from "@/components/alert";
+import { DIALOG_CLASS, FormHeader } from "@/components/form-dialog";
 import { IconPencil } from "@/components/icons";
 import { notify } from "@/components/notice";
 import { useFormAction } from "@/components/use-form-action";
@@ -50,27 +51,16 @@ export function EditButton({
         onClick={(event) => {
           if (event.target === dialogRef.current) dialogRef.current?.close();
         }}
-        className="m-auto max-h-[calc(100dvh-2rem)] overflow-y-auto w-[calc(100vw-2rem)] max-w-sm rounded-2xl border border-line bg-surface p-0 text-left text-foreground shadow-[0_28px_70px_-16px_rgba(0,0,0,0.9)] backdrop:bg-black/70 open:animate-dialog-in"
+        className={DIALOG_CLASS}
       >
-        <form ref={formRef} {...formProps} className="space-y-3 p-5">
-          <h2 id={titleId} className="text-[15px] font-semibold">
-            Editar {label}
-          </h2>
+        <form ref={formRef} {...formProps} className="space-y-3 p-4 sm:p-5">
+          <FormHeader titleId={titleId} title={`Editar ${label}`} onClose={() => dialogRef.current?.close()} />
           <input type="hidden" name="id" value={id} />
           {children}
           {state?.ok || pending ? null : <FormStatus state={state} />}
-          <div className="flex gap-2 pt-1">
-            <button
-              type="button"
-              className="btn btn-ghost flex-1"
-              onClick={() => dialogRef.current?.close()}
-            >
-              Cancelar
+          <button type="submit" className="btn btn-primary mt-1 min-h-12 w-full text-[15px]" disabled={pending}>
+              {pending ? "Guardando…" : "Guardar cambios"}
             </button>
-            <button type="submit" className="btn btn-primary flex-1" disabled={pending}>
-              {pending ? "Guardando…" : "Guardar"}
-            </button>
-          </div>
         </form>
       </dialog>
     </>

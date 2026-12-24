@@ -22,6 +22,8 @@
         --accent-soft: #0f2c23;
         --on-accent: #04231b;
         --danger: #f87171;
+        --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238ba0b4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        --icon-calendar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238ba0b4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E");
       }
       :root[data-theme="light"] {
         color-scheme: light;
@@ -35,6 +37,8 @@
         --accent-soft: #d8f3e8;
         --on-accent: #ffffff;
         --danger: #ae1f1f;
+        --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23526477' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        --icon-calendar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23526477' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E");
       }
       * { box-sizing: border-box; }
       [hidden] { display: none !important; }
@@ -58,14 +62,27 @@
       .card { background: var(--surface); border: 1px solid var(--line); border-radius: 17px; padding: 16px; margin-bottom: 14px; }
       label { display: block; margin: 12px 0 6px; font-size: 12px; font-weight: 500; color: var(--muted); }
       input, select {
-        width: 100%; min-width: 0; min-height: 46px; padding: 10px 12px; font: inherit; font-size: 16px;
-        color: var(--text); background: var(--inset); border: 1px solid var(--line); border-radius: 13px;
+        -webkit-appearance: none; appearance: none; display: block;
+        width: 100%; min-width: 0; max-width: 100%; height: 46px; margin: 0; padding: 0 13px; font: inherit; font-size: 16px;
+        color: var(--text); background-color: var(--inset); border: 1px solid var(--line); border-radius: 13px;
       }
+      /* Igual que .input en globals.css: iOS dibuja fechas y selectores a su manera. */
+      select, input[type="date"] {
+        background-repeat: no-repeat; background-position: right 13px center; background-size: 16px;
+        padding-right: 38px; text-overflow: ellipsis;
+      }
+      select { background-image: var(--icon-chevron); }
+      input[type="date"] { background-image: var(--icon-calendar); line-height: 44px; }
+      input[type="date"]::-webkit-date-and-time-value { margin: 0; text-align: left; }
+      input[type="date"]::-webkit-calendar-picker-indicator { margin-right: -26px; opacity: 0; }
+      input::placeholder { color: color-mix(in srgb, var(--muted) 70%, transparent); opacity: 1; }
+      .money { position: relative; }
+      .money span { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 16px; }
       input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 0; }
-      #amount { font-size: 24px; font-weight: 600; }
+      #amount { padding-left: 32px; font-size: 20px; font-weight: 600; }
       button, .link {
         min-height: 44px; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer;
-        color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 13px;
+        color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 13px; -webkit-tap-highlight-color: transparent;
       }
       button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       .primary { width: 100%; margin-top: 16px; min-height: 48px; background: var(--accent); color: var(--on-accent); border-color: transparent; }
@@ -79,6 +96,7 @@
       li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
       li div { flex: 1; min-width: 0; }
       li strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; }
+      li:last-child { padding-bottom: 0; }
       li button { color: var(--danger); }
     </style>
   </head>
@@ -98,7 +116,7 @@
           <button type="button" data-type="INCOME" aria-pressed="false">Ingreso</button>
         </div>
         <label for="amount">Monto</label>
-        <input id="amount" inputmode="numeric" autocomplete="off" placeholder="0" />
+        <div class="money"><span aria-hidden="true">$</span><input id="amount" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
         <label for="description">Descripción</label>
         <input id="description" maxlength="80" autocomplete="off" placeholder="Ej: Uber, gasolina, mercado…" />
         <label for="date">Fecha</label>

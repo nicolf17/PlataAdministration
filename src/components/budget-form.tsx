@@ -5,6 +5,7 @@ import { upsertBudget } from "@/app/actions/budgets";
 import { categoryEmoji } from "@/lib/category-emoji";
 import { useCloseForm } from "@/components/add-button";
 import { AmountInput } from "@/components/amount-input";
+import { FormHeader } from "@/components/form-dialog";
 import { notify } from "@/components/notice";
 import { useFormAction } from "@/components/use-form-action";
 
@@ -38,73 +39,67 @@ export function BudgetForm({
   return (
     <form
       ref={formRef} {...formProps}
-      className="grid gap-3 p-4 sm:p-5"
+      className="p-4 sm:p-5"
     >
-      <h2 className="text-sm font-semibold">
-        {initial ? "Editar límite" : "Nuevo límite"}
-      </h2>
+      <FormHeader title={initial ? "Editar límite" : "Nuevo límite"} onClose={close} />
       <input type="hidden" name="month" value={month} />
       {initial ? (
         <input type="hidden" name="categoryId" value={initial.categoryId} />
       ) : null}
 
-      <div>
-        <label
-          className="label"
-          htmlFor={initial ? undefined : "budget-category"}
-        >
-          Categoría
-        </label>
-        {initial ? (
-          <p className="input flex items-center text-muted">
-            {categoryEmoji(initial.categoryName)} {initial.categoryName}
-          </p>
-        ) : (
-          <select
-            id="budget-category"
-            name="categoryId"
-            className="input"
-            required
-            defaultValue=""
+      <div className="grid gap-3">
+        <div>
+          <label
+            className="label"
+            htmlFor={initial ? undefined : "budget-category"}
           >
-            <option value="">Elegir…</option>
-            {categories
-              .filter((category) => category.type === "EXPENSE")
-              .map((category) => (
-                <option key={category.id} value={category.id}>
-                  {categoryEmoji(category.name)} {category.name}
-                </option>
-              ))}
-          </select>
-        )}
+            Categoría
+          </label>
+          {initial ? (
+            <p className="input flex items-center text-muted">
+              {categoryEmoji(initial.categoryName)} {initial.categoryName}
+            </p>
+          ) : (
+            <select
+              id="budget-category"
+              name="categoryId"
+              className="input"
+              required
+              defaultValue=""
+            >
+              <option value="">Elegir…</option>
+              {categories
+                .filter((category) => category.type === "EXPENSE")
+                .map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {categoryEmoji(category.name)} {category.name}
+                  </option>
+                ))}
+            </select>
+          )}
+        </div>
+
+        <div>
+          <label className="label" htmlFor="budget-limit">
+            Límite mensual
+          </label>
+          <AmountInput
+            key={initial?.id ?? "nuevo"}
+            id="budget-limit"
+            name="limit"
+            placeholder="500.000"
+            defaultValue={initial?.limitMinor}
+            required
+          />
+        </div>
       </div>
 
-      <div>
-        <label className="label" htmlFor="budget-limit">
-          Límite mensual
-        </label>
-        <AmountInput
-          key={initial?.id ?? "nuevo"}
-          id="budget-limit"
-          name="limit"
-          placeholder="500.000"
-          defaultValue={initial?.limitMinor}
-          className="input tabular-nums"
-          required
-        />
-      </div>
+      <p className="mt-3 text-xs leading-relaxed text-muted">{hint}</p>
+      {state?.ok ? null : <FormStatus state={state} className="mt-3" />}
 
-      <p className="text-xs leading-relaxed text-muted">{hint}</p>
-      {state?.ok ? null : <FormStatus state={state} />}
-
-      <div className="flex gap-2">
-        <button type="button" onClick={close} className="btn btn-ghost flex-1">
-          Cancelar
-        </button>
-        <button type="submit" className="btn btn-primary flex-1" disabled={pending}>
+      <button type="submit" className="btn btn-primary mt-4 min-h-12 w-full text-[15px]" disabled={pending}>
           {pending ? "Guardando…" : "Guardar límite"}
         </button>
-      </div>
     </form>
   );
 }

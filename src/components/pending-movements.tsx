@@ -102,7 +102,7 @@ export function PendingMovements({ userId }: { userId: string }) {
       </p>
       <ul className="mt-2 divide-y divide-line/60">
         {visible.map((item) => (
-          <li key={item.id} className="flex items-center gap-2 py-2.5">
+          <li key={item.id} className="flex items-center gap-2 py-2.5 last:pb-0">
             <div className="min-w-0 flex-1">
               <p className="truncate text-[13px] font-medium">{item.description}</p>
               <p className="text-xs text-muted">

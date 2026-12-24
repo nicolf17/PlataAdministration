@@ -19,7 +19,7 @@ export function RuleForm({ expenses, incomes }: { expenses: Option[]; incomes: O
 
   return (
     <form ref={formRef} {...formProps} className="p-4">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="min-w-0 flex-1">
           <label className="label" htmlFor="pattern">
             Si la descripción contiene

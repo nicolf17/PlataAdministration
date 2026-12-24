@@ -6,6 +6,7 @@ import { FormStatus } from "@/components/alert";
 import { saveRecurring } from "@/app/actions/recurring";
 import { useCloseForm } from "@/components/add-button";
 import { AmountInput } from "@/components/amount-input";
+import { FormHeader } from "@/components/form-dialog";
 import { notify } from "@/components/notice";
 import { PayerOptions } from "@/components/payer-options";
 import { useFormAction } from "@/components/use-form-action";
@@ -57,7 +58,6 @@ export function RecurringFields({ accounts, cards, categories, initial }: Fields
             name="amount"
             defaultValue={initial?.amountMinor}
             placeholder="0"
-            className="input tabular-nums"
             required
           />
         </div>
@@ -125,7 +125,7 @@ export function RecurringForm(props: Omit<FieldsProps, "initial">) {
 
   return (
     <form ref={formRef} {...formProps} className="p-4 sm:p-5">
-      <h2 className="mb-3 text-sm font-semibold">Nuevo gasto fijo</h2>
+      <FormHeader title="Nuevo gasto fijo" onClose={close} />
       <div className="grid gap-3">
         <RecurringFields {...props} />
       </div>
@@ -133,14 +133,9 @@ export function RecurringForm(props: Omit<FieldsProps, "initial">) {
         Si el día ya pasó, empieza el mes que viene. En meses más cortos, el 31 cae el último día.
       </p>
       {state?.ok ? null : <FormStatus state={state} className="mt-3" />}
-      <div className="mt-4 flex gap-2">
-        <button type="button" onClick={close} className="btn btn-ghost flex-1">
-          Cancelar
-        </button>
-        <button type="submit" className="btn btn-primary flex-1" disabled={pending}>
+      <button type="submit" className="btn btn-primary mt-4 min-h-12 w-full text-[15px]" disabled={pending}>
           {pending ? "Guardando…" : "Guardar"}
         </button>
-      </div>
     </form>
   );
 }

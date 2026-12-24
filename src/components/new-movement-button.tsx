@@ -48,7 +48,7 @@ export function NewMovementButton({ variant }: { variant: "bar" | "sidebar" }) {
       href="/movimientos#nuevo"
       onClick={onClick}
       aria-label="Nuevo movimiento"
-      className="flex flex-col items-center gap-0.5 py-1 text-xs font-bold text-accent"
+      className="flex flex-col items-center gap-0.5 pb-2 pt-1 text-xs font-bold text-accent"
     >
       <span className="-mt-7 grid size-14 place-items-center rounded-full bg-accent text-on-accent shadow-lg shadow-accent/35 ring-4 ring-background transition-transform active:scale-95">
         <IconPlus className="size-7" strokeWidth={2.4} />

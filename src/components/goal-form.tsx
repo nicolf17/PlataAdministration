@@ -4,6 +4,7 @@ import { FormStatus } from "@/components/alert";
 import { addContribution, saveGoal } from "@/app/actions/goals";
 import { useCloseForm } from "@/components/add-button";
 import { AmountInput } from "@/components/amount-input";
+import { FormHeader } from "@/components/form-dialog";
 import { notify } from "@/components/notice";
 import { useFormAction } from "@/components/use-form-action";
 
@@ -21,7 +22,7 @@ export function GoalForm({
   return (
     <form ref={formRef} {...formProps} className="p-4 sm:p-5">
       <input type="hidden" name="id" value={editing?.id ?? ""} />
-      <h2 className="mb-3 text-sm font-semibold">{editing ? "Editar meta" : "Nueva meta"}</h2>
+      <FormHeader title={editing ? "Editar meta" : "Nueva meta"} onClose={close} />
       <div className="grid gap-3">
         <div className="min-w-0">
           <label className="label" htmlFor="goal-name">
@@ -46,7 +47,6 @@ export function GoalForm({
             name="target"
             defaultValue={editing?.targetMinor}
             placeholder="0"
-            className="input tabular-nums"
             required
           />
         </div>
@@ -64,14 +64,9 @@ export function GoalForm({
         </div>
       </div>
       {state?.ok ? null : <FormStatus state={state} className="mt-3" />}
-      <div className="mt-4 flex gap-2">
-        <button type="button" onClick={close} className="btn btn-ghost flex-1">
-          Cancelar
-        </button>
-        <button type="submit" className="btn btn-primary flex-1" disabled={pending}>
+      <button type="submit" className="btn btn-primary mt-4 min-h-12 w-full text-[15px]" disabled={pending}>
           {pending ? "Guardando…" : editing ? "Guardar cambios" : "Crear meta"}
         </button>
-      </div>
     </form>
   );
 }
@@ -87,7 +82,6 @@ export function ContributionForm({ goalId, goalName }: { goalId: string; goalNam
           name="amount"
           placeholder="Monto"
           aria-label={`Monto para ${goalName}`}
-          className="input min-w-0 flex-1 tabular-nums"
           required
         />
         <button type="submit" name="op" value="add" className="btn btn-primary" disabled={pending}>

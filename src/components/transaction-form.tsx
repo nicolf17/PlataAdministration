@@ -9,6 +9,7 @@ import { AmountInput } from "@/components/amount-input";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import type { MovementDraft } from "@/components/new-movement-button";
 import { notify } from "@/components/notice";
+import { FormHeader } from "@/components/form-dialog";
 import { PayerOptions } from "@/components/payer-options";
 import { useFormAction } from "@/components/use-form-action";
 import { IconCopy, IconPlus } from "@/components/icons";
@@ -148,18 +149,7 @@ export function TransactionForm({
       <input type="hidden" name="type" value={type} />
       {editing ? null : <input type="hidden" name="clientId" value={clientId} />}
 
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold">
-          {editing ? "Editar movimiento" : "Nuevo movimiento"}
-        </h2>
-        <button
-          type="button"
-          onClick={onClose}
-          className="-my-2 -mr-2 px-2 py-2 text-[13px] font-semibold text-muted hover:text-foreground"
-        >
-          Cerrar
-        </button>
-      </div>
+      <FormHeader title={editing ? "Editar movimiento" : "Nuevo movimiento"} onClose={onClose} />
 
       {savedMessage ? (
         <Alert tone="success" className="mb-3">
@@ -189,22 +179,17 @@ export function TransactionForm({
         <label className="label" htmlFor={`${uid}-amount`}>
           Monto
         </label>
-        <div className="relative">
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg font-medium text-muted">
-            $
-          </span>
-          <AmountInput
-            id={`${uid}-amount`}
-            name="amount"
-            defaultValue={initial?.amountMinor}
-            // El siguiente formulario (varios seguidos) arranca en el monto.
-            autoFocus={savedMessage !== undefined}
-            placeholder="0"
-            enterKeyHint="next"
-            className="input pl-8 text-2xl font-semibold tabular-nums"
-            required
-          />
-        </div>
+        <AmountInput
+          id={`${uid}-amount`}
+          name="amount"
+          defaultValue={initial?.amountMinor}
+          // El siguiente formulario (varios seguidos) arranca en el monto.
+          autoFocus={savedMessage !== undefined}
+          placeholder="0"
+          enterKeyHint="next"
+          className="text-xl font-semibold"
+          required
+        />
       </div>
 
       <div className="mt-3">
@@ -395,14 +380,11 @@ export function TransactionForm({
         ) : null}
 
         {editing ? (
-          <div className="mt-2 flex gap-2">
-            <button type="button" onClick={onClose} className="btn btn-ghost flex-1 sm:flex-none">
-              Cancelar
-            </button>
+          <div className="mt-2">
             <button
               type="button"
               onClick={() => setConfirming(true)}
-              className="btn flex-1 border-danger/40 text-danger hover:bg-danger/15 sm:flex-none"
+              className="btn w-full border-danger/40 text-danger hover:bg-danger/15"
             >
               Eliminar
             </button>

@@ -26,6 +26,8 @@
 @layer base {
   :root {
     color-scheme: dark;
+    --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238ba0b4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    --icon-calendar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238ba0b4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E");
     --glow-a: #0d2a24;
     --glow-b: #101b33;
     --auth-glow-a: #0b3a30;
@@ -50,6 +52,8 @@
     --color-danger: #ae1f1f;
     --color-warning: #8a5a00;
     --color-info: #1d5fc4;
+    --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23526477' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    --icon-calendar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23526477' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E");
     --glow-a: #d9f3e9;
     --glow-b: #dfe9fb;
     --auth-glow-a: #c4eddd;
@@ -129,6 +133,73 @@
       box-shadow 120ms ease;
   }
 
+  /* iOS dibuja fechas y selectores con su propio alto, ancho y alineación.
+     Sin su apariencia, todas las cajas miden lo mismo en cualquier equipo. */
+  input.input,
+  select.input,
+  .select-pill {
+    appearance: none;
+    height: 2.9rem;
+    min-width: 0;
+    max-width: 100%;
+    padding-block: 0;
+  }
+
+  select.input,
+  .select-pill,
+  input.input[type="date"] {
+    background-repeat: no-repeat;
+    background-position: right 0.8rem center;
+    background-size: 1rem;
+    padding-right: 2.4rem;
+    text-overflow: ellipsis;
+  }
+
+  select.input,
+  .select-pill {
+    background-image: var(--icon-chevron);
+  }
+
+  input.input[type="date"] {
+    display: block;
+    background-image: var(--icon-calendar);
+    line-height: calc(2.9rem - 2px);
+  }
+
+  input.input[type="date"]::-webkit-date-and-time-value {
+    margin: 0;
+    text-align: left;
+  }
+
+  /* El ícono propio queda debajo; el del navegador sigue recibiendo el clic. */
+  input.input[type="date"]::-webkit-calendar-picker-indicator {
+    margin-right: -1.6rem;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  /* Filtros en forma de píldora: el mismo alto que los botones de ícono. */
+  .pill {
+    display: inline-flex;
+    height: 2.5rem;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line-strong);
+    padding-inline: 1rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  select.select-pill {
+    height: 2.5rem;
+    padding-right: 2.4rem;
+    background-color: var(--color-surface);
+  }
+
   .input::placeholder {
     color: color-mix(in srgb, var(--color-muted) 70%, transparent);
   }
@@ -172,8 +243,10 @@
     user-select: none;
   }
 
-  .btn:hover {
-    background: var(--color-surface-2);
+  @media (hover: hover) {
+    .btn:hover {
+      background: var(--color-surface-2);
+    }
   }
 
   .btn:active:not(:disabled),
@@ -205,9 +278,11 @@
       transform 120ms ease;
   }
 
-  .icon-btn:hover {
-    background: var(--color-surface-2);
-    color: var(--color-foreground);
+  @media (hover: hover) {
+    .icon-btn:hover {
+      background: var(--color-surface-2);
+      color: var(--color-foreground);
+    }
   }
 
   .icon-btn-edit {
@@ -216,9 +291,11 @@
     color: var(--color-info);
   }
 
-  .icon-btn-edit:hover {
-    background: color-mix(in srgb, var(--color-info) 22%, transparent);
-    color: var(--color-info);
+  @media (hover: hover) {
+    .icon-btn-edit:hover {
+      background: color-mix(in srgb, var(--color-info) 22%, transparent);
+      color: var(--color-info);
+    }
   }
 
   .icon-btn-delete {
@@ -227,9 +304,11 @@
     color: var(--color-danger);
   }
 
-  .icon-btn-delete:hover {
-    background: color-mix(in srgb, var(--color-danger) 22%, transparent);
-    color: var(--color-danger);
+  @media (hover: hover) {
+    .icon-btn-delete:hover {
+      background: color-mix(in srgb, var(--color-danger) 22%, transparent);
+      color: var(--color-danger);
+    }
   }
 
   .icon-btn:disabled {
@@ -243,8 +322,10 @@
     color: var(--color-on-accent);
   }
 
-  .btn-primary:hover {
-    background: color-mix(in srgb, var(--color-accent) 80%, white);
+  @media (hover: hover) {
+    .btn-primary:hover {
+      background: color-mix(in srgb, var(--color-accent) 80%, white);
+    }
   }
 
   .btn-ghost {
@@ -253,9 +334,11 @@
     color: var(--color-foreground);
   }
 
-  .btn-ghost:hover {
-    background: var(--color-surface-2);
-    border-color: var(--color-line-strong);
+  @media (hover: hover) {
+    .btn-ghost:hover {
+      background: var(--color-surface-2);
+      border-color: var(--color-line-strong);
+    }
   }
 
   /* Acción frecuente que no es la principal de la pantalla. */
@@ -265,9 +348,11 @@
     color: var(--color-accent);
   }
 
-  .btn-soft:hover {
-    border-color: var(--color-accent);
-    background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  @media (hover: hover) {
+    .btn-soft:hover {
+      border-color: var(--color-accent);
+      background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+    }
   }
 
   .btn:disabled {

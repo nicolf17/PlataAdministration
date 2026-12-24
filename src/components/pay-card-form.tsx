@@ -40,7 +40,6 @@ export function PayCardForm({
             id={`pay-amount-${card.id}`}
             name="amount"
             defaultValue={card.debtMinor}
-            className="input tabular-nums"
             required
           />
         </div>

@@ -52,7 +52,8 @@ export function TransactionList({
 
   const groups = new Map<string, TransactionRow[]>();
   for (const row of rows) {
-    const key = row.date.toISOString().slice(0, 10);
+    // Sin agrupar va todo seguido, con el mismo espacio entre filas.
+    const key = grouped ? row.date.toISOString().slice(0, 10) : "todos";
     const list = groups.get(key) ?? [];
     list.push(row);
     groups.set(key, list);
@@ -85,7 +86,7 @@ export function TransactionList({
               </div>
             ) : null}
 
-            <ul className="space-y-1">
+            <ul className="-mx-1 space-y-1">
               {list.map((row) => {
                 const isIncome = row.type === "INCOME";
                 const isExpense = row.type === "EXPENSE";

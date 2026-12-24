@@ -80,7 +80,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
         <div className="mt-auto shrink-0 rounded-xl border border-line bg-surface/60 p-3">
           <Link
             href="/guia"
-            className="mb-3 flex items-center gap-2 rounded-lg border border-accent/40 bg-accent-soft px-2.5 py-2 text-[13px] font-semibold text-accent transition-colors hover:border-accent"
+            className="btn btn-soft btn-menu mb-3"
           >
             <IconInfo className="size-4" />
             Guía de uso
