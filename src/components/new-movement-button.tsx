@@ -10,6 +10,8 @@ export const OPEN_FORM_EVENT = "plata:nuevo-movimiento";
 
 /** Con qué datos arranca el formulario, por ejemplo al repetir un movimiento. */
 export type MovementDraft = {
+  /** Id de uno anotado sin internet que se está revisando. */
+  clientId?: string;
   type?: "INCOME" | "EXPENSE";
   amountMinor?: number;
   description?: string;

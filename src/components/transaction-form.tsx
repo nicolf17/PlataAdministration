@@ -14,6 +14,8 @@ import { useFormAction } from "@/components/use-form-action";
 import { IconCopy, IconPlus } from "@/components/icons";
 import { todayKey } from "@/lib/dates";
 import { categoryEmoji } from "@/lib/category-emoji";
+import type { ActionState } from "@/lib/action-utils";
+import { queueMovement, removePending } from "@/lib/offline";
 import { detectCategory } from "@/lib/rules";
 
 type AccountOption = { id: string; name: string };
@@ -47,6 +49,27 @@ const TYPES: Array<{ value: TxType; label: string; active: string }> = [
   { value: "TRANSFER", label: "Transferir", active: "bg-info/15 text-info" },
 ];
 
+/** Sin internet lo guarda en el celular. El mismo id evita que quede dos veces si sí había llegado. */
+async function createOrQueue(prev: ActionState, formData: FormData): Promise<ActionState> {
+  const queued = (): ActionState =>
+    queueMovement(formData)
+      ? { ok: true, message: "Sin internet: quedó en este dispositivo y se envía solo cuando vuelva." }
+      : null;
+  if (!navigator.onLine) {
+    const saved = queued();
+    if (saved) return saved;
+  }
+  try {
+    const result = await createTransaction(prev, formData);
+    if (result?.ok) removePending(String(formData.get("clientId")));
+    return result;
+  } catch (error) {
+    const saved = error instanceof TypeError ? queued() : null;
+    if (saved) return saved;
+    throw error;
+  }
+}
+
 export function TransactionForm({
   accounts,
   cards,
@@ -77,7 +100,7 @@ export function TransactionForm({
   onDelete?: (id: string) => Promise<void>;
 }) {
   const [confirming, setConfirming] = useState(false);
-  const action = editing ? updateTransaction : createTransaction;
+  const action = editing ? updateTransaction : createOrQueue;
   const { state, pending, formRef, formProps } = useFormAction(action, (saved, sent) => {
     if (sent.has("another") && onSavedAndNew) {
       // Al anotar varios seguidos suelen ser del mismo día y tipo.
@@ -90,6 +113,7 @@ export function TransactionForm({
   });
   const initial = editing ?? draft;
   const uid = useId();
+  const [clientId] = useState(() => (editing ? "" : (draft?.clientId ?? crypto.randomUUID())));
   const [type, setType] = useState<TxType>(initial?.type ?? "EXPENSE");
   const [description, setDescription] = useState(initial?.description ?? "");
   // Lo que la persona eligió a mano; mientras sea null manda la detección.
@@ -122,6 +146,7 @@ export function TransactionForm({
     >
       <input type="hidden" name="id" value={editing?.id ?? ""} />
       <input type="hidden" name="type" value={type} />
+      {editing ? null : <input type="hidden" name="clientId" value={clientId} />}
 
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold">

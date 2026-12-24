@@ -1,4 +1,4 @@
-const CACHE = "plata-static-v11";
+const CACHE = "plata-static-v12";
 const OFFLINE = "/offline.html";
 const PRECACHE = [
   OFFLINE,

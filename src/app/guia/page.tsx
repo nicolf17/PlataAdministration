@@ -200,6 +200,10 @@ const TOPICS: Array<{
         a: "En la pantalla de ingreso toca «¿Olvidaste tu contraseña?». Te llega un código al correo para poner una nueva.",
       },
       {
+        q: "¿Puedo usarla sin internet?",
+        a: "Puedes anotar gastos e ingresos: quedan en tu dispositivo y se envían solos cuando vuelve la conexión y abres Plata. Para ver saldos y movimientos sí necesitas internet.",
+      },
+      {
         q: "¿Y si dejé mi cuenta abierta en otro dispositivo?",
         a: "En «Seguridad», toca «Cerrar sesión en los demás». La de este dispositivo sigue abierta.",
       },

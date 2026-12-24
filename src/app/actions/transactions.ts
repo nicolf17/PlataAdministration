@@ -150,9 +150,21 @@ export async function createTransaction(
   const parsed = await validateTransaction(formData);
   if (!parsed.ok) return { ok: false, message: parsed.message };
 
+  // Lo anotado sin internet puede llegar dos veces: con el mismo id se guarda una.
+  const clientId = z.uuid().safeParse(str(formData, "clientId")).data;
+  const existing = clientId
+    ? await prisma.transaction.findUnique({ where: { id: clientId }, select: { userId: true } })
+    : null;
+  if (existing) {
+    return existing.userId === parsed.data.userId
+      ? { ok: true, message: "Movimiento registrado." }
+      : { ok: false, message: "No se pudo guardar. Vuelve a intentarlo." };
+  }
+
   const created = await prisma.transaction.create({
     select: { id: true },
     data: {
+      id: clientId,
       type: parsed.data.type,
       amountMinor: parsed.data.amountMinor,
       description: parsed.data.description,

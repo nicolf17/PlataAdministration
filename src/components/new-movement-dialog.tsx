@@ -6,6 +6,8 @@ import { useEffect, useState, type ComponentProps } from "react";
 import { FormDialog } from "@/components/form-dialog";
 import { OPEN_FORM_EVENT, openNewMovement, type MovementDraft } from "@/components/new-movement-button";
 import { TransactionForm } from "@/components/transaction-form";
+import { categoryEmoji } from "@/lib/category-emoji";
+import { saveOfflineOptions } from "@/lib/offline";
 
 type Props = Pick<
   ComponentProps<typeof TransactionForm>,
@@ -13,8 +15,24 @@ type Props = Pick<
 >;
 
 /** «Nuevo movimiento» sobre la pantalla en la que se esté. Vive en el Shell. */
-export function NewMovementDialog(props: Props) {
+export function NewMovementDialog({ userId, ...props }: Props & { userId: string }) {
   const pathname = usePathname();
+  const { accounts, cards, categories } = props;
+
+  // Para poder anotar movimientos sin internet (ver public/offline.html).
+  useEffect(() => {
+    saveOfflineOptions({
+      userId,
+      accounts: accounts.map(({ id, name }) => ({ id, name })),
+      cards: cards.map(({ id, name }) => ({ id, name })),
+      categories: categories.map(({ id, name, type }) => ({
+        id,
+        type,
+        label: `${categoryEmoji(name)} ${name}`,
+      })),
+    });
+  }, [userId, accounts, cards, categories]);
+
   // Cada apertura arranca un formulario limpio.
   const [form, setForm] = useState<{
     id: number;

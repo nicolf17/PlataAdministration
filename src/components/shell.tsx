@@ -9,12 +9,13 @@ import { NewMovementButton } from "@/components/new-movement-button";
 import { NewMovementDialog } from "@/components/new-movement-dialog";
 import { NoticeHost } from "@/components/notice";
 import { NotificationToggle, PushSync } from "@/components/notification-toggle";
+import { ForgetOffline, PendingMovements } from "@/components/pending-movements";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
 import { getTransactionFormData } from "@/lib/queries";
 
-async function NewMovement() {
-  return <NewMovementDialog {...await getTransactionFormData()} />;
+async function NewMovement({ userId }: { userId: string }) {
+  return <NewMovementDialog userId={userId} {...await getTransactionFormData()} />;
 }
 
 export async function Shell({ children }: { children: React.ReactNode }) {
@@ -25,6 +26,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
   if (!user?.onboardingCompleted) {
     return (
       <main className="auth-bg relative flex min-h-dvh w-full flex-col overflow-hidden">
+        {user ? null : <ForgetOffline />}
         {/* Fondo animado: orbes que flotan y una grilla en perspectiva. Puro CSS,
             sin blur sobre el contenido ni imágenes que cargar. */}
         <div aria-hidden className="auth-orb auth-orb-a" />
@@ -62,7 +64,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
       <NoticeHost />
       <PushSync />
       <Suspense fallback={null}>
-        <NewMovement />
+        <NewMovement userId={user.id} />
       </Suspense>
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col overflow-y-auto border-r border-line/80 px-4 py-6 md:flex">
         <Link href="/" className="mb-8 flex items-center gap-2 px-2">
@@ -132,6 +134,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
 
       <MainScroll>
         <div className="mx-auto w-full max-w-6xl px-3 pt-3 sm:px-4 sm:pt-5 md:px-8 md:pt-10">
+          <PendingMovements userId={user.id} />
           {children}
           <p className="pb-1 pt-10 text-xs tracking-wide text-muted/70 md:hidden">
             by Nicolás López Forero

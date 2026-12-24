@@ -2,77 +2,269 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Sin conexión · Plata</title>
+    <script>
+      try {
+        if (localStorage.getItem("plata-theme") === "light") document.documentElement.dataset.theme = "light";
+      } catch {}
+    </script>
     <style>
       :root {
         color-scheme: dark;
+        --bg: #070b10;
+        --surface: #0d141d;
+        --inset: #0a1119;
+        --line: #1d2a38;
+        --text: #e8eef6;
+        --muted: #8ba0b4;
+        --accent: #34d399;
+        --accent-soft: #0f2c23;
+        --on-accent: #04231b;
+        --danger: #f87171;
       }
-      * {
-        box-sizing: border-box;
+      :root[data-theme="light"] {
+        color-scheme: light;
+        --bg: #f3f6f9;
+        --surface: #ffffff;
+        --inset: #edf1f6;
+        --line: #d5dde6;
+        --text: #0f1b2a;
+        --muted: #526477;
+        --accent: #047857;
+        --accent-soft: #d8f3e8;
+        --on-accent: #ffffff;
+        --danger: #ae1f1f;
       }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
       body {
         margin: 0;
         min-height: 100dvh;
-        display: grid;
-        place-items: center;
-        padding: 24px;
-        background:
-          radial-gradient(40rem 30rem at 10% -10%, #0d2a24 0%, transparent 55%),
-          radial-gradient(36rem 26rem at 100% 0%, #101b33 0%, transparent 50%),
-          #070b10;
-        color: #e8eef6;
-        font-family:
-          ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        padding: max(20px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
+        background: var(--bg);
+        color: var(--text);
+        font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
       }
-      main {
-        max-width: 22rem;
-        text-align: center;
-      }
+      main { max-width: 28rem; margin: 0 auto; }
+      header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
       .logo {
-        width: 56px;
-        height: 56px;
-        margin: 0 auto 18px;
-        border-radius: 16px;
-        background: #34d399;
-        color: #04231b;
-        display: grid;
-        place-items: center;
-        font-size: 28px;
-        font-weight: 900;
+        width: 40px; height: 40px; flex: none; border-radius: 12px; display: grid; place-items: center;
+        background: var(--accent); color: var(--on-accent); font-size: 20px; font-weight: 900;
       }
-      h1 {
-        margin: 0 0 8px;
-        font-size: 20px;
-        letter-spacing: -0.02em;
+      h1 { margin: 0; font-size: 18px; letter-spacing: -0.02em; }
+      h2 { margin: 0; font-size: 14px; }
+      p { margin: 0; color: var(--muted); font-size: 13px; }
+      .card { background: var(--surface); border: 1px solid var(--line); border-radius: 17px; padding: 16px; margin-bottom: 14px; }
+      label { display: block; margin: 12px 0 6px; font-size: 12px; font-weight: 500; color: var(--muted); }
+      input, select {
+        width: 100%; min-width: 0; min-height: 46px; padding: 10px 12px; font: inherit; font-size: 16px;
+        color: var(--text); background: var(--inset); border: 1px solid var(--line); border-radius: 13px;
       }
-      p {
-        margin: 0 0 20px;
-        font-size: 14px;
-        line-height: 1.5;
-        color: #8ba0b4;
+      input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+      #amount { font-size: 24px; font-weight: 600; }
+      button, .link {
+        min-height: 44px; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer;
+        color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 13px;
       }
-      a {
-        display: inline-block;
-        border-radius: 12px;
-        background: #34d399;
-        color: #04231b;
-        padding: 12px 18px;
-        font-size: 14px;
-        font-weight: 700;
-        text-decoration: none;
-      }
+      button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .primary { width: 100%; margin-top: 16px; min-height: 48px; background: var(--accent); color: var(--on-accent); border-color: transparent; }
+      .retry { width: 100%; }
+      .types { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--inset); border: 1px solid var(--line); border-radius: 13px; }
+      .types button { border: 0; color: var(--muted); }
+      .types [data-type="EXPENSE"][aria-pressed="true"] { color: var(--danger); background: color-mix(in srgb, var(--danger) 15%, transparent); }
+      .types [data-type="INCOME"][aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
+      .alert { margin-top: 14px; padding: 10px 12px; border-radius: 13px; font-size: 13px; font-weight: 500; color: var(--text); border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent); background: color-mix(in srgb, var(--tone) 10%, transparent); }
+      ul { list-style: none; margin: 8px 0 0; padding: 0; }
+      li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+      li div { flex: 1; min-width: 0; }
+      li strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; }
+      li button { color: var(--danger); }
     </style>
   </head>
   <body>
     <main>
-      <div class="logo">P</div>
-      <h1>Sin conexión</h1>
-      <p>
-        Plata necesita internet para leer y guardar tus movimientos. Cuando vuelva
-        la señal, tus datos van a estar ahí.
-      </p>
-      <a href="/">Volver a intentar</a>
+      <header>
+        <div class="logo" aria-hidden="true">P</div>
+        <div>
+          <h1>Sin conexión</h1>
+          <p id="intro">Cuando vuelva el internet vas a ver tus saldos y movimientos.</p>
+        </div>
+      </header>
+
+      <form id="form" class="card" novalidate hidden>
+        <div class="types">
+          <button type="button" data-type="EXPENSE" aria-pressed="true">Gasto</button>
+          <button type="button" data-type="INCOME" aria-pressed="false">Ingreso</button>
+        </div>
+        <label for="amount">Monto</label>
+        <input id="amount" inputmode="numeric" autocomplete="off" placeholder="0" />
+        <label for="description">Descripción</label>
+        <input id="description" maxlength="80" autocomplete="off" placeholder="Ej: Uber, gasolina, mercado…" />
+        <label for="date">Fecha</label>
+        <input id="date" type="date" />
+        <label for="category">Categoría</label>
+        <select id="category"></select>
+        <label for="payer" id="payer-label">¿Con qué pagaste?</label>
+        <select id="payer"></select>
+        <div id="status" class="alert" role="status" hidden></div>
+        <button type="submit" class="primary">Guardar en este dispositivo</button>
+      </form>
+
+      <section id="pending" class="card" hidden>
+        <h2>Por enviar</h2>
+        <p>Se envían solos cuando vuelva el internet y abras Plata.</p>
+        <ul id="list"></ul>
+      </section>
+
+      <button type="button" id="retry" class="retry">Volver a intentar</button>
     </main>
+
+    <script>
+      // Mismas claves y forma que src/lib/offline.ts.
+      (() => {
+        const OPTIONS_KEY = "plata-opciones";
+        const PENDING_KEY = "plata-pendientes";
+        const $ = (id) => document.getElementById(id);
+        const read = (key) => {
+          try {
+            return JSON.parse(localStorage.getItem(key) || "null");
+          } catch {
+            return null;
+          }
+        };
+        const all = () => {
+          const list = read(PENDING_KEY);
+          return Array.isArray(list) ? list : [];
+        };
+        const options = read(OPTIONS_KEY);
+        let type = "EXPENSE";
+        let removing = null;
+
+        const reload = () => location.reload();
+        $("retry").addEventListener("click", reload);
+        // Con algo a medio escribir no se recarga solo.
+        window.addEventListener("online", () => {
+          if (!$("amount").value && !$("description").value) reload();
+          else $("retry").textContent = "Volvió el internet: abrir Plata";
+        });
+
+        if (!options || !options.userId || !Array.isArray(options.categories)) return;
+
+        const option = (value, text) => new Option(text, value);
+        const group = (label, items, prefix) => {
+          const node = document.createElement("optgroup");
+          node.label = label;
+          for (const item of items) node.append(option(prefix + item.id, item.name));
+          return node;
+        };
+        function fillSelects() {
+          $("category").replaceChildren(
+            option("", "Elegir…"),
+            ...options.categories.filter((item) => item.type === type).map((item) => option(item.id, item.label)),
+          );
+          const payer = [option("", "Elegir…"), option("cash", "Efectivo")];
+          if (options.accounts.length) payer.push(group("Débito / Ahorros", options.accounts, "account:"));
+          if (type === "EXPENSE" && options.cards.length) payer.push(group("Crédito", options.cards, "card:"));
+          $("payer").replaceChildren(...payer);
+          $("payer-label").textContent = type === "INCOME" ? "¿Dónde entró?" : "¿Con qué pagaste?";
+        }
+        function today() {
+          return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date());
+        }
+        function show(message, ok) {
+          const status = $("status");
+          status.textContent = message;
+          status.style.setProperty("--tone", ok ? "var(--accent)" : "var(--danger)");
+          status.hidden = false;
+        }
+        function render() {
+          const mine = all().filter((item) => item.userId === options.userId);
+          $("pending").hidden = mine.length === 0;
+          $("list").replaceChildren(
+            ...mine.map((item) => {
+              const row = document.createElement("li");
+              const text = document.createElement("div");
+              const name = document.createElement("strong");
+              const amount = document.createElement("p");
+              const button = document.createElement("button");
+              name.textContent = item.description;
+              amount.textContent = `${item.type === "INCOME" ? "+" : "−"}$ ${item.amount} · ${item.date.split("-").reverse().join("/")}`;
+              button.type = "button";
+              button.textContent = removing === item.id ? "¿Seguro?" : "Eliminar";
+              button.addEventListener("click", () => {
+                if (removing !== item.id) removing = item.id;
+                else localStorage.setItem(PENDING_KEY, JSON.stringify(all().filter((other) => other.id !== item.id)));
+                render();
+              });
+              text.append(name, amount);
+              row.append(text, button);
+              return row;
+            }),
+          );
+        }
+
+        for (const button of document.querySelectorAll("[data-type]")) {
+          button.addEventListener("click", () => {
+            type = button.dataset.type;
+            for (const other of document.querySelectorAll("[data-type]")) {
+              other.setAttribute("aria-pressed", String(other === button));
+            }
+            fillSelects();
+          });
+        }
+        $("amount").addEventListener("input", (event) => {
+          const digits = event.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 10);
+          event.target.value = digits.replace(/\B(?=(\d{3})+$)/g, ".");
+        });
+        $("form").addEventListener("submit", (event) => {
+          event.preventDefault();
+          const amount = $("amount").value;
+          const minor = Number(amount.replace(/\D/g, ""));
+          const description = $("description").value.trim();
+          const problem =
+            !minor || minor > 2000000000 ? ["amount", "Ingresa un monto válido, mayor a cero."]
+            : description.length < 2 ? ["description", "Escribe una descripción de al menos 2 letras."]
+            : !$("date").value ? ["date", "Elige una fecha."]
+            : !$("category").value ? ["category", "Elige una categoría."]
+            : !$("payer").value ? ["payer", type === "INCOME" ? "Elige dónde entró la plata." : "Elige con qué pagaste."]
+            : null;
+          if (problem) {
+            show(problem[1], false);
+            $(problem[0]).focus();
+            return;
+          }
+          const item = {
+            id: crypto.randomUUID(),
+            userId: options.userId,
+            type,
+            amount,
+            description,
+            date: $("date").value,
+            categoryId: $("category").value,
+            payer: $("payer").value,
+          };
+          try {
+            localStorage.setItem(PENDING_KEY, JSON.stringify([...all(), item]));
+          } catch {
+            show("No hay espacio en este dispositivo para guardarlo.", false);
+            return;
+          }
+          $("amount").value = "";
+          $("description").value = "";
+          fillSelects();
+          show("Guardado. Se envía cuando vuelva el internet.", true);
+          removing = null;
+          render();
+          if (navigator.onLine) $("retry").textContent = "Abrir Plata";
+        });
+
+        $("intro").textContent = "Anota aquí tus gastos e ingresos. Tus saldos se ven cuando vuelva el internet.";
+        $("date").value = today();
+        fillSelects();
+        render();
+        $("form").hidden = false;
+      })();
+    </script>
   </body>
 </html>
