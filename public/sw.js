@@ -135,6 +135,8 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(data.title || "Plata", {
       body: data.body || "",
       tag: data.tag,
+      // Al reemplazar uno anterior también suena.
+      renotify: Boolean(data.tag),
       icon: "/icons/icon-192.png",
       lang: "es",
       data: { url: data.url || "/" },

@@ -42,7 +42,7 @@ export async function savePushSubscription(input: unknown, welcome: boolean): Pr
   if (welcome) {
     const delivered = await sendPush([row], {
       title: "Avisos activados",
-      body: "Te escribiremos cuando toque pagar una tarjeta o se agote un presupuesto.",
+      body: "Te recordaremos anotar tus gastos, pagar tus tarjetas y cuidar tus presupuestos.",
       url: "/",
       tag: "bienvenida",
     });

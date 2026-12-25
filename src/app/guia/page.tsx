@@ -213,7 +213,7 @@ const TOPICS: Array<{
       },
       {
         q: "¿Cómo recibo avisos en el celular?",
-        a: "En «Más» (o en el menú lateral), toca «Activar avisos». Llegan en la mañana: tres días antes de pagar una tarjeta y el mismo día, y cuando un presupuesto llega al 80 % o se pasa. En iPhone, primero agrega Plata a la pantalla de inicio.",
+        a: "En «Más» (o en el menú lateral), toca «Activar avisos». En la mañana y en la tarde te recuerdan registrar tus movimientos, y en la noche solo si ese día no anotaste nada. En la mañana también avisan tres días antes de pagar una tarjeta y el mismo día, y cuando un presupuesto llega al 80 % o se pasa. En iPhone, primero agrega Plata a la pantalla de inicio.",
       },
       {
         q: "¿Cómo cambio entre modo claro y oscuro?",

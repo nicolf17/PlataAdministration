@@ -57,6 +57,8 @@ type Target = { id: string; endpoint: string; p256dh: string; auth: string };
 export async function sendPush(
   targets: Target[],
   payload: { title: string; body: string; url: string; tag: string },
+  /** Segundos que se guarda si el celular está sin conexión. */
+  ttl = 12 * 60 * 60,
 ): Promise<number> {
   const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
   const results = await Promise.all(
@@ -70,7 +72,7 @@ export async function sendPush(
               subject: host ? `https://${host}` : "mailto:avisos@example.com",
               ...vapidKeys(),
             },
-            TTL: 12 * 60 * 60,
+            TTL: ttl,
             timeout: 10_000,
           },
         );

@@ -14,6 +14,7 @@ import { buildInsights, netWorthEffect, type InsightTx } from "../src/lib/insigh
 import { formatAmountInput, formatMoney, parseAmountToMinor, toMajor } from "../src/lib/money";
 import { buildNotices } from "../src/lib/notices";
 import { buildRecommendations } from "../src/lib/recommendations";
+import { buildReminder, momentAt } from "../src/lib/reminders";
 import { dateInMonth, nextDueDate } from "../src/lib/recurring";
 import { matchesSearch } from "../src/lib/search";
 import { detectCategory, matchRule, normalizeText } from "../src/lib/rules";
@@ -226,4 +227,17 @@ test("la IP sale solo de la cabecera de la plataforma", () => {
   } finally {
     delete process.env.VERCEL;
   }
+});
+
+test("los recordatorios salen a las horas programadas en vercel.json", () => {
+  const { crons } = JSON.parse(readFileSync("vercel.json", "utf8")) as { crons: Array<{ schedule: string }> };
+  const at = (hour: number, minute: number) => momentAt(new Date(Date.UTC(2026, 11, 25, hour, minute)));
+  const moments = crons.map(({ schedule }) => {
+    const hour = Number(schedule.split(" ")[1]);
+    assert.equal(at(hour, 0), at(hour, 59));
+    return at(hour, 0);
+  });
+  assert.deepEqual(moments, ["morning", "afternoon", "night"]);
+  assert.equal(at(8, 0), null);
+  assert.equal(buildReminder("night", "2026-12-25").key, "reminder:2026-12-25:night");
 });
