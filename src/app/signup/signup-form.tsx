@@ -10,7 +10,6 @@ import { type ActionState } from "@/lib/action-utils";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { PasswordInput } from "@/components/password-input";
 import { useFormAction } from "@/components/use-form-action";
-import { Toast } from "@/components/toast";
 
 type Step = "signup" | "verify" | "resend";
 
@@ -32,8 +31,6 @@ export function SignupForm() {
   // Qué formulario se envió último: define de dónde sale la alerta, así un
   // mensaje viejo no tapa al nuevo.
   const [lastAction, setLastAction] = useState<Step>("signup");
-  // Cambia en cada envío: la alerta repite la animación aunque el mensaje se repita.
-  const [attempt, setAttempt] = useState(0);
   const router = useRouter();
   // Next conserva la pantalla al navegar: al salir, la alerta vieja se descarta.
   const [stale, setStale] = useState(false);
@@ -46,7 +43,7 @@ export function SignupForm() {
     signupState?.step === "verify" ||
     resendState?.step === "verify";
 
-  // Al confirmar el código: mostramos la alerta arriba y recién después navegamos.
+  // Al confirmar el código: mostramos el aviso y recién después navegamos.
   useEffect(() => {
     if (verifyState?.ok) {
       const t = setTimeout(() => router.push("/"), 1800);
@@ -59,25 +56,17 @@ export function SignupForm() {
 
   const pending = signupPending || verifyPending || resendPending;
   const current = stale || pending ? null : activeState;
-  // Los errores van junto al botón; arriba, solo lo que salió bien.
-  const toast = current?.ok ? current.message : null;
-  const error = current?.ok ? null : <FormStatus state={current} />;
+  const status = <FormStatus state={current} />;
 
   const devCode = activeState?.devCode ?? null;
 
   function handleSubmit(step: Step) {
     setStale(false);
     setLastAction(step);
-    setAttempt((n) => n + 1);
   }
 
   return (
     <div className="mx-auto w-full max-w-md pt-10">
-      <Toast
-        key={`${attempt}:${toast ?? "none"}`}
-        message={toast}
-      />
-
       {!showVerify ? (
         <>
           <h1 className="text-xl font-semibold tracking-tight">Crear cuenta</h1>
@@ -116,7 +105,7 @@ export function SignupForm() {
               <p className="mt-1 text-xs text-muted">Mínimo {MIN_PASSWORD_LENGTH} caracteres.</p>
             </div>
 
-            {error}
+            {status}
             <button type="submit" className="btn btn-primary w-full" disabled={signupPending}>
               {signupPending ? "Enviando código…" : "Crear cuenta"}
             </button>
@@ -156,7 +145,7 @@ export function SignupForm() {
               />
             </div>
 
-            {error}
+            {status}
             <button type="submit" className="btn btn-primary w-full" disabled={verifyPending}>
               {verifyPending ? "Confirmando…" : "Confirmar cuenta"}
             </button>

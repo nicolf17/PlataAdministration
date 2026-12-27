@@ -3,30 +3,23 @@
 import { useEffect, useState } from "react";
 
 import { undoTransaction } from "@/app/actions/transactions";
-import { Toast, type ToastTone } from "@/components/toast";
+import { Toast } from "@/components/toast";
+import { listenNotices, notify, type Notice } from "@/lib/notify";
 import type { Undo } from "@/lib/undo";
 
-const NOTICE_EVENT = "plata:aviso";
-
-type Notice = { message: string; tone?: ToastTone; undo?: Undo | null };
-
-/** Muestra un aviso arriba, desde cualquier parte. Con `undo` ofrece «Deshacer». */
-export function notify(notice: Notice) {
-  window.dispatchEvent(new CustomEvent<Notice>(NOTICE_EVENT, { detail: notice }));
-}
+export { notify };
 
 /** Vive en el Shell: el aviso sobrevive al cierre de la pantalla que lo pidió. */
 export function NoticeHost() {
   const [current, setCurrent] = useState<(Notice & { key: number }) | null>(null);
 
-  useEffect(() => {
-    let key = 0;
-    const show = (event: Event) => {
-      setCurrent({ ...(event as CustomEvent<Notice>).detail, key: ++key });
-    };
-    window.addEventListener(NOTICE_EVENT, show);
-    return () => window.removeEventListener(NOTICE_EVENT, show);
-  }, []);
+  useEffect(
+    () =>
+      listenNotices((notice) =>
+        setCurrent((previous) => ({ ...notice, key: (previous?.key ?? 0) + 1 })),
+      ),
+    [],
+  );
 
   if (!current) return null;
   const { undo } = current;
@@ -45,9 +38,25 @@ export function NoticeHost() {
       key={current.key}
       message={current.message}
       tone={current.tone}
-      duration={undo ? 7000 : undefined}
       action={undo ? { label: "Deshacer", onClick: () => void runUndo(undo) } : undefined}
       onClose={() => setCurrent(null)}
     />
   );
+}
+
+const announced = new Set<string>();
+
+/**
+ * Aviso que llega con la pantalla (?ingreso=1, ?salida=1). `id` cambia en cada
+ * carga: al volver atrás a una pantalla guardada no se repite. Tampoco al
+ * recargar, porque la dirección queda limpia.
+ */
+export function Announce({ id, message }: { id: string; message: string }) {
+  useEffect(() => {
+    if (announced.has(id)) return;
+    announced.add(id);
+    notify({ message });
+    window.history.replaceState(null, "", window.location.pathname);
+  }, [id, message]);
+  return null;
 }

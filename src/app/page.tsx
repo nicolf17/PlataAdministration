@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import Link from "@/components/link";
 import { connection } from "next/server";
 
@@ -14,12 +16,12 @@ import { BalanceTrend } from "@/components/balance-trend";
 import { CategoryIcon } from "@/components/category-icon";
 import { MonthComparison } from "@/components/month-comparison";
 import { MonthPicker } from "@/components/month-picker";
+import { Announce } from "@/components/notice";
 import { PageHeader } from "@/components/page-header";
 import { ProgressBar } from "@/components/progress-bar";
 import { RecommendationsPanel } from "@/components/recommendation-card";
 import { SpendingCalendar } from "@/components/spending-calendar";
 import { StatCard } from "@/components/stat-card";
-import { Toast } from "@/components/toast";
 import { RecentList } from "@/components/transaction-list";
 import { currentMonthKey, isValidMonthKey, monthLabel, monthRange } from "@/lib/dates";
 import { ACCOUNT_TYPE_LABEL } from "@/lib/labels";
@@ -48,7 +50,7 @@ export default async function DashboardPage({
     <>
       {/* La action de login redirige con ?ingreso=1: la bienvenida se muestra
           acá, ya en el panel, en vez de retener a la persona en el login. */}
-      {params.ingreso === "1" ? <Toast message="Sesión iniciada." /> : null}
+      {params.ingreso === "1" ? <Announce id={randomUUID()} message="Sesión iniciada." /> : null}
 
       <PageHeader
         title="Panel"

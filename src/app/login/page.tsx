@@ -1,5 +1,9 @@
-import { redirect } from "next/navigation";
+import { randomUUID } from "node:crypto";
 
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+
+import { Announce } from "@/components/notice";
 import { getSessionUser } from "@/lib/auth";
 import { LoginForm } from "./login-form";
 
@@ -13,6 +17,7 @@ export default async function LoginPage({
   searchParams: Promise<{ salida?: string; registroExitoso?: string }>;
 }) {
   const params = await searchParams;
+  await connection();
   const accountDeleted = params.salida === "cuenta";
   const loggedOut = params.salida === "1" || accountDeleted;
 
@@ -29,8 +34,18 @@ export default async function LoginPage({
     }
   }
 
-  // Mostrar mensaje de registro exitoso si viene del parámetro
-  const registroExitoso = params.registroExitoso === "true";
+  const message = accountDeleted
+    ? "Tu cuenta y tus datos se eliminaron."
+    : loggedOut
+      ? "Sesión cerrada."
+      : params.registroExitoso === "true"
+        ? "¡Registro exitoso! Ya puedes iniciar sesión."
+        : null;
 
-  return <LoginForm loggedOut={loggedOut} accountDeleted={accountDeleted} registroExitoso={registroExitoso} />;
+  return (
+    <>
+      {message ? <Announce id={randomUUID()} message={message} /> : null}
+      <LoginForm />
+    </>
+  );
 }

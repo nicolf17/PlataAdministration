@@ -26,6 +26,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
   if (!user?.onboardingCompleted) {
     return (
       <main className="auth-bg relative flex min-h-dvh w-full flex-col overflow-hidden">
+        <NoticeHost />
         {user ? null : <ForgetOffline />}
         {/* Fondo animado: orbes que flotan y una grilla en perspectiva. Puro CSS,
             sin blur sobre el contenido ni imágenes que cargar. */}

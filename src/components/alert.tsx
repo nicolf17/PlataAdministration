@@ -1,7 +1,10 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, type ReactNode } from "react";
 
 import { IconAlert, IconCheck } from "@/components/icons";
 import { type ActionState } from "@/lib/action-utils";
+import { notify } from "@/lib/notify";
 
 export type AlertTone = "success" | "error";
 
@@ -44,11 +47,20 @@ export function Alert({
   );
 }
 
-/** Resultado de un formulario. */
+const announced = new WeakSet<object>();
+
+/** Resultado de un formulario: el error queda junto al botón y lo que salió bien, al centro. */
 export function FormStatus({ state, className }: { state: ActionState; className?: string }) {
-  if (!state) return null;
+  useEffect(() => {
+    // Una sola vez, aunque el formulario se vuelva a montar.
+    if (!state?.ok || announced.has(state)) return;
+    announced.add(state);
+    notify({ message: state.message });
+  }, [state]);
+
+  if (!state || state.ok) return null;
   return (
-    <Alert key={state.message} tone={state.ok ? "success" : "error"} className={className}>
+    <Alert key={state.message} tone="error" className={className}>
       {state.message}
     </Alert>
   );

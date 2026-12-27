@@ -422,43 +422,112 @@
   animation: alert-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Toast: entra desde arriba hacia abajo y sale de vuelta hacia arriba. */
-@keyframes toast-in {
+/* Aviso al centro (toast.tsx): el recuadro rebota al entrar, el círculo y el
+   chulo se dibujan, un halo se abre y el texto sube. */
+@keyframes notice-fade {
   from {
     opacity: 0;
-    transform: translateY(-130%) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 
-@keyframes toast-out {
-  from {
+@keyframes notice-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.8);
+  }
+  60% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(-3px) scale(1.03);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes notice-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes notice-halo {
+  from {
+    opacity: 0.35;
+    transform: scale(0.9);
   }
   to {
     opacity: 0;
-    transform: translateY(-110%) scale(0.97);
+    transform: scale(1.9);
   }
 }
 
-.animate-toast-in {
-  animation: toast-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+@keyframes notice-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
-.animate-toast-out {
-  animation: toast-out 240ms ease-in both;
+@keyframes notice-time {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.notice-entering {
+  animation: notice-fade 180ms ease-out both;
+}
+
+.notice-entering .notice-card {
+  animation: notice-pop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.notice-leaving {
+  opacity: 0;
+  transition: opacity 180ms ease-in;
+}
+
+.notice-leaving .notice-card {
+  transform: scale(0.94);
+  transition: transform 180ms ease-in;
+}
+
+.notice-draw {
+  stroke-dasharray: 1;
+  animation: notice-draw 480ms 120ms ease-out both;
+}
+
+.notice-draw-mark {
+  animation-duration: 280ms;
+  animation-delay: 460ms;
+}
+
+.notice-halo {
+  opacity: 0;
+  animation: notice-halo 800ms 480ms ease-out;
+}
+
+.notice-text {
+  animation: notice-rise 320ms 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.notice-time {
+  animation: notice-time linear both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-alert-in,
-  .animate-toast-in,
-  .animate-toast-out,
+  .notice-entering,
+  .notice-entering .notice-card,
+  .notice-draw,
+  .notice-halo,
+  .notice-text,
   .animate-dialog-in,
   .animate-sheet-in {
+    animation-delay: 0s;
     animation-duration: 1ms;
   }
 }
@@ -601,17 +670,7 @@
 
 /* Nota: se dejó de respetar prefers-reduced-motion para el fondo del login
    (orbs/partículas/grilla), porque el usuario pidió ver el fondo animado.
-   El resto de animaciones globales (toasts) siguen respeta la preferencia. */
-@media (prefers-reduced-motion: reduce) {
-  .animate-alert-in,
-  .animate-toast-in,
-  .animate-toast-out,
-  .animate-dialog-in,
-  .animate-sheet-in {
-    animation-duration: 1ms;
-  }
-}
-
+   El resto de animaciones globales (avisos) siguen respeta la preferencia. */
 /* prefers-reduced-motion ya no anula el fondo animado del login (se quitó el override). */
 
 /* Edge dibuja su propio ojo en las contraseñas; usamos solo el nuestro. */
