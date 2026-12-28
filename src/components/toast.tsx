@@ -12,7 +12,7 @@ function readingTime(message: string, tone: NoticeTone): number {
 }
 
 /**
- * Aviso al centro de la pantalla. Se va solo o al tocar en cualquier parte. No
+ * Aviso al centro de la pantalla. Se va solo, con la X o al tocar en cualquier parte. No
  * es un <dialog>: así no le quita el foco a lo que se está escribiendo.
  */
 export function Toast({
@@ -71,6 +71,25 @@ export function Toast({
           error ? "border-danger/35" : "border-accent/35"
         }`}
       >
+        {/* El toque sube hasta el fondo, que es el que cierra. */}
+        <button
+          type="button"
+          aria-label="Cerrar aviso"
+          className="absolute right-1.5 top-1.5 z-10 grid size-11 place-items-center rounded-full text-muted hover:text-foreground"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            aria-hidden
+            className="size-5"
+          >
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+
         <span
           aria-hidden
           className={`relative grid size-16 place-items-center ${error ? "text-danger" : "text-accent"}`}
@@ -113,7 +132,7 @@ export function Toast({
                 event.stopPropagation();
                 action.onClick();
               }}
-              className="btn btn-soft notice-text mt-4 w-full"
+              className="btn notice-text mt-4 w-full border-danger/40 bg-danger/15 text-danger hover:border-danger/60 hover:bg-danger/25"
             >
               {action.label}
             </button>
