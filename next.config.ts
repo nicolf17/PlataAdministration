@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   poweredByHeader: false,
+  // Con esto la app abierta sabe si se publicó otra versión (app-update.tsx).
+  env: { PLATA_VERSION: process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.PLATA_VERSION ?? "" },
   cacheComponents: true,
   partialPrefetching: true,
   // better-sqlite3 es un módulo nativo: debe cargarse desde node_modules.

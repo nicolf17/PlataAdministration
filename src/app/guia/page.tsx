@@ -200,6 +200,10 @@ const TOPICS: Array<{
         a: "En la pantalla de ingreso toca «¿Olvidaste tu contraseña?». Te llega un código al correo para poner una nueva.",
       },
       {
+        q: "¿Cómo se actualiza la app?",
+        a: "Sola: al volver a ella con internet carga la última versión. No hace falta borrarla ni reinstalarla.",
+      },
+      {
         q: "¿Puedo usarla sin internet?",
         a: "Puedes anotar gastos e ingresos: quedan en tu dispositivo y se envían solos cuando vuelve la conexión y abres Plata. Para ver saldos y movimientos sí necesitas internet.",
       },

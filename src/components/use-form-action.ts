@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import type { ActionState } from "@/lib/action-utils";
+import { MAINTENANCE_MESSAGE } from "@/lib/app-status";
 import { TOO_FAST_MESSAGE } from "@/lib/rate-limit";
 
 /**
@@ -29,8 +30,8 @@ export function useFormAction(
       if (result?.ok) onSuccess?.(result, formData);
       return result;
     } catch (error) {
-      if (error instanceof Error && error.message === TOO_FAST_MESSAGE) {
-        return { ok: false, message: TOO_FAST_MESSAGE };
+      if (error instanceof Error && [TOO_FAST_MESSAGE, MAINTENANCE_MESSAGE].includes(error.message)) {
+        return { ok: false, message: error.message };
       }
       // Lo demás (redirecciones, versión vieja de la app) lo maneja Next.
       if (!(error instanceof TypeError)) throw error;

@@ -8,6 +8,8 @@ const PRECACHE = [
 ];
 
 self.addEventListener("install", (event) => {
+  // Que la versión nueva no espere a que se cierren todas las ventanas.
+  self.skipWaiting();
   event.waitUntil(
     caches
       .open(CACHE)

@@ -1,0 +1,5 @@
+-- CreateTable
+CREATE TABLE "Maintenance" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "startedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

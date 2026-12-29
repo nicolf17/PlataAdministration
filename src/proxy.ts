@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { APP_VERSION, MAINTENANCE_MESSAGE, STATUS_PATH, type AppStatus } from "@/lib/app-status";
+import { MAINTENANCE_HTML } from "@/lib/maintenance-page";
 import { TOO_FAST_MESSAGE, consume } from "@/lib/rate-limit";
 import { ipFrom } from "@/lib/request-ip";
 import {
@@ -11,6 +13,24 @@ import {
 } from "@/lib/session-token";
 
 const PUBLIC_PATHS = ["/login", "/signup", "/recuperar", "/api/health", "/manifest.webmanifest", "/sw.js", "/offline.html"];
+
+/** En mantenimiento para todos menos para quien administra. */
+async function closedFor(sid: string | undefined): Promise<boolean> {
+  // Se carga acá adentro: si la base no se puede abrir, la app sigue en pie.
+  const { inMaintenance, isOwnerSession } = await import("@/lib/maintenance");
+  return (await inMaintenance()) && !(sid && (await isOwnerSession(sid)));
+}
+
+function maintenanceResponse(request: NextRequest) {
+  const headers = { "Cache-Control": "no-store", "Retry-After": "120" };
+  // A una acción o a la descarga se le contesta con texto; a lo demás, con la pantalla.
+  return request.headers.has("next-action") || request.nextUrl.pathname.startsWith("/api/")
+    ? new NextResponse(MAINTENANCE_MESSAGE, { status: 503, headers: { ...headers, "Content-Type": "text/plain" } })
+    : new NextResponse(MAINTENANCE_HTML, {
+        status: 503,
+        headers: { ...headers, "Content-Type": "text/html; charset=utf-8" },
+      });
+}
 
 export async function proxy(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
@@ -30,6 +50,28 @@ export async function proxy(request: NextRequest) {
       headers: { "Content-Type": "text/plain", "Retry-After": "60" },
     });
   }
+
+  if (pathname === STATUS_PATH) {
+    try {
+      const status: AppStatus = { v: APP_VERSION, m: await closedFor(session?.sid) };
+      return NextResponse.json(status, { headers: { "Cache-Control": "no-store" } });
+    } catch (error) {
+      console.error("[plata] no se pudo leer el estado:", error);
+      return new NextResponse(null, { status: 503 });
+    }
+  }
+
+  // Quien administra puede tener la sesión cerrada: esa entrada queda abierta.
+  if (pathname !== "/login" || !request.nextUrl.searchParams.has("admin")) {
+    // Si no se puede leer, se sigue: un fallo acá no debe cerrar la app.
+    const closed = await closedFor(session?.sid).catch((error) => {
+      console.error("[plata] no se pudo leer el mantenimiento:", error);
+      return false;
+    });
+    if (closed) return maintenanceResponse(request);
+  }
+  // La descarga revisa la sesión por su cuenta.
+  if (pathname.startsWith("/api/")) return NextResponse.next();
 
   const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
@@ -64,6 +106,8 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)",
+    "/api/estado",
+    "/api/export",
     // Una acción se puede enviar a cualquier dirección: que ninguna se salte el freno.
     { source: "/:path*", has: [{ type: "header", key: "next-action" }] },
   ],

@@ -326,3 +326,9 @@ model RateLimit {
 
   @@index([resetAt])
 }
+
+// Si existe la fila "on", la app está en mantenimiento. Ver src/lib/maintenance.ts.
+model Maintenance {
+  id        String   @id
+  startedAt DateTime @default(now())
+}

@@ -12,10 +12,24 @@ import { NotificationToggle, PushSync } from "@/components/notification-toggle";
 import { ForgetOffline, PendingMovements } from "@/components/pending-movements";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
+import { inMaintenance, isOwner } from "@/lib/maintenance";
 import { getTransactionFormData } from "@/lib/queries";
 
 async function NewMovement({ userId }: { userId: string }) {
   return <NewMovementDialog userId={userId} {...await getTransactionFormData()} />;
+}
+
+/** Para que quien administra no lo deje encendido sin darse cuenta. */
+async function MaintenanceNote() {
+  if (!(await inMaintenance())) return null;
+  return (
+    <Link
+      href="/seguridad"
+      className="mb-4 flex min-h-11 items-center rounded-xl border border-warning/50 bg-warning/10 px-4 py-2.5 text-[13px] font-semibold text-warning"
+    >
+      Mantenimiento activo: solo tú puedes entrar. Toca para terminarlo.
+    </Link>
+  );
 }
 
 export async function Shell({ children }: { children: React.ReactNode }) {
@@ -135,6 +149,11 @@ export async function Shell({ children }: { children: React.ReactNode }) {
 
       <MainScroll>
         <div className="mx-auto w-full max-w-6xl px-3 pt-3 sm:px-4 sm:pt-5 md:px-8 md:pt-10">
+          {isOwner(user.email) ? (
+            <Suspense fallback={null}>
+              <MaintenanceNote />
+            </Suspense>
+          ) : null}
           <PendingMovements userId={user.id} />
           {children}
           <p className="pb-1 pt-10 text-xs tracking-wide text-muted/70 md:hidden">
