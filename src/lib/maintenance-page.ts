@@ -25,7 +25,6 @@ main{margin:auto;width:100%;max-width:24rem;padding:32px 24px 24px;text-align:ce
 h1{margin:0 0 8px;font-size:20px;letter-spacing:-.02em}
 p{margin:0;color:var(--muted)}
 button{width:100%;min-height:46px;margin-top:22px;border:1px solid var(--line);border-radius:13px;background:none;color:var(--text);font:inherit;font-weight:600;cursor:pointer}
-a{display:inline-block;margin-top:8px;padding:12px;color:var(--muted);font-size:12px}
 @keyframes in{from{opacity:0;transform:scale(.94)}}
 @keyframes turn{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){main,.icon svg{animation:none}}
@@ -37,7 +36,6 @@ a{display:inline-block;margin-top:8px;padding:12px;color:var(--muted);font-size:
 <h1>Estamos en mantenimiento</h1>
 <p>Estamos mejorando Plata y volvemos pronto. Tus datos están guardados y esta pantalla se quita sola.</p>
 <button type="button" onclick="location.reload()">Volver a intentar</button>
-<a href="/login?admin=1">Soy quien administra</a>
 </main>
 <script>
 (function(){

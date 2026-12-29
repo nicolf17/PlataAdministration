@@ -61,7 +61,8 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  // Quien administra puede tener la sesión cerrada: esa entrada queda abierta.
+  // Quien administra puede tener la sesión cerrada: entra por /login?admin=1, que
+  // no se enlaza en ninguna pantalla.
   if (pathname !== "/login" || !request.nextUrl.searchParams.has("admin")) {
     // Si no se puede leer, se sigue: un fallo acá no debe cerrar la app.
     const closed = await closedFor(session?.sid).catch((error) => {
