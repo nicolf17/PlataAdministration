@@ -202,6 +202,29 @@ export async function payCreditCard(
   };
 }
 
+/** Retiro en cajero: una transferencia sin destino es plata que pasó al efectivo. */
+export async function withdrawCash(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const amountMinor = parseAmountToMinor(str(formData, "amount"));
+  if (!amountMinor) return { ok: false, message: "Ingresa un monto mayor a cero." };
+
+  const date = parseInputDate(str(formData, "date"));
+  if (Number.isNaN(date.getTime())) return { ok: false, message: "La fecha no es válida." };
+
+  const userId = await requireUserId();
+  const account = await prisma.account.findFirst({
+    where: { id: str(formData, "accountId"), userId, archived: false, type: { not: "CASH" } },
+    select: { id: true },
+  });
+  if (!account) return { ok: false, message: "Elige de qué cuenta retiraste." };
+
+  const created = await prisma.transaction.create({
+    select: { id: true },
+    data: { userId, type: "TRANSFER", amountMinor, date, description: "Retiro de efectivo", accountId: account.id },
+  });
+  await refreshAll();
+  return { ok: true, message: "Retiro registrado.", undo: { remove: created.id } };
+}
+
 export async function updateCreditCard(
   _prev: ActionState,
   formData: FormData,

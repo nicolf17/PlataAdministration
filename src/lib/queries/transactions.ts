@@ -17,6 +17,7 @@ function paidWith(method = ""): Prisma.TransactionWhereInput {
     OR: [
       { accountId: null, creditCardId: null },
       { accountId: null, type: "TRANSFER" },
+      { type: "TRANSFER", transferAccountId: null, creditCardId: null },
       { account: { type: "CASH" } },
       { transferAccount: { type: "CASH" } },
     ],
@@ -114,7 +115,7 @@ export async function getTransactionById(id: string) {
           ? `card:${tx.creditCardId}`
           : tx.transferAccountId
             ? `account:${tx.transferAccountId}`
-            : ""
+            : "cash"
         : "",
   };
 }

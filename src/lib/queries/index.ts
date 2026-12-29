@@ -6,3 +6,4 @@ export * from "./transactions";
 export * from "./pages";
 export * from "./insights";
 export * from "./goals";
+export * from "./first-steps";

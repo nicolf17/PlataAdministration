@@ -117,6 +117,7 @@ export function SignupForm() {
           <p className="mt-1 text-sm text-muted">
             Mandamos un código de 6 dígitos a{" "}
             <span className="font-medium text-foreground">{email}</span>. Vence en 10 minutos.
+            Si no lo ves, revisa el correo no deseado (spam).
           </p>
 
           <form

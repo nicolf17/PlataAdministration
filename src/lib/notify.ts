@@ -1,7 +1,7 @@
 import type { Undo } from "@/lib/undo";
 
 export type NoticeTone = "success" | "error";
-export type Notice = { message: string; tone?: NoticeTone; undo?: Undo | null };
+export type Notice = { message: string; tone?: NoticeTone; undo?: Undo | null; /** Corre cuando el aviso se va, salvo si se deshizo. */ then?: () => void };
 
 let listener: ((notice: Notice) => void) | null = null;
 let waiting: Notice | null = null;

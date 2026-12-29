@@ -11,11 +11,14 @@ export function PayCardForm({
   accounts,
   cashMinor,
   today,
+  requested,
 }: {
   card: { id: string; name: string; debtMinor: number };
   accounts: Array<{ id: string; name: string; balanceMinor: number }>;
   cashMinor: number;
   today: string;
+  /** Se llegó con ?pagar=…: sale abierto. */
+  requested: boolean;
 }) {
   const { state, pending, formRef, formProps } = useFormAction(payCreditCard);
   const status = <FormStatus state={state} className="mt-3" />;
@@ -23,7 +26,7 @@ export function PayCardForm({
   if (card.debtMinor === 0) return status;
 
   return (
-    <details className="group mt-3">
+    <details className="group mt-3" open={requested || undefined}>
       <summary className="btn btn-soft w-full list-none">
         <span className="group-open:hidden">Pagar tarjeta</span>
         <span className="hidden group-open:inline">Cerrar</span>

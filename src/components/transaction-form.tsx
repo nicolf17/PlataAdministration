@@ -10,6 +10,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import type { MovementDraft } from "@/components/new-movement-button";
 import { notify } from "@/components/notice";
 import { FormHeader } from "@/components/form-dialog";
+import { offerPush } from "@/components/push-offer";
 import { PayerOptions } from "@/components/payer-options";
 import { useFormAction } from "@/components/use-form-action";
 import { IconCopy, IconPlus } from "@/components/icons";
@@ -17,6 +18,7 @@ import { todayKey } from "@/lib/dates";
 import { categoryEmoji } from "@/lib/category-emoji";
 import type { ActionState } from "@/lib/action-utils";
 import { queueMovement, removePending } from "@/lib/offline";
+import { detectMoneyMove } from "@/lib/money-moves";
 import { detectCategory } from "@/lib/rules";
 
 type AccountOption = { id: string; name: string };
@@ -109,7 +111,7 @@ export function TransactionForm({
       onSavedAndNew({ type, date: String(sent.get("date")) }, saved.message);
       return;
     }
-    notify(saved);
+    notify(editing || !navigator.onLine ? saved : { ...saved, then: offerPush });
     onSaved();
   });
   const initial = editing ?? draft;
@@ -137,6 +139,7 @@ export function TransactionForm({
     type === "TRANSFER" || manualCategory
       ? { category: null, missing: null }
       : detectCategory(description, type, visibleCategories, rules);
+  const move = type === "EXPENSE" ? detectMoneyMove(description, cards, accounts.length) : null;
   const categoryId = manualCategory ?? detected.category?.id ?? "";
 
   return (
@@ -207,6 +210,26 @@ export function TransactionForm({
           className="input"
           required
         />
+        {move ? (
+          <div className="mt-2 rounded-xl border border-warning/40 bg-warning/10 px-3.5 py-2.5 text-[13px] leading-relaxed text-warning">
+            {move.kind === "card"
+              ? "¿Es el pago de tu tarjeta? Si ya anotaste las compras, como gasto se contarían dos veces."
+              : "¿Sacaste plata del cajero? No es un gasto: sigue siendo tuya, ahora en efectivo."}
+            <Link
+              href={
+                move.kind === "cash"
+                  ? "/cuentas?retiro=1"
+                  : move.cardId
+                    ? `/cuentas?pagar=${move.cardId}#tarjeta-${move.cardId}`
+                    : "/cuentas#credito"
+              }
+              onClick={onClose}
+              className="flex min-h-11 items-center font-semibold underline"
+            >
+              {move.kind === "card" ? "Ir a «Pagar tarjeta»" : "Usar «Retiré efectivo»"}
+            </Link>
+          </div>
+        ) : null}
       </div>
 
       {/* En el celular van uno debajo del otro: el input de fecha nativo de
@@ -294,6 +317,7 @@ export function TransactionForm({
             required
           >
             <option value="">Elegir…</option>
+            <option value="cash">Efectivo</option>
             <optgroup label="Débito / Ahorros">
               {accounts.map((account) => (
                 <option key={account.id} value={`account:${account.id}`}>
@@ -365,7 +389,7 @@ export function TransactionForm({
             : type === "EXPENSE"
               ? "Efectivo se acumula aparte (sin tope). Con tarjeta queda como deuda."
               : type === "TRANSFER"
-                ? "Entre tus cuentas no es gasto. Hacia una tarjeta, es pago de deuda."
+                ? "Entre tus cuentas o al efectivo no es gasto. Hacia una tarjeta, es pago de deuda."
                 : "Suma al saldo de la cuenta o del efectivo."}
         </p>
 

@@ -9,6 +9,7 @@ import { ErrorDiagnostics } from "@/components/error-diagnostics";
 import { PwaRegister } from "@/components/pwa-register";
 import { Shell } from "@/components/shell";
 
+import { INSTALL_SCRIPT } from "@/lib/install";
 import { THEME_BAR, THEME_SCRIPT } from "@/lib/theme";
 
 import "./globals.css";
@@ -72,7 +73,7 @@ export default function RootLayout({
       }
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + ";" + INSTALL_SCRIPT }} />
       </head>
       <body className="min-h-full">
         <ErrorDiagnostics />

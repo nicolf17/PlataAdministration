@@ -44,7 +44,8 @@ export function netWorthEffect(tx: InsightTx): number {
     // Sin cuenta de origen, la plata salió del efectivo.
     const out = tx.account?.archived ? 0 : amount;
     const target = tx.transferAccount ?? tx.creditCard;
-    return (target && !target.archived ? amount : 0) - out;
+    // Sin destino es un retiro en cajero: pasó al efectivo.
+    return (target?.archived ? 0 : amount) - out;
   }
   if ((tx.creditCard ?? tx.account)?.archived) return 0;
   return tx.type === "INCOME" ? amount : -amount;

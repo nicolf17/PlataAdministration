@@ -98,6 +98,10 @@ const TOPICS: Array<{
         a: "En Métodos, dentro de la tarjeta, usa «Pagar tarjeta». Baja la deuda y la cuenta de donde salió la plata. No cuenta como gasto: la compra ya se registró.",
       },
       {
+        q: "¿Cómo anoto que saqué plata del cajero?",
+        a: "En Métodos, en la tarjeta de Efectivo, usa «Retiré efectivo». Pasa la plata de tu cuenta al efectivo sin contarla como gasto.",
+      },
+      {
         q: "¿Me avisa cuándo pagar la tarjeta?",
         a: "Sí. Si tienes deuda, desde cinco días antes del día de pago aparece un aviso en las recomendaciones del Panel.",
       },
@@ -106,7 +110,7 @@ const TOPICS: Array<{
         a: "Toca el lápiz de la cuenta y escribe el saldo real. Se ajusta sin crear un movimiento.",
       },
       {
-        q: "¿Qué es el patrimonio neto?",
+        q: "¿Qué es «Lo que tienes en total»?",
         a: "Lo que tienes en cuentas y efectivo, menos lo que debes en tarjetas.",
       },
     ],
@@ -178,7 +182,7 @@ const TOPICS: Array<{
     items: [
       {
         q: "¿Cómo leo la tendencia y el calendario?",
-        a: "La línea muestra tu patrimonio día a día. En el calendario, un color más fuerte es un día de más gasto: toca el día para ver sus gastos.",
+        a: "«Cómo va tu plata» muestra lo que tienes en total día a día. En el calendario, un color más fuerte es un día de más gasto: toca el día para ver sus gastos.",
       },
       {
         q: "¿Cómo se compara con el mes anterior?",
@@ -198,6 +202,10 @@ const TOPICS: Array<{
       {
         q: "¿Y si olvido mi contraseña?",
         a: "En la pantalla de ingreso toca «¿Olvidaste tu contraseña?». Te llega un código al correo para poner una nueva.",
+      },
+      {
+        q: "¿Cómo la instalo en el celular?",
+        a: "En «Más» toca «Instalar». En iPhone, desde Safari: Compartir y luego «Agregar a inicio». En Android, desde Chrome: los tres puntos y luego «Instalar app».",
       },
       {
         q: "¿Cómo se actualiza la app?",

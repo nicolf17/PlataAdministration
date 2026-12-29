@@ -74,7 +74,7 @@ export function BalanceTrend({
             preserveAspectRatio="none"
             className="size-full"
             role="img"
-            aria-label={`Patrimonio de ${formatMoney(values[0])} a ${formatMoney(values[values.length - 1])}`}
+            aria-label={`Lo que tienes en total: de ${formatMoney(values[0])} a ${formatMoney(values[values.length - 1])}`}
           >
             {[max, min].map((value, i) => (
               <line

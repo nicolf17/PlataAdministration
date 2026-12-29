@@ -10,6 +10,7 @@ import { NewMovementDialog } from "@/components/new-movement-dialog";
 import { NoticeHost } from "@/components/notice";
 import { NotificationToggle, PushSync } from "@/components/notification-toggle";
 import { ForgetOffline, PendingMovements } from "@/components/pending-movements";
+import { PushOffer } from "@/components/push-offer";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
 import { inMaintenance, isOwner } from "@/lib/maintenance";
@@ -78,6 +79,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
     <div className="app-shell flex h-dvh flex-col max-md:overflow-hidden md:h-auto md:min-h-dvh md:flex-row">
       <NoticeHost />
       <PushSync />
+      <PushOffer />
       <Suspense fallback={null}>
         <NewMovement userId={user.id} />
       </Suspense>

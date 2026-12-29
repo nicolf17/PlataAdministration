@@ -6,7 +6,8 @@ import type { AccountSnapshot, CardSnapshot, MoneySnapshot } from "./types";
  *
  * Regla del efectivo: es nativo. No se crea ni se edita, y no tiene saldo
  * inicial ni tope. Vive en los movimientos que no apuntan a ninguna cuenta ni
- * tarjeta (`accountId`, `transferAccountId` y `creditCardId` en null).
+ * tarjeta (`accountId`, `transferAccountId` y `creditCardId` en null), y en las
+ * transferencias desde una cuenta sin destino: retiros en cajero.
  *
  * Las cuentas viejas de tipo CASH (de versiones anteriores) se siguen leyendo
  * como efectivo para no perder el historial, pero ya no se pueden crear.
@@ -37,8 +38,14 @@ export async function getMoneySnapshot(userId: string): Promise<MoneySnapshot> {
   const cashAccountIds = cashAccounts.map((account) => account.id);
 
   const isCashAccount = (id: string | null) => id !== null && cashAccountIds.includes(id);
+  const isWithdrawal = (row: (typeof rows)[number]) =>
+    row.type === "TRANSFER" &&
+    row.accountId !== null &&
+    row.transferAccountId === null &&
+    row.creditCardId === null;
   const cashRows = rows.filter(
     (row) =>
+      isWithdrawal(row) ||
       isCashAccount(row.accountId) ||
       isCashAccount(row.transferAccountId) ||
       (row.accountId === null &&
@@ -63,9 +70,10 @@ export async function getMoneySnapshot(userId: string): Promise<MoneySnapshot> {
     } else if (row.type === "TRANSFER") {
       // Sin cuenta (pago de tarjeta) o desde una de efectivo legada: sale plata del bolsillo.
       // Hacia una cuenta de efectivo legada: entra plata al bolsillo.
+      if (isWithdrawal(row)) cashIncomeMinor += row.amountMinor;
       if (!row.accountId || cashAccountIds.includes(row.accountId)) {
         cashSpentMinor += row.amountMinor;
-      } else {
+      } else if (!isWithdrawal(row)) {
         cashIncomeMinor += row.amountMinor;
       }
     }

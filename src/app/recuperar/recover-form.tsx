@@ -23,7 +23,7 @@ export function RecoverForm() {
       <p className="mt-1 text-sm text-muted">
         {step === "email"
           ? "Te enviamos un código a tu correo para poner una nueva."
-          : `Escribe el código que llegó a ${email} y tu contraseña nueva. Vence en 10 minutos.`}
+          : `Escribe el código que llegó a ${email} y tu contraseña nueva. Vence en 10 minutos. Si no lo ves, revisa el correo no deseado (spam).`}
       </p>
 
       {step === "email" ? (

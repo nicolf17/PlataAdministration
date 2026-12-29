@@ -13,6 +13,7 @@ import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { EditButton } from "@/components/edit-button";
 import { IconCreditCard, IconWallet } from "@/components/icons";
 import { PageHeader } from "@/components/page-header";
+import { WithdrawButton } from "@/components/withdraw-button";
 import { PayCardForm } from "@/components/pay-card-form";
 import { ProgressBar } from "@/components/progress-bar";
 import { todayKey } from "@/lib/dates";
@@ -22,7 +23,13 @@ import { getAccountsPageData } from "@/lib/queries";
 
 export const instant = false;
 
-export default async function AccountsPage() {
+export default async function AccountsPage({
+  searchParams,
+}: {
+  /** Los usa «Nuevo movimiento» para llevar a pagar una tarjeta o anotar un retiro. */
+  searchParams: Promise<{ pagar?: string; retiro?: string }>;
+}) {
+  const params = await searchParams;
   await connection();
   const { cash, accounts, cards, cashMinor, debtMinor, netWorthMinor } =
     await getAccountsPageData();
@@ -38,7 +45,7 @@ export default async function AccountsPage() {
         <section className="card overflow-hidden xl:col-span-1">
           <div className="border-b border-line/70 p-4">
             <p className="text-xs uppercase tracking-wider text-muted">
-              Patrimonio neto
+              Lo que tienes en total
             </p>
             <p
               className={`mt-1.5 text-[32px] font-semibold tabular-nums tracking-tight ${
@@ -105,6 +112,9 @@ export default async function AccountsPage() {
             Cada movimiento que registras como «Efectivo» cae acá. No se configura
             y no tiene límite.
           </p>
+          {accounts.length > 0 ? (
+            <WithdrawButton accounts={accounts} today={todayKey()} requested={params.retiro === "1"} />
+          ) : null}
         </section>
       </div>
 
@@ -196,7 +206,7 @@ export default async function AccountsPage() {
           )}
         </section>
 
-        <section className="card min-w-0 p-4">
+        <section id="credito" className="card min-w-0 scroll-mt-20 p-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
               <IconCreditCard className="size-4.5 text-muted" />
@@ -298,7 +308,7 @@ export default async function AccountsPage() {
                         action={deleteCreditCard}
                         id={card.id}
                         label={card.name}
-                        description="Se quita la tarjeta y su deuda deja de contar en tu patrimonio. Si tiene movimientos asociados no se puede borrar, así no pierdes el historial."
+                        description="Se quita la tarjeta y su deuda deja de contar en tu total. Si tiene movimientos asociados no se puede borrar, así no pierdes el historial."
                       />
                       </div>
                     </div>
@@ -320,6 +330,7 @@ export default async function AccountsPage() {
                     accounts={accounts}
                     cashMinor={cash.balanceMinor}
                     today={todayKey()}
+                    requested={params.pagar === card.id}
                   />
                 </li>
               ))}

@@ -12,7 +12,7 @@ import type { TransactionRow } from "@/lib/queries";
 
 function meta(row: TransactionRow): string {
   if (row.type === "TRANSFER") {
-    const to = row.transferAccountName ?? row.cardName ?? "—";
+    const to = row.transferAccountName ?? row.cardName ?? "Efectivo";
     return `${row.accountName ?? "—"} → ${to}`;
   }
   const place = row.cardName ?? row.accountName;

@@ -6,14 +6,13 @@ import { connection } from "next/server";
 import {
   IconArrowDown,
   IconArrowUp,
-  IconChevronRight,
   IconFlag,
-  IconInfo,
   IconTarget,
   IconWallet,
 } from "@/components/icons";
 import { BalanceTrend } from "@/components/balance-trend";
 import { CategoryIcon } from "@/components/category-icon";
+import { FirstSteps } from "@/components/first-steps";
 import { MonthComparison } from "@/components/month-comparison";
 import { MonthPicker } from "@/components/month-picker";
 import { Announce } from "@/components/notice";
@@ -25,7 +24,7 @@ import { StatCard } from "@/components/stat-card";
 import { currentMonthKey, isValidMonthKey, monthLabel, monthRange } from "@/lib/dates";
 import { ACCOUNT_TYPE_LABEL } from "@/lib/labels";
 import { formatMoney, formatPercent } from "@/lib/money";
-import { getDashboard, getGoals } from "@/lib/queries";
+import { getDashboard, getFirstSteps, getGoals } from "@/lib/queries";
 
 export const instant = false;
 
@@ -37,7 +36,7 @@ export default async function DashboardPage({
   const params = await searchParams;
   await connection();
   const month = isValidMonthKey(params.mes) ? params.mes : currentMonthKey();
-  const [data, goals] = await Promise.all([getDashboard(month), getGoals()]);
+  const [data, goals, firstSteps] = await Promise.all([getDashboard(month), getGoals(), getFirstSteps()]);
 
   const topCategories = data.categories.slice(0, 8);
   const maxSpend = topCategories[0]?.spentMinor ?? 1;
@@ -58,28 +57,7 @@ export default async function DashboardPage({
         <MonthPicker month={month} basePath="/" />
       </PageHeader>
 
-      {/* Usuario nuevo: sin cuentas ni movimientos el panel está vacío y no
-          explica por dónde empezar. Este atajo lleva a la guía paso a paso. */}
-      {data.state.accounts.length === 0 && data.txCount === 0 ? (
-        <section className="card mb-4 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
-              <IconInfo className="size-4.5" />
-            </span>
-            <div>
-              <h2 className="text-[13px] font-semibold">Primera vez en Plata</h2>
-              <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
-                La guía te lleva en orden: métodos de pago, categorías, movimientos
-                y presupuesto. Son cuatro pasos cortos.
-              </p>
-            </div>
-          </div>
-          <Link href="/guia" className="btn shrink-0">
-            Ver la guía
-            <IconChevronRight className="size-4" />
-          </Link>
-        </section>
-      ) : null}
+      {firstSteps ? <FirstSteps {...firstSteps} /> : null}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard
@@ -103,11 +81,17 @@ export default async function DashboardPage({
         <StatCard
           label="Balance del mes"
           value={formatMoney(data.savedMinor)}
-          hint={`Tasa de ahorro ${formatPercent(data.savingsRate)}`}
+          hint={
+            data.savedMinor < 0
+              ? "Gastaste más de lo que entró"
+              : data.incomeMinor > 0
+                ? `Ahorraste el ${formatPercent(data.savingsRate)} de tus ingresos`
+                : "Lo que entró menos lo que salió"
+          }
           tone={data.savedMinor < 0 ? "negative" : "positive"}
         />
         <StatCard
-          label="Patrimonio neto"
+          label="Lo que tienes en total"
           value={formatMoney(data.state.netWorthMinor)}
           hint={`${formatMoney(data.state.cashMinor)} en cuentas · ${formatMoney(
             data.state.cash.balanceMinor,
@@ -121,7 +105,7 @@ export default async function DashboardPage({
           <RecommendationsPanel items={data.recommendations} />
 
           <section className="card p-4">
-            <h2 className="mb-3 text-sm font-semibold">Tendencia del patrimonio</h2>
+            <h2 className="mb-3 text-sm font-semibold">Cómo va tu plata</h2>
             <BalanceTrend
               key={month}
               points={data.insights.balance}

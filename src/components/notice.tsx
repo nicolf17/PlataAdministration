@@ -39,7 +39,10 @@ export function NoticeHost() {
       message={current.message}
       tone={current.tone}
       action={undo ? { label: "Deshacer", onClick: () => void runUndo(undo) } : undefined}
-      onClose={() => setCurrent(null)}
+      onClose={() => {
+        setCurrent(null);
+        current.then?.();
+      }}
     />
   );
 }

@@ -13,6 +13,7 @@ import { goalProgress } from "../src/lib/goals";
 import { buildInsights, netWorthEffect, type InsightTx } from "../src/lib/insights";
 import { formatAmountInput, formatMoney, parseAmountToMinor, toMajor } from "../src/lib/money";
 import { cardProblem, chosenCategories, missingCategories, startingBalance } from "../src/lib/onboarding";
+import { detectMoneyMove } from "../src/lib/money-moves";
 import { buildNotices } from "../src/lib/notices";
 import { buildRecommendations } from "../src/lib/recommendations";
 import { buildReminder, momentAt } from "../src/lib/reminders";
@@ -260,4 +261,26 @@ test("el asistente valida la tarjeta y calcula el saldo de arranque", () => {
   assert.equal(startingBalance("0", 2_000_000), -2_000_000);
   assert.equal(startingBalance("2.500.000", 2_000_000), 500_000);
   assert.equal(startingBalance("abc", 0), null);
+});
+
+test("avisa cuando un gasto es en realidad un pago de tarjeta o un retiro", () => {
+  const cards = [{ id: "v", name: "Visa" }];
+  const kind = (text: string, own = cards, accounts = 1) => detectMoneyMove(text, own, accounts)?.kind ?? null;
+  for (const text of ["Pago tarjeta", "pagué la Visa", "abono visa", "Pago TC", "Pago tarjeta con Nequi"]) {
+    assert.equal(kind(text), "card", text);
+  }
+  for (const text of ["Retiro", "Retiré plata", "saqué del cajero", "retiro cajero"]) {
+    assert.equal(kind(text), "cash", text);
+  }
+  for (const text of ["Almuerzo pago con tarjeta", "pago con Visa", "Pago arriendo", "Comisión cajero", "Retiro espiritual", "Mercado", ""]) {
+    assert.equal(kind(text), null, text);
+  }
+  assert.equal(kind("Pago tarjeta", []), null);
+  assert.equal(kind("Retiro cajero", cards, 0), null);
+});
+
+test("retirar efectivo no cambia el total", () => {
+  const active = { archived: false };
+  const tx = { date: new Date(), type: "TRANSFER" as const, amountMinor: 50, transferAccount: null, creditCard: null, category: null };
+  assert.equal(netWorthEffect({ ...tx, account: active }), 0);
 });

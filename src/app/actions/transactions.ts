@@ -92,7 +92,7 @@ async function validateTransaction(
     if (!payer.accountId && !payer.cash) {
       return { ok: false, message: "Elige la cuenta de origen." };
     }
-    if (!destination.accountId && !destination.cardId) {
+    if (!destination.accountId && !destination.cardId && !destination.cash) {
       return { ok: false, message: "Elige el destino de la transferencia." };
     }
     if (destination.accountId && destination.accountId === payer.accountId) {

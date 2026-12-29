@@ -15,6 +15,7 @@ import {
   IconTag,
   IconWallet,
 } from "@/components/icons";
+import { InstallApp } from "@/components/install-app";
 import { NotificationToggle } from "@/components/notification-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
@@ -87,7 +88,8 @@ export function MoreMenu({ name, email }: { name: string; email: string }) {
             ))}
           </nav>
 
-          <div className="mt-3">
+          <div className="mt-3 space-y-2">
+            <InstallApp />
             <NotificationToggle />
           </div>
           <div className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.75rem),1fr))] gap-2">
