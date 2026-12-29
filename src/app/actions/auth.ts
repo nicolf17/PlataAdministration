@@ -40,6 +40,10 @@ export async function signup(_prev: ActionState, formData: FormData): Promise<Ac
   if (!isEmail(email)) return { ok: false, message: "Pon un email válido." };
   if (password.length < MIN_PASSWORD_LENGTH) return { ok: false, message: `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.` };
   if (password.length > MAX_PASSWORD_LENGTH) return { ok: false, message: "Esa contraseña es demasiado larga." };
+  // Sin esto no se crea ninguna cuenta: la fecha de registro prueba la autorización.
+  if (!str(formData, "privacy")) {
+    return { ok: false, message: "Para crear la cuenta, acepta la política de privacidad." };
+  }
 
   // Antes de mirar si el correo existe: así no se pueden probar correos sin fin.
   const limit = await consumeShared(`signup:${await clientIp()}`, 10, HOUR);

@@ -12,7 +12,7 @@ import {
   verifySessionToken,
 } from "@/lib/session-token";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/recuperar", "/api/health", "/manifest.webmanifest", "/sw.js", "/offline.html"];
+const PUBLIC_PATHS = ["/login", "/signup", "/recuperar", "/privacidad", "/api/health", "/manifest.webmanifest", "/sw.js", "/offline.html"];
 
 /** En mantenimiento para todos menos para quien administra. */
 async function closedFor(sid: string | undefined): Promise<boolean> {

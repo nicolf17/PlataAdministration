@@ -105,6 +105,18 @@ export function SignupForm() {
               <p className="mt-1 text-xs text-muted">Mínimo {MIN_PASSWORD_LENGTH} caracteres.</p>
             </div>
 
+            <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-relaxed text-muted">
+              <input type="checkbox" name="privacy" required className="mt-0.5 size-5 shrink-0 accent-accent" />
+              <span>
+                Soy mayor de edad y autorizo el tratamiento de mis datos según la{" "}
+                {/* En otra pestaña: no se pierde lo que ya escribió. */}
+                <a href="/privacidad" target="_blank" className="font-semibold text-accent underline">
+                  política de privacidad
+                </a>
+                .
+              </span>
+            </label>
+
             {status}
             <button type="submit" className="btn btn-primary w-full" disabled={signupPending}>
               {signupPending ? "Enviando código…" : "Crear cuenta"}

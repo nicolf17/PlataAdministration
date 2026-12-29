@@ -23,7 +23,7 @@ import { UserMenu } from "@/components/user-menu";
 const ITEMS = [
   { href: "/cuentas", label: "Métodos de pago", hint: "Cuentas, tarjetas y pagos", Icon: IconWallet },
   { href: "/categorias", label: "Categorías", hint: "Y reglas automáticas", Icon: IconTag },
-  { href: "/fijos", label: "Gastos fijos", hint: "Se registran solos cada mes", Icon: IconRepeat },
+  { href: "/fijos", label: "Movimientos fijos", hint: "Se registran solos cada mes", Icon: IconRepeat },
   { href: "/metas", label: "Metas de ahorro", hint: "Aportes y avance", Icon: IconFlag },
   { href: "/guia", label: "Guía de uso", hint: "Primeros pasos y dudas", Icon: IconInfo },
   { href: "/seguridad", label: "Seguridad", hint: "Contraseña, sesiones y cuenta", Icon: IconLock },

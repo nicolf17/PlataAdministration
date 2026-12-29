@@ -68,7 +68,7 @@ export async function deleteAccount(
   }
 
   if (await prisma.recurringExpense.count({ where: { userId, accountId: id } })) {
-    return { ok: false, message: "La usa un gasto fijo. Cámbialo o quítalo primero." };
+    return { ok: false, message: "La usa un movimiento fijo. Cámbialo o quítalo primero." };
   }
 
   const deleted = await prisma.account.deleteMany({ where: { id, userId } });
@@ -142,7 +142,7 @@ export async function deleteCreditCard(
   }
 
   if (await prisma.recurringExpense.count({ where: { userId, creditCardId: id } })) {
-    return { ok: false, message: "La usa un gasto fijo. Cámbialo o quítalo primero." };
+    return { ok: false, message: "La usa un movimiento fijo. Cámbialo o quítalo primero." };
   }
 
   const deleted = await prisma.creditCard.deleteMany({ where: { id, userId } });

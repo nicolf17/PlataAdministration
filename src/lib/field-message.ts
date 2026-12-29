@@ -19,6 +19,7 @@ export function fieldMessage(field: Field): string {
   if (validity.badInput) return type === "date" ? "Completa la fecha." : "Escribe un número válido.";
   if (validity.valueMissing) {
     if (type === "select-one") return "Elige una opción.";
+    if (type === "checkbox") return "Marca esta casilla para continuar.";
     if (type === "date") return "Elige una fecha.";
     if (type === "email") return "Escribe tu correo.";
     if (field.autocomplete.endsWith("password")) return "Escribe la contraseña.";

@@ -25,6 +25,8 @@ type TransactionListProps = {
   query?: string;
   /** Resultados de varios meses: la fecha lleva el año. */
   showYear?: boolean;
+  /** Faltan resultados: el último día puede estar incompleto y no lleva total. */
+  truncated?: boolean;
   emptyText?: string;
   onDelete?: (id: string) => Promise<void>;
 };
@@ -33,6 +35,7 @@ export function TransactionList({
   rows,
   query,
   showYear = false,
+  truncated = false,
   emptyText = "No hay movimientos para este período.",
   onDelete,
 }: TransactionListProps) {
@@ -67,7 +70,9 @@ export function TransactionList({
         }}
       />
 
-      {[...groups.entries()].map(([key, list]) => {
+      {[...groups.entries()].map(([key, list], index) => {
+        const spent = list.reduce((sum, row) => sum + (row.type === "EXPENSE" ? row.amountMinor : 0), 0);
+        const complete = !truncated || index < groups.size - 1;
         return (
           <div key={key} className="py-3 first:pt-0 last:pb-0">
             <div className="mb-2 flex items-baseline gap-2">
@@ -77,6 +82,9 @@ export function TransactionList({
               <span className="text-xs text-muted">
                 {(showYear ? formatDate : formatDayMonth)(new Date(`${key}T12:00:00.000Z`))}
               </span>
+              {spent > 0 && complete ? (
+                <span className="ml-auto text-xs tabular-nums text-muted">Gastos {formatMoney(spent)}</span>
+              ) : null}
             </div>
 
             <ul className="-mx-1 space-y-1">

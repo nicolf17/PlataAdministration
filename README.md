@@ -1,32 +1,36 @@
 # plata.
 
-Finanzas personales sin planillas. Registrá cuentas, ingresos, gastos en efectivo y con tarjeta, armá presupuestos por categoría y recibí recomendaciones **explicables** sobre tus últimos meses.
+App de finanzas personales para Colombia, en pesos (COP). Se usa desde el navegador o instalada en el celular.
 
-> Proyecto en construcción: esta es la primera vertical slice funcional.
+**En producción:** [plata-administration.vercel.app](https://plata-administration.vercel.app)
 
-## Qué incluye
+## Qué hace
 
-- **Cuentas** de efectivo, banco, ahorros y billeteras, con saldo calculado desde los movimientos.
-- **Tarjetas de crédito** separadas de las cuentas: una compra con tarjeta es deuda, no salida de efectivo.
-- **Movimientos** de ingreso, gasto y transferencia, con categorías jerárquicas.
-- **Presupuestos mensuales** por categoría (un presupuesto sobre una categoría padre suma sus hijas).
-- **Dashboard** con ingresos, gastos, tasa de ahorro, patrimonio neto y gasto por categoría.
-- **Motor de recomendaciones** por reglas: desvíos contra el promedio de 3 meses, uso del cupo de tarjetas, presupuestos excedidos y concentración de gasto.
-- **Datos demo** de 4 meses para ver la app funcionando desde el primer minuto.
+- **Movimientos:** gastos e ingresos con categoría automática, búsqueda, total por día y descarga para Excel.
+- **Métodos de pago:** efectivo, cuentas y tarjetas de crédito, con pago de tarjeta y retiro de efectivo.
+- **Movimientos fijos:** el arriendo, las suscripciones o el salario se registran solos cada mes.
+- **Presupuestos** por categoría y **metas de ahorro**.
+- **Panel:** resumen del mes, tendencia, calendario, comparación con el mes anterior y recomendaciones.
+- **Avisos** en el celular: recordatorios, pagos de tarjeta y límites.
+- **Sin internet:** se pueden anotar movimientos y se envían al volver la conexión.
+- **Varias personas:** registro con código por correo, y cada quien ve solo lo suyo.
 
-## Stack
+## Tecnología
 
-| Capa | Tecnología |
+| Parte | Tecnología |
 | --- | --- |
-| Framework | Next.js 16 (App Router, Server Actions) |
+| Framework | Next.js 16 (App Router, Server Actions) y React 19 |
 | Lenguaje | TypeScript |
-| UI | Tailwind CSS v4 |
-| Datos | SQLite + Prisma 7 (driver adapter `better-sqlite3`) |
+| Estilos | Tailwind CSS 4 |
+| Datos | Prisma 7, con SQLite en local y Turso en producción |
 | Validación | Zod |
+| Correos | Resend o Brevo |
+| Avisos | Web Push y tareas programadas de Vercel |
+| Pruebas | `node:test` con `tsx`, ESLint y GitHub Actions |
 
 ## Empezar
 
-Requisitos: **Node.js 22 o superior** (Prisma 7 lo exige).
+Requiere **Node.js 22 o superior**.
 
 ```bash
 npm install
@@ -35,98 +39,61 @@ npm run db:setup
 npm run dev
 ```
 
-Abrí [http://localhost:3000](http://localhost:3000).
-
-El `seed` crea 4 cuentas, 2 tarjetas, categorías, presupuestos y ~92 movimientos de los últimos 4 meses. Está armado para que veas recomendaciones reales: un presupuesto excedido, Delivery disparado y una tarjeta al 60% del cupo.
+Abre [http://localhost:3000](http://localhost:3000). `db:setup` crea una cuenta de prueba con datos: `demo@plata.test`.
 
 ## Scripts
 
 | Script | Qué hace |
 | --- | --- |
 | `npm run dev` | Servidor de desarrollo |
-| `npm run build` | Build de producción |
-| `npm run typecheck` | TypeScript sin emitir |
-| `npm run db:setup` | Genera el cliente, aplica migraciones y siembra datos demo (primera vez) |
-| `npm run db:migrate` | Crea y aplica migraciones |
-| `npm run db:seed` | Carga los datos demo |
+| `npm run build` | Compila y, si hay Turso configurado, aplica las migraciones pendientes |
+| `npm test` | Pruebas |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Revisa los tipos |
+| `npm run db:setup` | Crea la base local con datos de prueba |
+| `npm run db:migrate` | Crea y aplica una migración |
 | `npm run db:studio` | Abre Prisma Studio |
-| `npm run db:reset` | Borra la DB, re-migra y re-siembra |
+| `npm run db:reset` | **Borra** la base local y la vuelve a crear |
+
+## Variables de entorno
+
+Están explicadas en [`.env.example`](.env.example). En producción hacen falta `SESSION_SECRET`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `CRON_SECRET`, `EMAIL_FROM` y la clave de Resend o de Brevo. `OWNER_EMAIL` y `PRIVACY_EMAIL` son opcionales.
+
+## Publicar
+
+Cada cambio en `main` se publica solo en Vercel. GitHub Actions revisa tipos, ESLint, pruebas y compilación.
 
 ## Decisiones de diseño
 
-### 1. La plata se guarda en enteros
+**La plata se guarda en enteros.** Nunca `float`: todos los montos son `Int` en pesos. Ver `src/lib/money.ts`.
 
-Nunca `float` para dinero. Todos los montos son `Int` en **unidades menores**. Para COP la unidad menor es el peso (`decimals = 0`), así que `$1.800.000` se guarda como `1800000`. El formateo vive en `src/lib/money.ts`.
-
-### 2. Cuenta ≠ medio de pago
+**Una cuenta no es una tarjeta.** Una compra con tarjeta es deuda, no salida de plata.
 
 ```text
-EXPENSE + accountId     -> gasto pagado con efectivo/banco (baja el saldo)
-EXPENSE + creditCardId  -> compra con tarjeta (sube la deuda, no toca el saldo)
-INCOME  + accountId     -> ingreso que entra a una cuenta
-TRANSFER + accountId + transferAccountId -> movimiento entre cuentas propias
-TRANSFER + accountId + creditCardId      -> pago de tarjeta (baja saldo y deuda)
+INCOME   + accountId                     -> ingreso a una cuenta
+EXPENSE  + accountId                     -> gasto desde una cuenta
+EXPENSE  + creditCardId                  -> compra con tarjeta: sube la deuda
+TRANSFER + accountId + creditCardId      -> pago de tarjeta
+TRANSFER + accountId + transferAccountId -> paso entre cuentas propias
+TRANSFER + accountId, sin destino        -> retiro de efectivo
+Sin cuenta de origen ni tarjeta          -> efectivo
 ```
 
-Mezclar "medio de pago" con "cuenta" es el error clásico de estas apps: el reporte de gastos deja de cerrar con la plata disponible. Acá están separados desde el modelo.
+**Los saldos se calculan, no se guardan.** Salen del saldo inicial y los movimientos, así que no se pueden desincronizar. Ver `src/lib/queries/money-snapshot.ts`.
 
-### 3. Saldos derivados, no almacenados
-
-El saldo de una cuenta se calcula desde su saldo inicial y sus movimientos. La deuda de una tarjeta, desde sus compras menos sus pagos. No hay un campo `balance` que se pueda desincronizar.
-
-Fórmulas en `src/lib/queries.ts` (`computeAccountBalance` y `computeCardDebt`).
-
-### 4. Recomendaciones por reglas, no por IA
-
-Cada recomendación nace de un número auditable. El motor (`src/lib/recommendations.ts`) es una función pura: entra un snapshot de datos, sale una lista priorizada. Eso lo hace testeable y fácil de extender.
-
-| Regla | Disparador |
-| --- | --- |
-| Ahorro negativo | gastos > ingresos |
-| Ahorro bajo | tasa < 10% |
-| Ahorro sano | tasa ≥ 20% |
-| Categoría disparada | mes actual > 130% del promedio de 3 meses (y diferencia ≥ $50.000) |
-| Cupo de tarjeta | uso ≥ 50% (warning) / ≥ 80% (danger) |
-| Presupuesto | uso ≥ 80% (warning) / > 100% (danger) |
-| Concentración | una categoría ≥ 35% del gasto total |
-
-### 5. SQLite primero
-
-Es una app personal: SQLite alcanza y sobra, corre sin servidor y la DB es un archivo. El acceso está aislado detrás de Prisma, así que migrar a Postgres/Turso para sincronizar entre dispositivos es un cambio de adapter, no una reescritura.
+**Las recomendaciones son reglas, no IA.** Cada una sale de un número que se puede revisar. Ver `src/lib/recommendations.ts`.
 
 ## Estructura
 
 ```text
-prisma/
-  schema.prisma        Modelo de dominio
-  seed.ts              Datos demo de 4 meses
-src/
-  app/
-    page.tsx           Dashboard
-    movimientos/       Alta y listado de movimientos
-    presupuestos/      Límites mensuales por categoría
-    cuentas/           Cuentas y tarjetas
-    actions.ts         Server Actions (validación + escritura)
-  components/          UI
-  lib/
-    money.ts           Unidades menores y formateo
-    dates.ts           Meses y rangos en UTC
-    queries.ts         Lecturas y cálculo de saldos
-    recommendations.ts Motor de reglas (puro)
-    db.ts              Cliente Prisma singleton
+prisma/              Modelo, migraciones y datos de prueba
+public/              Service worker, íconos y pantalla sin conexión
+src/app/             Pantallas, acciones del servidor (actions/) y rutas (api/)
+src/components/      Interfaz
+src/lib/             Reglas de negocio, consultas (queries/), sesiones y avisos
+src/proxy.ts         Protección de rutas, límite de peticiones y mantenimiento
+tests/               Pruebas
 ```
-
-## Roadmap
-
-- [ ] Tests del motor de recomendaciones y de los cálculos de saldo
-- [ ] Edición de movimientos (hoy se pueden crear y eliminar)
-- [ ] Gastos recurrentes y suscripciones
-- [ ] Importación de extractos CSV
-- [x] Tendencia del patrimonio, calendario de gastos y comparación mensual
-- [x] Reglas automáticas de categoría
-- [x] Metas de ahorro
-- [ ] Multiusuario + Postgres/Turso para sincronizar
-- [ ] PWA para usar desde el celular
 
 ## Licencia
 

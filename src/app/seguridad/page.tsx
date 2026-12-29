@@ -1,6 +1,7 @@
 import { currentSid, getSessionUser, requireUserId } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { inMaintenance, isOwner } from "@/lib/maintenance";
+import Link from "@/components/link";
 import { PageHeader } from "@/components/page-header";
 import { DeleteAccount } from "./delete-account";
 import { MaintenanceCard } from "./maintenance-card";
@@ -22,6 +23,12 @@ export default async function SecurityPage() {
       <SessionsCard others={others} />
       {owner ? <MaintenanceCard on={await inMaintenance()} /> : null}
       <DeleteAccount />
+      <Link
+        href="/privacidad"
+        className="mt-2 inline-flex min-h-11 items-center text-xs font-semibold text-info hover:underline"
+      >
+        Política de privacidad
+      </Link>
     </div>
   );
 }

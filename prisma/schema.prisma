@@ -239,11 +239,12 @@ model GoalContribution {
   @@index([goalId])
 }
 
-// Gasto fijo: se registra solo cada mes el día `day`. Ver src/lib/apply-recurring.ts.
-// Sin cuenta ni tarjeta se paga en efectivo.
+// Gasto o ingreso fijo: se registra solo cada mes el día `day`. Ver src/lib/apply-recurring.ts.
+// Sin cuenta ni tarjeta es en efectivo. Un ingreso nunca lleva tarjeta.
 model RecurringExpense {
   id           String   @id @default(cuid())
   userId       String
+  type         CategoryType @default(EXPENSE)
   description  String
   amountMinor  Int
   day          Int

@@ -5,11 +5,12 @@ import { limitReached, str, refreshAll, type ActionState } from "@/lib/action-ut
 import { applyRecurring } from "@/lib/apply-recurring";
 import { formatDate, parseInputDate, toInputDate, todayKey } from "@/lib/dates";
 import { prisma } from "@/lib/db";
+import type { CategoryType } from "@/generated/prisma/client";
 import { parseAmountToMinor } from "@/lib/money";
 import { parsePayer } from "@/lib/payer";
 import { dateInMonth, nextDueDate } from "@/lib/recurring";
 
-/** Crea un gasto fijo o, si llega `id`, lo edita. */
+/** Crea un gasto o ingreso fijo o, si llega `id`, lo edita. */
 export async function saveRecurring(
   _prev: ActionState,
   formData: FormData,
@@ -26,9 +27,12 @@ export async function saveRecurring(
     return { ok: false, message: "El día va del 1 al 31." };
   }
 
+  const type: CategoryType = str(formData, "type") === "INCOME" ? "INCOME" : "EXPENSE";
+  const label = type === "INCOME" ? "Ingreso fijo" : "Gasto fijo";
+
   const userId = await requireUserId();
   const category = await prisma.category.findFirst({
-    where: { id: str(formData, "categoryId"), userId, type: "EXPENSE" },
+    where: { id: str(formData, "categoryId"), userId, type },
     select: { id: true },
   });
   if (!category) return { ok: false, message: "Elige una categoría." };
@@ -38,13 +42,14 @@ export async function saveRecurring(
     payer.accountId
       ? prisma.account.findFirst({ where: { id: payer.accountId, userId }, select: { id: true } })
       : null,
-    payer.cardId
+    payer.cardId && type === "EXPENSE"
       ? prisma.creditCard.findFirst({ where: { id: payer.cardId, userId }, select: { id: true } })
       : null,
   ]);
-  if (!account && !card && !payer.cash) return { ok: false, message: "Elige con qué lo pagas." };
+  if (!account && !card && !payer.cash) return { ok: false, message: type === "INCOME" ? "Elige dónde entra." : "Elige con qué lo pagas." };
 
   const data = {
+    type,
     description,
     amountMinor,
     day,
@@ -60,7 +65,7 @@ export async function saveRecurring(
       where: { id, userId },
       select: { nextDate: true },
     });
-    if (!existing) return { ok: false, message: "Ese gasto fijo ya no existe." };
+    if (!existing) return { ok: false, message: "Ese movimiento fijo ya no existe." };
     // Se mueve dentro del mes pendiente: así no se repite uno ya registrado.
     const pending = dateInMonth(toInputDate(existing.nextDate).slice(0, 7), day);
     if (pending > nextDate) nextDate = pending;
@@ -82,7 +87,7 @@ export async function saveRecurring(
     nextDate <= today
       ? "Se registró el de hoy."
       : `El próximo se registra el ${formatDate(parseInputDate(nextDate))}.`;
-  return { ok: true, message: `${id ? "Gasto fijo actualizado" : "Gasto fijo creado"}. ${when}` };
+  return { ok: true, message: `${label} ${id ? "actualizado" : "creado"}. ${when}` };
 }
 
 export async function deleteRecurring(
@@ -93,7 +98,7 @@ export async function deleteRecurring(
   const deleted = await prisma.recurringExpense.deleteMany({
     where: { id: str(formData, "id"), userId },
   });
-  if (deleted.count === 0) return { ok: false, message: "Ese gasto fijo ya no existe." };
+  if (deleted.count === 0) return { ok: false, message: "Ese movimiento fijo ya no existe." };
   await refreshAll();
-  return { ok: true, message: "Gasto fijo eliminado." };
+  return { ok: true, message: "Movimiento fijo eliminado." };
 }

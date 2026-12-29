@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import { dateInMonth } from "@/lib/recurring";
 
 /**
- * Registra los gastos fijos que ya vencieron. Corre cuando la persona abre la
+ * Registra los gastos e ingresos fijos que ya vencieron. Corre cuando la persona abre la
  * app: si pasó meses sin entrar, se ponen al día todos.
  */
 export async function applyRecurring(userId: string): Promise<void> {
@@ -27,7 +27,7 @@ export async function applyRecurring(userId: string): Promise<void> {
         await db.transaction.create({
           data: {
             userId,
-            type: "EXPENSE",
+            type: item.type,
             amountMinor: item.amountMinor,
             description: item.description,
             date: current,

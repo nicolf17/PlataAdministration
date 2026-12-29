@@ -21,7 +21,7 @@ export function str(formData: FormData, key: string): string {
 
 export const isEmail = (value: string) => z.email().max(254).safeParse(value).success;
 
-/** Tope de cuentas, tarjetas, categorías, reglas, metas y gastos fijos por persona. */
+/** Tope de cuentas, tarjetas, categorías, reglas, metas y movimientos fijos por persona. */
 const MAX_ITEMS = 100;
 
 export function limitReached(count: number): ActionState {

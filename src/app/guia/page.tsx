@@ -146,17 +146,17 @@ const TOPICS: Array<{
     ],
   },
   {
-    title: "Gastos fijos",
+    title: "Movimientos fijos",
     Icon: IconRepeat,
     href: "/fijos",
     items: [
       {
         q: "¿Para qué sirven?",
-        a: "Para lo que pagas todos los meses, como el arriendo o Netflix. Eliges el día y se registra solo; si no entras ese día, aparece con su fecha cuando vuelvas.",
+        a: "Para lo que pagas o recibes todos los meses, como el arriendo, Netflix o tu salario. Eliges el día y se registra solo; si no entras ese día, aparece con su fecha cuando vuelvas.",
       },
       {
         q: "¿Y si un mes cambia el valor?",
-        a: "Edita ese movimiento en la lista. Si cambia para siempre, edita el gasto fijo: vale desde el próximo.",
+        a: "Edita ese movimiento en la lista. Si cambia para siempre, edita el movimiento fijo: vale desde el próximo.",
       },
     ],
   },

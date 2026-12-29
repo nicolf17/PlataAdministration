@@ -108,7 +108,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   // Toda pantalla pasa por acá antes de leer datos: ya los ve registrados.
   if (recurring.length > 0) {
     await applyRecurring(user.id).catch((error) => {
-      console.error("[plata] no se pudieron registrar los gastos fijos:", error);
+      console.error("[plata] no se pudieron registrar los movimientos fijos:", error);
     });
   }
   return user;

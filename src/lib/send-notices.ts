@@ -21,7 +21,7 @@ async function dailyNotices(userId: string, today: string): Promise<Notice[]> {
   return buildNotices({ today, cards, budgets });
 }
 
-/** Si hoy anotó algo a mano; los gastos fijos se registran solos y no cuentan. */
+/** Si hoy anotó algo a mano; los movimientos fijos se registran solos y no cuentan. */
 async function recordedToday(userId: string, today: string): Promise<boolean> {
   const fixed = await prisma.recurringExpense.findMany({
     where: { userId },

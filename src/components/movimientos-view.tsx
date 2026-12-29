@@ -312,6 +312,7 @@ export function MovimientosView({
           rows={visible}
           query={query}
           showYear={Boolean(globalSearch)}
+          truncated={Boolean(globalSearch) && rows.length === MAX_RESULTS}
           emptyText={
             term
               ? `Nada coincide con «${term}».`
