@@ -178,6 +178,13 @@
     cursor: pointer;
   }
 
+  /* Barra inferior: con la letra del celular en grande el texto crece solo
+     hasta donde caben los cinco botones. */
+  .bar-label {
+    font-size: min(0.75rem, 3.35vw);
+    line-height: 1.35;
+  }
+
   /* Filtros en forma de píldora: el mismo alto que los botones de ícono. */
   .pill {
     display: inline-flex;

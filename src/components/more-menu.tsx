@@ -41,7 +41,7 @@ export function MoreMenu({ name, email }: { name: string; email: string }) {
         type="button"
         onClick={() => dialogRef.current?.showModal()}
         aria-haspopup="dialog"
-        className={`flex flex-col items-center gap-0.5 rounded-xl py-2 text-xs font-medium transition-colors ${
+        className={`bar-label flex min-w-0 flex-col items-center gap-0.5 rounded-xl py-2 font-medium transition-colors ${
           active ? "bg-accent-soft text-accent" : "text-muted hover:text-foreground"
         }`}
       >

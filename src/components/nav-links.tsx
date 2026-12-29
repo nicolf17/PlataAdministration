@@ -43,7 +43,7 @@ function NavLink({
         "flex items-center rounded-xl transition-colors",
         variant === "sidebar"
           ? "gap-3 px-3 py-2.5 text-sm"
-          : "flex-col gap-0.5 px-1 py-2 text-[11px] min-[360px]:text-xs",
+          : "bar-label min-w-0 flex-col gap-0.5 px-1 py-2",
         active
           ? "bg-accent-soft text-accent"
           : "text-muted hover:bg-surface-2 hover:text-foreground",
@@ -68,7 +68,7 @@ export function NavLinks() {
 /** Barra inferior del celular: lo diario a un toque y el resto en «Más». */
 export function BottomNav({ name, email }: { name: string; email: string }) {
   return (
-    <nav className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-end px-1">
+    <nav className="grid grid-cols-[minmax(44px,1fr)_minmax(0,auto)_minmax(44px,1fr)_minmax(0,auto)_minmax(44px,1fr)] items-end px-1">
       <NavLink item={ITEMS[0]} variant="mobile" />
       <NavLink item={ITEMS[1]} variant="mobile" />
       <NewMovementButton variant="bar" />

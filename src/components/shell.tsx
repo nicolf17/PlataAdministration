@@ -61,7 +61,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex h-dvh flex-col md:h-auto md:min-h-dvh md:flex-row">
+    <div className="flex h-dvh flex-col max-md:overflow-hidden md:h-auto md:min-h-dvh md:flex-row">
       <NoticeHost />
       <PushSync />
       <Suspense fallback={null}>
