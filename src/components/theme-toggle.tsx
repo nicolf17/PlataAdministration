@@ -44,8 +44,8 @@ export function ThemeToggle({ variant = "icon" }: { variant?: "icon" | "full" })
           : "icon-btn"
       }
     >
-      <IconSun className="size-4 light:hidden" />
-      <IconMoon className="hidden size-4 light:block" />
+      <IconSun className="size-4 shrink-0 light:hidden" />
+      <IconMoon className="hidden size-4 shrink-0 light:block" />
       {variant === "full" ? (
         <>
           <span className="light:hidden">Modo claro</span>

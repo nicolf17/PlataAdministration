@@ -73,8 +73,8 @@ export default async function AccountsPage() {
 
         {/* Efectivo: no se crea, no se edita, no tiene tope. Se calcula solo. */}
         <section className="card p-4 xl:col-span-2">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex flex-[1_1_10rem] items-start gap-3">
               <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
                 <IconWallet className="size-5" />
               </span>

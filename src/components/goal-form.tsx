@@ -77,25 +77,30 @@ export function ContributionForm({ goalId, goalName }: { goalId: string; goalNam
   return (
     <form ref={formRef} {...formProps} className="mt-3">
       <input type="hidden" name="goalId" value={goalId} />
-      <div className="flex gap-2">
-        <AmountInput
-          name="amount"
-          placeholder="Monto"
-          aria-label={`Monto para ${goalName}`}
-          required
-        />
-        <button type="submit" name="op" value="add" className="btn btn-primary" disabled={pending}>
-          Aportar
-        </button>
-        <button
-          type="submit"
-          name="op"
-          value="withdraw"
-          className="btn btn-ghost"
-          disabled={pending}
-        >
-          Retirar
-        </button>
+      {/* Si no cabe todo en una fila, el monto pasa a ocupar la suya. */}
+      <div className="flex flex-wrap gap-2">
+        <div className="min-w-32 flex-[99_1_0%]">
+          <AmountInput
+            name="amount"
+            placeholder="Monto"
+            aria-label={`Monto para ${goalName}`}
+            required
+          />
+        </div>
+        <div className="flex grow gap-2">
+          <button type="submit" name="op" value="add" className="btn btn-primary flex-1" disabled={pending}>
+            Aportar
+          </button>
+          <button
+            type="submit"
+            name="op"
+            value="withdraw"
+            className="btn btn-ghost flex-1"
+            disabled={pending}
+          >
+            Retirar
+          </button>
+        </div>
       </div>
       <FormStatus state={state} className="mt-3" />
     </form>

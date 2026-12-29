@@ -251,7 +251,7 @@ export default async function GuidePage() {
             <p className="mt-2 flex-1 text-[13px] leading-relaxed text-muted">{step.text}</p>
             <Link
               href={step.href}
-              className="mt-3 inline-flex items-center gap-1 self-start py-1 text-[13px] font-semibold text-accent hover:underline"
+              className="-mb-2 mt-1 inline-flex min-h-11 items-center gap-1 self-start pr-3 text-[13px] font-semibold text-accent hover:underline"
             >
               {step.action}
               <IconChevronRight className="size-4" />
@@ -274,7 +274,7 @@ export default async function GuidePage() {
               <Link
                 href={href}
                 aria-label={`Abrir ${title}`}
-                className="py-1 text-xs font-semibold text-info hover:underline"
+                className="-my-2 -mr-3 inline-flex min-h-11 items-center px-3 text-xs font-semibold text-info hover:underline"
               >
                 Abrir
               </Link>

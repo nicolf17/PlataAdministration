@@ -138,6 +138,8 @@ self.addEventListener("push", (event) => {
       // Al reemplazar uno anterior también suena.
       renotify: Boolean(data.tag),
       icon: "/icons/icon-192.png",
+      // Silueta para la barra de estado de Android, que solo usa la forma.
+      badge: "/icons/badge-96.png",
       lang: "es",
       data: { url: data.url || "/" },
     }),

@@ -55,7 +55,7 @@ export function MoreMenu({ name, email }: { name: string; email: string }) {
         onClick={(event) => {
           if (event.target === dialogRef.current) close();
         }}
-        className="mx-0 mb-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-3xl border-t border-line bg-surface p-0 text-foreground backdrop:bg-black/60 open:animate-sheet-in"
+        className="mx-0 mb-0 mt-auto max-h-[92%] w-full max-w-none overflow-y-auto rounded-t-3xl border-t border-line bg-surface p-0 text-foreground backdrop:bg-black/60 open:animate-sheet-in"
       >
         <div className="px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-4">
           <div className="mb-2 flex items-center justify-between gap-3">
@@ -90,7 +90,7 @@ export function MoreMenu({ name, email }: { name: string; email: string }) {
           <div className="mt-3">
             <NotificationToggle />
           </div>
-          <div className="mt-2 grid grid-cols-2 gap-2">
+          <div className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.75rem),1fr))] gap-2">
             <ThemeToggle variant="full" />
             <UserMenu />
           </div>

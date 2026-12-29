@@ -196,7 +196,7 @@ export function MovimientosView({
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             aria-label="Buscar movimientos"
-            placeholder="Buscar nombre, categoría o monto"
+            placeholder="Nombre, categoría o monto"
             maxLength={60}
             enterKeyHint="search"
             className="input border-line-strong bg-surface pl-11 pr-11 [&::-webkit-search-cancel-button]:hidden"
