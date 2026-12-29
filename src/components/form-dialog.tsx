@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 export const DIALOG_CLASS =
-  "mx-auto mb-auto mt-[max(0.5rem,env(safe-area-inset-top))] max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-lg overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface p-0 text-left text-foreground shadow-[0_28px_70px_-16px_rgba(0,0,0,0.9)] backdrop:bg-black/70 open:animate-dialog-in sm:my-auto";
+  "mx-auto mb-auto mt-[max(0.5rem,env(safe-area-inset-top))] max-h-[calc(100%-1rem)] w-[calc(100vw-1rem)] max-w-lg overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface p-0 text-left text-foreground shadow-[0_28px_70px_-16px_rgba(0,0,0,0.9)] backdrop:bg-black/70 open:animate-dialog-in sm:my-auto";
 
 /** Título y «Cerrar»: la misma cabecera en todas las ventanas de formulario. */
 export function FormHeader({

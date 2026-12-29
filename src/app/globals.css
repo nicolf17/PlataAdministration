@@ -429,6 +429,24 @@
   animation: alert-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* En algunos Android 100dvh mide más que lo que se ve y la barra de abajo
+   quedaba detrás de los botones del celular. Anclada a los cuatro bordes, la
+   app ocupa justo lo visible y la página no se desliza. iOS mide bien. */
+@supports not (-webkit-touch-callout: none) {
+  @media (max-width: 767.98px) {
+    .app-shell {
+      position: fixed;
+      inset: 0;
+      height: auto;
+    }
+
+    body:has(.app-shell) {
+      min-height: 0;
+      overflow: hidden;
+    }
+  }
+}
+
 /* Aviso al centro (toast.tsx): el recuadro rebota al entrar, el círculo y el
    chulo se dibujan, un halo se abre y el texto sube. */
 @keyframes notice-fade {

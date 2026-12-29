@@ -61,7 +61,7 @@ export function Toast({
       ref={rootRef}
       popover="manual"
       onClick={() => setLeaving(true)}
-      className={`fixed inset-0 z-[60] m-0 grid h-dvh max-h-none w-full max-w-none place-items-center border-0 bg-black/45 p-6 text-foreground ${
+      className={`fixed inset-0 z-[60] m-0 grid h-full max-h-none w-full max-w-none place-items-center border-0 bg-black/45 p-6 text-foreground ${
         leaving ? "notice-leaving" : "notice-entering"
       }`}
     >
