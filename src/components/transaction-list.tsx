@@ -126,7 +126,7 @@ export function TransactionList({
                         isIncome
                           ? "text-accent"
                           : isExpense
-                            ? "text-foreground"
+                            ? "text-danger"
                             : "text-muted"
                       }`}
                     >
