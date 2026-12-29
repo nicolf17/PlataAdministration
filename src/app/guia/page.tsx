@@ -122,7 +122,7 @@ const TOPICS: Array<{
       },
       {
         q: "¿Qué pasa si borro una categoría?",
-        a: "Sus movimientos no se borran: quedan sin categoría y puedes asignarles otra al editarlos. Sí se borran sus presupuestos y sus reglas.",
+        a: "Sus movimientos no se borran: quedan sin categoría y puedes asignarles otra al editarlos. Sí se borran sus presupuestos y sus reglas. Siempre debe quedar al menos una de gasto y una de ingreso.",
       },
     ],
   },

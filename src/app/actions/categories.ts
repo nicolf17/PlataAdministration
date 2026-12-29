@@ -87,6 +87,14 @@ export async function deleteCategory(
     return { ok: false, message: "La usa un gasto fijo. Cámbialo o quítalo primero." };
   }
 
+  // Todo movimiento lleva categoría: sin ninguna de ese tipo no se podría anotar.
+  const category = await prisma.category.findFirst({ where: { id, userId }, select: { type: true } });
+  if (!category) return { ok: false, message: "Esa categoría ya no existe." };
+  if ((await prisma.category.count({ where: { userId, type: category.type } })) <= 1) {
+    const kind = category.type === "EXPENSE" ? "gasto" : "ingreso";
+    return { ok: false, message: `Es tu única categoría de ${kind}. Crea otra antes de eliminarla.` };
+  }
+
   const used = await prisma.transaction.count({
     where: { userId, categoryId: id },
   });

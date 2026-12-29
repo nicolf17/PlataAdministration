@@ -8,7 +8,7 @@ import { requireUserId } from "@/lib/auth";
 import { currentMonthKey, parseInputDate, todayKey } from "@/lib/dates";
 import { prisma } from "@/lib/db";
 import { parseAmountToMinor } from "@/lib/money";
-import { chosenCategories, missingCategories } from "@/lib/onboarding";
+import { cardProblem, chosenCategories, missingCategories, startingBalance } from "@/lib/onboarding";
 
 /** Guarda el asistente inicial. Todo va en una transacción: o queda completo o no queda nada. */
 export async function completarOnboarding(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -25,7 +25,13 @@ export async function completarOnboarding(_prev: ActionState, formData: FormData
   const method = text("metodoPago");
   const methodName = text("nombreMetodo").slice(0, 30);
   const cardLimit = parseAmountToMinor(text("cupo"));
+  const [closingDay, dueDay] = [text("diaCorte"), text("diaPago")];
   const month = currentMonthKey();
+
+  const problem = method === "tarjeta" ? cardProblem(text("cupo"), closingDay, dueDay) : null;
+  if (problem) return { ok: false, message: problem };
+  const initialBalanceMinor = startingBalance(text("saldo"), income ?? 0);
+  if (initialBalanceMinor === null) return { ok: false, message: "El saldo de la cuenta no es válido." };
 
   await prisma.$transaction(async (db) => {
     const user = await db.user.findUniqueOrThrow({ where: { id: userId } });
@@ -44,7 +50,7 @@ export async function completarOnboarding(_prev: ActionState, formData: FormData
     let accountId: string | null = null;
     if (method === "ahorro") {
       const account = await db.account.create({
-        data: { userId, name: methodName || "Cuenta de ahorros", type: "SAVINGS" },
+        data: { userId, name: methodName || "Cuenta de ahorros", type: "SAVINGS", initialBalanceMinor },
       });
       accountId = account.id;
     } else if (method === "tarjeta" && cardLimit) {
@@ -53,8 +59,8 @@ export async function completarOnboarding(_prev: ActionState, formData: FormData
           userId,
           name: methodName || "Tarjeta de crédito",
           limitMinor: cardLimit,
-          closingDay: 25,
-          dueDay: 10,
+          closingDay: Number(closingDay),
+          dueDay: Number(dueDay),
         },
       });
     }

@@ -12,7 +12,7 @@ import { fieldMessage } from "../src/lib/field-message";
 import { goalProgress } from "../src/lib/goals";
 import { buildInsights, netWorthEffect, type InsightTx } from "../src/lib/insights";
 import { formatAmountInput, formatMoney, parseAmountToMinor, toMajor } from "../src/lib/money";
-import { chosenCategories, missingCategories } from "../src/lib/onboarding";
+import { cardProblem, chosenCategories, missingCategories, startingBalance } from "../src/lib/onboarding";
 import { buildNotices } from "../src/lib/notices";
 import { buildRecommendations } from "../src/lib/recommendations";
 import { buildReminder, momentAt } from "../src/lib/reminders";
@@ -248,4 +248,16 @@ test("el asistente inicial pide al menos 3 categorías distintas", () => {
   assert.match(missingCategories([]) ?? "", /te faltan 3/);
   assert.match(missingCategories(["Hogar", "Salud"]) ?? "", /te falta 1/);
   assert.equal(missingCategories(["Hogar", "Salud", "Ropa"]), null);
+});
+
+test("el asistente valida la tarjeta y calcula el saldo de arranque", () => {
+  assert.match(cardProblem("", "25", "10") ?? "", /cupo/);
+  for (const [closing, due] of [["", "10"], ["25", "32"], ["0", "10"], ["1.", "10"]]) {
+    assert.match(cardProblem("1.000.000", closing, due) ?? "", /del 1 al 31/);
+  }
+  assert.equal(cardProblem("1.000.000", "31", "1"), null);
+  assert.equal(startingBalance("", 2_000_000), 0);
+  assert.equal(startingBalance("0", 2_000_000), -2_000_000);
+  assert.equal(startingBalance("2.500.000", 2_000_000), 500_000);
+  assert.equal(startingBalance("abc", 0), null);
 });

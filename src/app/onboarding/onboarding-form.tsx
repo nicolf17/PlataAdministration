@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 import { Alert, FormStatus } from "@/components/alert";
 import { AmountInput } from "@/components/amount-input";
 import { PageHeader } from "@/components/page-header";
 import { useFormAction } from "@/components/use-form-action";
-import { MIN_CATEGORIES, chosenCategories, missingCategories } from "@/lib/onboarding";
+import { formatMoney, parseAmountToMinor } from "@/lib/money";
+import { MIN_CATEGORIES, cardProblem, chosenCategories, missingCategories } from "@/lib/onboarding";
 import { completarOnboarding } from "./actions";
 
 const CATEGORIES = [
@@ -21,8 +22,8 @@ export function OnboardingForm() {
   const [custom, setCustom] = useState("");
   const [method, setMethod] = useState("ahorro");
   const [tried, setTried] = useState(false);
-  const [missingLimit, setMissingLimit] = useState(false);
-  const limitRef = useRef<HTMLDivElement>(null);
+  const [cardError, setCardError] = useState<string | null>(null);
+  const [over, setOver] = useState<{ income: number; total: number } | null>(null);
 
   const { state, pending, formRef, formProps } = useFormAction(completarOnboarding);
 
@@ -32,23 +33,33 @@ export function OnboardingForm() {
   // Los pasos ocultos siguen montados para que sus valores viajen en el envío.
   const panel = (index: number) => (step === index ? "space-y-4" : "hidden");
 
+  const value = (name: string) => String(new FormData(formRef.current!).get(name) ?? "").trim();
+
   function next() {
     if (step === 1 && missing) {
       setTried(true);
       return;
     }
-    // Sin cupo la tarjeta no se podía crear y se perdía sin avisar.
-    const limit = limitRef.current?.querySelector("input");
-    const noLimit = step === 2 && method === "tarjeta" && !Number(limit?.value.replace(/\D/g, ""));
-    setMissingLimit(noLimit);
-    if (!noLimit) setStep(step + 1);
+    const problem =
+      step === 2 && method === "tarjeta" ? cardProblem(value("cupo"), value("diaCorte"), value("diaPago")) : null;
+    setCardError(problem);
+    if (problem) return;
+    checkLimits();
+    setStep(step + 1);
+  }
+
+  /** Solo avisa: hay quien gasta de lo que ya tenía ahorrado. */
+  function checkLimits() {
+    const income = parseAmountToMinor(value("ingreso")) ?? 0;
+    const total = names.reduce((sum, name) => sum + (parseAmountToMinor(value(`limite:${name}`)) ?? 0), 0);
+    setOver(income > 0 && total > income ? { income, total } : null);
   }
 
   return (
     <div className="mx-auto max-w-xl">
       <PageHeader
         title="Bienvenido a Plata"
-        description="Cuatro pasos cortos. Solo las categorías son obligatorias y todo se puede cambiar después."
+        description="Cuatro pasos cortos. Lo único obligatorio son las categorías; todo se puede cambiar después."
       />
       <form
         ref={formRef}
@@ -113,7 +124,7 @@ export function OnboardingForm() {
           <p className="text-[13px] text-muted">El efectivo ya está incluido.</p>
           <div>
             <label className="label" htmlFor="metodoPago">Método principal</label>
-          <select id="metodoPago" name="metodoPago" className="input" value={method} onChange={(e) => setMethod(e.target.value)}>
+          <select id="metodoPago" name="metodoPago" className="input" value={method} onChange={(e) => { setMethod(e.target.value); setCardError(null); }}>
             <option value="ahorro">Cuenta de ahorros / débito</option>
             <option value="tarjeta">Tarjeta de crédito</option>
             <option value="efectivo">Solo efectivo</option>
@@ -125,20 +136,49 @@ export function OnboardingForm() {
               <input id="nombreMetodo" name="nombreMetodo" className="input" maxLength={30} />
             </div>
           ) : null}
-          {method === "tarjeta" ? (
-            <div ref={limitRef}>
-              <label className="label" htmlFor="cupo">Cupo de la tarjeta</label>
-              <AmountInput id="cupo" name="cupo" />
-              {missingLimit ? (
-                <Alert tone="error" className="mt-2">
-                  Escribe el cupo para crear la tarjeta, o elige «Solo efectivo».
-                </Alert>
-              ) : null}
+          {method === "ahorro" ? (
+            <div>
+              <label className="label" htmlFor="saldo">¿Cuánto tienes hoy en esa cuenta? (opcional)</label>
+              <AmountInput id="saldo" name="saldo" />
+              <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                El saldo que ves en tu banco, con el ingreso de este mes ya incluido.
+              </p>
             </div>
+          ) : null}
+          {method === "tarjeta" ? (
+            <>
+              <div>
+                <label className="label" htmlFor="cupo">Cupo de la tarjeta</label>
+                <AmountInput id="cupo" name="cupo" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { name: "diaCorte", label: "Día de corte", example: "25" },
+                  { name: "diaPago", label: "Día de pago", example: "10" },
+                ].map(({ name, label, example }) => (
+                  <div key={name}>
+                    <label className="label" htmlFor={name}>{label}</label>
+                    <input
+                      id={name}
+                      name={name}
+                      inputMode="numeric"
+                      autoComplete="off"
+                      maxLength={2}
+                      placeholder={`Ej: ${example}`}
+                      className="input"
+                    />
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs leading-relaxed text-muted">
+                Están en tu extracto. Con ellos te avisamos cuándo pagar.
+              </p>
+              {cardError ? <Alert tone="error">{cardError}</Alert> : null}
+            </>
           ) : null}
         </div>
 
-        <div className={panel(3)}>
+        <div className={panel(3)} onInput={checkLimits}>
           <p className="text-[13px] text-muted">Opcional: deja en blanco las que no quieras limitar.</p>
           {names.map((name) => (
             <div key={name}>
@@ -146,6 +186,15 @@ export function OnboardingForm() {
               <AmountInput id={`limite:${name}`} name={`limite:${name}`} />
             </div>
           ))}
+          {over ? (
+            <p
+              role="status"
+              className="rounded-xl border border-warning/40 bg-warning/10 px-3.5 py-2.5 text-[13px] leading-relaxed text-warning"
+            >
+              Tus límites suman {formatMoney(over.total)} y este mes ingresaste {formatMoney(over.income)}. Puedes
+              dejarlos así o ajustarlos.
+            </p>
+          ) : null}
         </div>
 
         <FormStatus state={state} className="mt-4" />
