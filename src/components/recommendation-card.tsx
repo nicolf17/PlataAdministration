@@ -19,29 +19,29 @@ const MOBILE_LIMIT = 2;
 
 const STYLES: Record<
   RecommendationSeverity,
-  { border: string; bg: string; text: string; Icon: typeof IconInfo }
+  { border: string; chip: string; text: string; Icon: typeof IconInfo }
 > = {
   danger: {
     border: "border-danger/30",
-    bg: "bg-danger/5",
+    chip: "bg-danger/15",
     text: "text-danger",
     Icon: IconAlert,
   },
   warning: {
     border: "border-warning/30",
-    bg: "bg-warning/5",
+    chip: "bg-warning/15",
     text: "text-warning",
     Icon: IconAlert,
   },
   info: {
     border: "border-info/25",
-    bg: "bg-info/5",
+    chip: "bg-info/15",
     text: "text-info",
     Icon: IconInfo,
   },
   success: {
     border: "border-accent/25",
-    bg: "bg-accent/5",
+    chip: "bg-accent/15",
     text: "text-accent",
     Icon: IconCheck,
   },
@@ -53,10 +53,10 @@ export function RecommendationCard({ item }: { item: Recommendation }) {
 
   return (
     <article
-      className={`rounded-xl border ${style.border} ${style.bg} p-3.5`}
+      className="rounded-2xl bg-surface p-3.5 shadow-sm"
     >
       <div className="flex gap-3">
-        <span className={`mt-0.5 shrink-0 ${style.text}`}>
+        <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${style.chip} ${style.text}`}>
           <Icon className="size-4.5" />
         </span>
         <div className="min-w-0">
@@ -88,13 +88,15 @@ export function RecommendationsPanel({
   const hidden = items.length - MOBILE_LIMIT;
 
   return (
-    <section className="card p-4">
-      <div className="mb-3 flex items-center gap-2">
-        <IconSparkles className="size-4 text-accent" />
-        <h2 className="text-sm font-semibold">Recomendaciones</h2>
-        <span className="ml-auto text-xs text-muted">
-          Tus últimos 4 meses
+    <section className="tips-panel p-4">
+      <div className="mb-3.5 flex items-center gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-accent text-on-accent">
+          <IconSparkles className="size-5" />
         </span>
+        <div className="min-w-0">
+          <h2 className="text-base font-bold leading-tight tracking-tight">Recomendaciones</h2>
+          <p className="mt-0.5 text-xs text-muted">Según tus últimos 4 meses</p>
+        </div>
       </div>
       <div className="grid gap-2">
         {items.map((item, index) => (
@@ -108,7 +110,7 @@ export function RecommendationsPanel({
           type="button"
           onClick={() => setExpanded(!expanded)}
           aria-expanded={expanded}
-          className="btn btn-ghost mt-2 w-full md:hidden"
+          className="btn mt-2 w-full border-accent/40 text-accent md:hidden"
         >
           {expanded ? "Ver menos" : `Ver ${hidden} más`}
         </button>

@@ -72,7 +72,7 @@ const TOPICS: Array<{
       },
       {
         q: "¿Cómo corrijo o borro un movimiento?",
-        a: "En la lista de Movimientos, el lápiz lo edita. En el computador la caneca lo borra; en el celular, «Eliminar» está dentro de la edición. Si te equivocas, toca «Deshacer» en el aviso que sale arriba.",
+        a: "En la lista de Movimientos, el lápiz lo edita. En el computador la caneca lo borra; en el celular, «Eliminar» está dentro de la edición. Si te equivocas, toca «Deshacer» en el aviso que sale en el centro.",
       },
       {
         q: "¿Cómo busco un movimiento?",

@@ -88,18 +88,6 @@ model PendingSignup {
   @@index([expiresAt])
 }
 
-// Métricas reales de performance (LCP/INP/CLS) reportadas por el navegador.
-model WebVital {
-  id        String   @id @default(cuid())
-  name      String
-  value     Float
-  rating    String?
-  path      String?
-  createdAt DateTime @default(now())
-
-  @@index([name, createdAt])
-}
-
 model Account {
   id                  String        @id @default(cuid())
   userId              String?

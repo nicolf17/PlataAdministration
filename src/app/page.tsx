@@ -22,7 +22,6 @@ import { ProgressBar } from "@/components/progress-bar";
 import { RecommendationsPanel } from "@/components/recommendation-card";
 import { SpendingCalendar } from "@/components/spending-calendar";
 import { StatCard } from "@/components/stat-card";
-import { RecentList } from "@/components/transaction-list";
 import { currentMonthKey, isValidMonthKey, monthLabel, monthRange } from "@/lib/dates";
 import { ACCOUNT_TYPE_LABEL } from "@/lib/labels";
 import { formatMoney, formatPercent } from "@/lib/money";
@@ -139,19 +138,6 @@ export default async function DashboardPage({
               firstWeekday={firstWeekday}
               monthName={monthName}
             />
-          </section>
-
-          <section className="card p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold">Últimos movimientos</h2>
-              <Link
-                href={`/movimientos?mes=${month}`}
-                className="-my-2 py-2 text-xs font-medium text-muted hover:text-foreground"
-              >
-                {monthLabel(month)}
-              </Link>
-            </div>
-            <RecentList rows={data.recent} month={month} />
           </section>
 
           <section className="card p-4">

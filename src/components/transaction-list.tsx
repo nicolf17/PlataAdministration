@@ -21,8 +21,6 @@ function meta(row: TransactionRow): string {
 
 type TransactionListProps = {
   rows: TransactionRow[];
-  showDelete?: boolean;
-  grouped?: boolean;
   /** Filtros de la pantalla, para volver a la misma lista después de editar. */
   query?: string;
   /** Resultados de varios meses: la fecha lleva el año. */
@@ -33,8 +31,6 @@ type TransactionListProps = {
 
 export function TransactionList({
   rows,
-  showDelete = true,
-  grouped = true,
   query,
   showYear = false,
   emptyText = "No hay movimientos para este período.",
@@ -52,8 +48,7 @@ export function TransactionList({
 
   const groups = new Map<string, TransactionRow[]>();
   for (const row of rows) {
-    // Sin agrupar va todo seguido, con el mismo espacio entre filas.
-    const key = grouped ? row.date.toISOString().slice(0, 10) : "todos";
+    const key = row.date.toISOString().slice(0, 10);
     const list = groups.get(key) ?? [];
     list.push(row);
     groups.set(key, list);
@@ -75,16 +70,14 @@ export function TransactionList({
       {[...groups.entries()].map(([key, list]) => {
         return (
           <div key={key} className="py-3 first:pt-0 last:pb-0">
-            {grouped ? (
-              <div className="mb-2 flex items-baseline gap-2">
-                <span className="text-xs font-semibold capitalize text-foreground">
-                  {weekdayLabel(new Date(`${key}T12:00:00.000Z`))}
-                </span>
-                <span className="text-xs text-muted">
-                  {(showYear ? formatDate : formatDayMonth)(new Date(`${key}T12:00:00.000Z`))}
-                </span>
-              </div>
-            ) : null}
+            <div className="mb-2 flex items-baseline gap-2">
+              <span className="text-xs font-semibold capitalize text-foreground">
+                {weekdayLabel(new Date(`${key}T12:00:00.000Z`))}
+              </span>
+              <span className="text-xs text-muted">
+                {(showYear ? formatDate : formatDayMonth)(new Date(`${key}T12:00:00.000Z`))}
+              </span>
+            </div>
 
             <ul className="-mx-1 space-y-1">
               {list.map((row) => {
@@ -142,16 +135,14 @@ export function TransactionList({
                     >
                       <IconPencil className="size-4" />
                     </Link>
-                    {showDelete ? (
-                      <button
-                        type="button"
-                        onClick={() => setToDelete(row)}
-                        aria-label={`Eliminar ${row.description}`}
-                        className="icon-btn icon-btn-delete max-md:hidden"
-                      >
-                        <IconTrash className="size-4" />
-                      </button>
-                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => setToDelete(row)}
+                      aria-label={`Eliminar ${row.description}`}
+                      className="icon-btn icon-btn-delete max-md:hidden"
+                    >
+                      <IconTrash className="size-4" />
+                    </button>
                   </li>
                 );
               })}
@@ -159,20 +150,6 @@ export function TransactionList({
           </div>
         );
       })}
-    </div>
-  );
-}
-
-export function RecentList({ rows, month }: { rows: TransactionRow[]; month: string }) {
-  return (
-    <div className="space-y-1">
-      <TransactionList rows={rows} showDelete={false} grouped={false} />
-      <Link
-        href={`/movimientos?mes=${month}`}
-        className="btn btn-soft mt-2 w-full"
-      >
-        Ver todos los movimientos
-      </Link>
     </div>
   );
 }

@@ -10,7 +10,7 @@ export async function getDashboard(month: string) {
   const { start, end } = monthRange(month);
   const userId = await requireUserId();
 
-  const [totals, snapshot, spending, history, recent] = await Promise.all([
+  const [totals, snapshot, spending, history] = await Promise.all([
     prisma.transaction.groupBy({
       by: ["type"],
       where: { userId, date: { gte: start, lt: end } },
@@ -21,17 +21,6 @@ export async function getDashboard(month: string) {
     getCategorySpending(month),
     // Para el promedio de los 3 meses anteriores, por categoría.
     Promise.all(previousMonths(month, 4).slice(0, 3).map((key) => getCategorySpending(key))),
-    prisma.transaction.findMany({
-      where: { userId, date: { gte: start, lt: end } },
-      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
-      take: 5,
-      include: {
-        account: { select: { name: true } },
-        transferAccount: { select: { name: true } },
-        creditCard: { select: { name: true } },
-        category: { select: { name: true, color: true } },
-      },
-    }),
   ]);
 
   const total = (type: string) => totals.find((row) => row.type === type)?._sum.amountMinor ?? 0;
@@ -88,21 +77,6 @@ export async function getDashboard(month: string) {
     state,
     recommendations,
     insights,
-    recent: recent.map((tx) => ({
-      id: tx.id,
-      date: tx.date,
-      type: tx.type,
-      amountMinor: tx.amountMinor,
-      description: tx.description,
-      notes: tx.notes,
-      accountName:
-        tx.account?.name ??
-        (tx.type === "TRANSFER" || !tx.creditCardId ? "Efectivo" : null),
-      transferAccountName: tx.transferAccount?.name ?? null,
-      cardName: tx.creditCard?.name ?? null,
-      categoryName: tx.category?.name ?? null,
-      categoryColor: tx.category?.color ?? null,
-    })),
   };
 }
 
