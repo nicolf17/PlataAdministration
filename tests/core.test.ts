@@ -12,6 +12,7 @@ import { fieldMessage } from "../src/lib/field-message";
 import { goalProgress } from "../src/lib/goals";
 import { buildInsights, netWorthEffect, type InsightTx } from "../src/lib/insights";
 import { formatAmountInput, formatMoney, parseAmountToMinor, toMajor } from "../src/lib/money";
+import { chosenCategories, missingCategories } from "../src/lib/onboarding";
 import { buildNotices } from "../src/lib/notices";
 import { buildRecommendations } from "../src/lib/recommendations";
 import { buildReminder, momentAt } from "../src/lib/reminders";
@@ -240,4 +241,11 @@ test("los recordatorios salen a las horas programadas en vercel.json", () => {
   assert.deepEqual(moments, ["morning", "afternoon", "night"]);
   assert.equal(at(8, 0), null);
   assert.equal(buildReminder("night", "2026-12-25").key, "reminder:2026-12-25:night");
+});
+
+test("el asistente inicial pide al menos 3 categorías distintas", () => {
+  assert.deepEqual(chosenCategories(["Hogar", "hogar ", "A", "", "Salud"]), ["Hogar", "Salud"]);
+  assert.match(missingCategories([]) ?? "", /te faltan 3/);
+  assert.match(missingCategories(["Hogar", "Salud"]) ?? "", /te falta 1/);
+  assert.equal(missingCategories(["Hogar", "Salud", "Ropa"]), null);
 });

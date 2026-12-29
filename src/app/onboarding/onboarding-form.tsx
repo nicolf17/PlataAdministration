@@ -1,12 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useFormStatus } from "react-dom";
 
-import { Alert } from "@/components/alert";
+import { Alert, FormStatus } from "@/components/alert";
 import { AmountInput } from "@/components/amount-input";
 import { PageHeader } from "@/components/page-header";
-import { uniqueNames } from "@/lib/rules";
+import { useFormAction } from "@/components/use-form-action";
+import { MIN_CATEGORIES, chosenCategories, missingCategories } from "@/lib/onboarding";
 import { completarOnboarding } from "./actions";
 
 const CATEGORIES = [
@@ -15,44 +15,44 @@ const CATEGORIES = [
 ];
 const TITLES = ["Ingreso", "Categorías de gasto", "Método de pago", "Presupuestos"];
 
-function Submit() {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" className="btn btn-primary flex-1" disabled={pending}>
-      {pending ? "Guardando…" : "Finalizar"}
-    </button>
-  );
-}
-
 export function OnboardingForm() {
   const [step, setStep] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
   const [custom, setCustom] = useState("");
   const [method, setMethod] = useState("ahorro");
+  const [tried, setTried] = useState(false);
   const [missingLimit, setMissingLimit] = useState(false);
   const limitRef = useRef<HTMLDivElement>(null);
 
-  const names = uniqueNames([...selected, custom]);
+  const { state, pending, formRef, formProps } = useFormAction(completarOnboarding);
+
+  const names = chosenCategories([...selected, custom]);
+  const missing = missingCategories(names);
   const last = step === TITLES.length - 1;
   // Los pasos ocultos siguen montados para que sus valores viajen en el envío.
   const panel = (index: number) => (step === index ? "space-y-4" : "hidden");
 
   function next() {
+    if (step === 1 && missing) {
+      setTried(true);
+      return;
+    }
     // Sin cupo la tarjeta no se podía crear y se perdía sin avisar.
     const limit = limitRef.current?.querySelector("input");
-    const missing = step === 2 && method === "tarjeta" && !Number(limit?.value.replace(/\D/g, ""));
-    setMissingLimit(missing);
-    if (!missing) setStep(step + 1);
+    const noLimit = step === 2 && method === "tarjeta" && !Number(limit?.value.replace(/\D/g, ""));
+    setMissingLimit(noLimit);
+    if (!noLimit) setStep(step + 1);
   }
 
   return (
     <div className="mx-auto max-w-xl">
       <PageHeader
         title="Bienvenido a Plata"
-        description="Cuatro pasos cortos. Todo es opcional y puedes cambiarlo después."
+        description="Cuatro pasos cortos. Solo las categorías son obligatorias y todo se puede cambiar después."
       />
       <form
-        action={completarOnboarding}
+        ref={formRef}
+        {...formProps}
         onKeyDown={(event) => {
           // Enter no debe enviar el asistente antes del último paso.
           if (event.key === "Enter" && !last) event.preventDefault();
@@ -70,6 +70,10 @@ export function OnboardingForm() {
         </div>
 
         <div className={panel(1)}>
+          <p className="text-[13px] leading-relaxed text-muted">
+            Cada movimiento lleva una categoría. Elige al menos {MIN_CATEGORIES} para empezar
+            {names.length > 0 ? `: llevas ${names.length}` : ""}.
+          </p>
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.map((name) => (
               <label key={name} className="cursor-pointer">
@@ -102,6 +106,7 @@ export function OnboardingForm() {
             onChange={(event) => setCustom(event.target.value)}
           />
           </div>
+          {tried && missing ? <Alert tone="error">{missing}</Alert> : null}
         </div>
 
         <div className={panel(2)}>
@@ -134,17 +139,16 @@ export function OnboardingForm() {
         </div>
 
         <div className={panel(3)}>
-          {names.length === 0 ? (
-            <p className="text-[13px] text-muted">No elegiste categorías. Puedes crear presupuestos después.</p>
-          ) : (
-            names.map((name) => (
-              <div key={name}>
-                <label className="label" htmlFor={`limite:${name}`}>Límite mensual: {name}</label>
-                <AmountInput id={`limite:${name}`} name={`limite:${name}`} />
-              </div>
-            ))
-          )}
+          <p className="text-[13px] text-muted">Opcional: deja en blanco las que no quieras limitar.</p>
+          {names.map((name) => (
+            <div key={name}>
+              <label className="label" htmlFor={`limite:${name}`}>Límite mensual: {name}</label>
+              <AmountInput id={`limite:${name}`} name={`limite:${name}`} />
+            </div>
+          ))}
         </div>
+
+        <FormStatus state={state} className="mt-4" />
 
         <div className="mt-6 flex gap-3">
           {step > 0 ? (
@@ -153,7 +157,9 @@ export function OnboardingForm() {
             </button>
           ) : null}
           {last ? (
-            <Submit key="submit" />
+            <button key="submit" type="submit" className="btn btn-primary flex-1" disabled={pending}>
+              {pending ? "Guardando…" : "Finalizar"}
+            </button>
           ) : (
             <button key="next" type="button" className="btn btn-primary flex-1" onClick={next}>
               Siguiente

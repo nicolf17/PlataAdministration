@@ -3,22 +3,24 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import type { ActionState } from "@/lib/action-utils";
 import { requireUserId } from "@/lib/auth";
 import { currentMonthKey, parseInputDate, todayKey } from "@/lib/dates";
 import { prisma } from "@/lib/db";
 import { parseAmountToMinor } from "@/lib/money";
-import { uniqueNames } from "@/lib/rules";
+import { chosenCategories, missingCategories } from "@/lib/onboarding";
 
 /** Guarda el asistente inicial. Todo va en una transacción: o queda completo o no queda nada. */
-export async function completarOnboarding(formData: FormData): Promise<void> {
+export async function completarOnboarding(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const userId = await requireUserId({ onboarding: true });
   const text = (key: string) => String(formData.get(key) ?? "").trim();
 
-  const names = uniqueNames(
-    [...formData.getAll("categoria").slice(0, 40).map(String), text("categoriaPersonalizada")].map((name) =>
-      name.slice(0, 30),
-    ),
-  );
+  const names = chosenCategories([
+    ...formData.getAll("categoria").slice(0, 40).map(String),
+    text("categoriaPersonalizada"),
+  ]);
+  const missing = missingCategories(names);
+  if (missing) return { ok: false, message: missing };
   const income = parseAmountToMinor(text("ingreso"));
   const method = text("metodoPago");
   const methodName = text("nombreMetodo").slice(0, 30);
